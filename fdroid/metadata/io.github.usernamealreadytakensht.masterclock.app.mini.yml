@@ -33,14 +33,14 @@ RepoType: git
 Repo: https://github.com/UsernameAlreadyTakenSHT/MasterClock.git
 
 Builds:
-  - versionName: 0.8.49-mini
-    versionCode: 50
-    commit: v0.8.49
+  - versionName: 0.8.50-mini
+    versionCode: 51
+    commit: v0.8.50
     subdir: app
     gradle:
       - mini
 
 AutoUpdateMode: None
 UpdateCheckMode: Tags
-CurrentVersion: 0.8.49-mini
-CurrentVersionCode: 50
+CurrentVersion: 0.8.50-mini
+CurrentVersionCode: 51

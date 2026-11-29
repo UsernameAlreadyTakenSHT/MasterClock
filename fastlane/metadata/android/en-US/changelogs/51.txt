@@ -1,0 +1,1 @@
+Version number without the "-complete" suffix, so that F-Droid follows each release by itself.

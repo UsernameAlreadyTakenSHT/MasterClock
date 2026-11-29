@@ -1,3 +1,12 @@
+## v0.8.50 — 2026-11-29
+
+A release for F-Droid: Complete's version number loses its suffix, so that F-Droid can follow
+each release by itself.
+
+### Changed
+- **Complete's version number** is the bare `0.8.50`, where it was `0.8.49-complete`. F-Droid's automatic updates find the tag and the release's APK from the version number, and the suffix named neither. Standard, Lite and Mini keep theirs (`0.8.50-lite`…), and so does the E-Ink app.
+- **Sharing the app** (Complete, Standard, Lite, Mini): the file is named `MasterClock-complete-0.8.50.apk`, the build first, then the version.
+
 ## v0.8.49 — 2026-11-28
 
 Four new languages in every build, Omni's shared reserve made a reserve, and a build F-Droid can

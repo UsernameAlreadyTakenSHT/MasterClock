@@ -3,7 +3,7 @@ package com.masterclock.app.logic
 // Single source of truth for the version footer shown in Settings (More or Modes page,
 // depending on flavor). Update BUILD_DATE and append to CHANGELOG on every release.
 object AppInfo {
-    const val BUILD_DATE = "2026-11-28"
+    const val BUILD_DATE = "2026-11-29"
 
     /**
      * One release's notes. [notes] are every build's, unless [perFlavor] gives a build its own: the
@@ -49,6 +49,15 @@ object AppInfo {
     private val NOWHERE = emptySet<AppFlavor>()
 
     val CHANGELOG = listOf(
+        ChangelogEntry(
+            version = "0.8.50",
+            date = "2026-11-29",
+            notes = listOf(
+                Note("The version number is the bare 0.8.50, without \"-complete\": F-Droid follows each release by it. A shared copy of the app is named MasterClock-complete-0.8.50.apk.", COMPLETE_ONLY),
+                Note("A shared copy of the app is named with the build first, then the version. Nothing else changes in this build: this release is about Complete's version number, for F-Droid.", setOf(AppFlavor.STANDARD, AppFlavor.LITE, AppFlavor.MINI)),
+                Note("Nothing changes in this build. This release is about Complete's version number, for F-Droid.", E_INK_ONLY),
+            ),
+        ),
         ChangelogEntry(
             version = "0.8.49",
             date = "2026-11-28",
