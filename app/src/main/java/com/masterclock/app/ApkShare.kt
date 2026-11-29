@@ -55,9 +55,10 @@ object ApkShare {
         val appInfo = context.applicationInfo
         val folder = File(context.cacheDir, DIR).apply { mkdirs() }
         val parts = listOf(File(appInfo.publicSourceDir)) + (appInfo.splitPublicSourceDirs ?: emptyArray()).map(::File)
-        // The version name carries the flavour already, "0.8.36-complete": with FLAVOR before it the
-        // file was MasterClock-complete-0.8.36-complete.apk.
-        val stem = "MasterClock-${BuildConfig.VERSION_NAME}"
+        // The flavour, then the version without it: the reduced builds' version names carry their
+        // flavour ("0.8.50-lite") and Complete's no longer does ("0.8.50"), so the name is built the
+        // same way for all: MasterClock-complete-0.8.50.apk, MasterClock-lite-0.8.50.apk.
+        val stem = "MasterClock-${BuildConfig.FLAVOR}-${BuildConfig.VERSION_NAME.removeSuffix("-${BuildConfig.FLAVOR}")}"
         fun partName(i: Int, part: File) = when {
             parts.size == 1 -> "$stem.apk"
             i == 0 -> "$stem-base.apk"

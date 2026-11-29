@@ -28,14 +28,14 @@ stay the reference for what a release needs, and for checking the script's work.
 | `fdroid/metadata/*.yml` (×5) | **add** a `Builds:` entry (`versionName`, `versionCode`, `commit: vX.Y.Z`), then update `CurrentVersion` / `CurrentVersionCode` in place |
 
 Both modules share one `versionCode`; it is also the name of the fastlane changelog files below.
-The four app flavors add their own `versionNameSuffix` (`-complete`, `-standard`, `-lite`,
-`-mini`), so nothing else needs editing for them.
+The three reduced flavors add their own `versionNameSuffix` (`-standard`, `-lite`, `-mini`), so
+nothing else needs editing for them. Complete has none since 0.8.50: its version name is the bare
+`X.Y.Z`, which is what F-Droid's automatic updates need (see `fdroid/README.md`).
 
 The five F-Droid entries are in this table because nothing else updates them and nothing catches it
-when they are missed: `AutoUpdateMode: None` is deliberate — `fdroid checkupdates` cannot see
-`versionNameSuffix`, so it would propose the unsuffixed name and fail the next build. They drifted
-five releases behind before anyone noticed, which is what this row is for. `fdroid/README.md`
-explains the suffix trap in full.
+when they are missed. They drifted five releases behind before anyone noticed, which is what this
+row is for. `tools/bump_version.py` writes each entry's version name with its build's suffix, none
+for Complete.
 
 **Add** to `Builds:`, never overwrite it. In fdroiddata that list is an accumulating history, one
 entry per release, and it is what lets a user on an older Android install a version their device can

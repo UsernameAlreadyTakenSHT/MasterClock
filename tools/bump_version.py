@@ -63,14 +63,18 @@ def bump_fdroid(path, old, new, code, mode):
         sys.exit(f"{path}: no Builds: entry found. Nothing was written.")
     last = entries[-1]
     block = last.group(0)
-    fresh = sub_once(block, rf"^(  - versionName: ){re.escape(old)}(-\w+)$", rf"\g<1>{new}\g<2>", path)
+    # The suffix the build's versionName carries, from the file's own name: none for Complete since
+    # 0.8.50, so that F-Droid's v%v names its tag. The old entry may still have one: it is replaced.
+    build = os.path.basename(path).rsplit(".", 2)[-2]
+    suffix = "" if build == "complete" else f"-{build}"
+    fresh = sub_once(block, rf"^(  - versionName: ){re.escape(old)}(-\w+)?$", rf"\g<1>{new}{suffix}", path)
     fresh = sub_once(fresh, rf"^(    versionCode: ){code - 1}$", rf"\g<1>{code}", path)
     fresh = sub_once(fresh, rf"^(    commit: v){re.escape(old)}$", rf"\g<1>{new}", path)
     if mode == "append":
         text = text[: last.end()] + eol + fresh + text[last.end():]
     else:
         text = text[: last.start()] + fresh + text[last.end():]
-    text = sub_once(text, rf"^(CurrentVersion: ){re.escape(old)}(-\w+)$", rf"\g<1>{new}\g<2>", path)
+    text = sub_once(text, rf"^(CurrentVersion: ){re.escape(old)}(-\w+)?$", rf"\g<1>{new}{suffix}", path)
     return sub_once(text, rf"^(CurrentVersionCode: ){code - 1}$", rf"\g<1>{code}", path)
 
 

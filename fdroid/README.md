@@ -18,12 +18,15 @@ lives in `Summary` and `Description` here, and the two copies have to be kept in
 
 ## Two things that are easy to get wrong
 
-**`versionNameSuffix` is invisible to fdroidserver.** It parses `applicationIdSuffix`
-(`common.py:2113`) but has no equivalent for the version name, so `fdroid checkupdates` reads
-`0.8.24` from the Gradle files while the APK is actually stamped `0.8.24-complete`. `fdroid build`
-compares the two and fails the build on a mismatch (`build.py:834`). That is why every entry pins
-the suffixed name and sets `AutoUpdateMode: None` — an automatic update would propose the
-unsuffixed one and break the next build. Each release needs its `Builds` entry written by hand.
+**Complete's version name has no suffix, on purpose.** F-Droid's automatic updates and its
+`Binaries` line build the tag to check out (`v%v`) and the release asset to compare against
+(`masterclock-complete-v%v.apk`) from the version name. With `versionNameSuffix = "-complete"`,
+`%v` was `0.8.49-complete` and named neither, and `fdroid build` fails when the APK's version name
+differs from the entry's, so the suffix could not simply be left out of the entry either. The
+reviewer of the first submission asked for both (fdroiddata MR 59603), and from 0.8.50 Complete
+reports the bare `X.Y.Z`. The reduced builds keep their suffixes; F-Droid lists Complete only.
+(fdroidserver reads `versionNameSuffix` correctly today: its CI found `0.8.49-complete`. An older
+note here said it could not.)
 
 **Categories are not the ones you would guess.** There is no `Games` and no `Time`; the list in
 fdroiddata's `config/categories.yml` is far more granular. A clock for board games is a

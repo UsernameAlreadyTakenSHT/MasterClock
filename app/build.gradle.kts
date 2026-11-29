@@ -98,7 +98,9 @@ android {
         create("complete") {
             dimension = "version"
             applicationIdSuffix = ".complete"
-            versionNameSuffix = "-complete"
+            // No versionNameSuffix: F-Droid's automatic updates and its Binaries line build the tag
+            // (v%v) and the release asset (masterclock-complete-v%v.apk) from the version name, and
+            // "0.8.49-complete" named neither. The reduced builds keep theirs; F-Droid lists Complete only.
         }
         create("standard") {
             dimension = "version"
