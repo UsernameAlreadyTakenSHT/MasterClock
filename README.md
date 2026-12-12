@@ -9,10 +9,10 @@
 A chess clock app for chess, wargames, and tabletop games. Handles classic time controls as well as more complex multi-phase formats (Omni mode).
 
 <a href="https://f-droid.org/packages/io.github.usernamealreadytakensht.masterclock.app.complete/"><img src="branding/get-it-on-fdroid.png" alt="Get it on F-Droid" height="55"></a>
+<a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FUsernameAlreadyTakenSHT%2FMasterClock"><img src="branding/get-it-on-obtainium.png" alt="Get it on Obtainium" height="55"></a>
 <a href="https://github.com/UsernameAlreadyTakenSHT/MasterClock/releases/latest"><img src="branding/get-it-on-github.png" alt="Get it on GitHub" height="55"></a>
 <a href="https://gitlab.com/UsernameAlreadyTakenSHT/masterclock/-/releases"><img src="branding/get-it-on-gitlab.png" alt="Get it on GitLab" height="55"></a>
 <a href="https://www.openapk.net/masterclock/io.github.usernamealreadytakensht.masterclock.app.complete/"><img src="branding/get-it-on-openapk.png" alt="Get it on OpenAPK" height="55"></a>
-<a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FUsernameAlreadyTakenSHT%2FMasterClock"><img src="branding/get-it-on-obtainium.png" alt="Get it on Obtainium" height="55"></a>
 
 **Contents:** [Features](#features) · [Flavors](#flavors) · [Translations](#translations) · [Privacy](#privacy) · [Building](#building) · [Verifying a release](#verifying-a-release) · [Credits & Licensing](#credits--licensing)
 
