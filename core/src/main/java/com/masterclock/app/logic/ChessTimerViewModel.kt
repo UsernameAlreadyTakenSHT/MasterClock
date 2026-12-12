@@ -2580,8 +2580,8 @@ const val LONG_GAME_START_MS = 60 * 60_000L
  * case there is, and the game is saved but the table waits for a charger. Plugged in, nothing is
  * said; a charge the phone does not report (Android answers Int.MIN_VALUE) is not low.
  */
-fun warnsOfLowBattery(startingClockMs: Long, batteryPercent: Int, charging: Boolean): Boolean =
-    !charging && batteryPercent in 0..LOW_BATTERY_PERCENT && startingClockMs >= LONG_GAME_START_MS
+fun warnsOfLowBattery(startingClockMs: Long, batteryPercent: Int, pluggedIn: Boolean): Boolean =
+    !pluggedIn && batteryPercent in 0..LOW_BATTERY_PERCENT && startingClockMs >= LONG_GAME_START_MS
 
 /**
  * Who moves after [current]: the next seat round the table, whatever the flag behaviour.
@@ -4443,7 +4443,16 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
             getApplication<Application>().getSystemService(android.content.Context.BATTERY_SERVICE) as android.os.BatteryManager
         }.getOrNull() ?: return
         val percent = runCatching { battery.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY) }.getOrDefault(Int.MIN_VALUE)
-        if (warnsOfLowBattery(startingClockMs, percent, battery.isCharging)) lowBattery.trySend(percent)
+        // Plugged in, not "charging": BatteryManager.isCharging() answers true only once the level is
+        // seen to rise, so a phone just put on its charger, or on a weak one with the screen lit, read
+        // as unplugged and was warned. The last battery broadcast, kept by the system, says the plug.
+        val plugged = runCatching {
+            androidx.core.content.ContextCompat.registerReceiver(
+                getApplication(), null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED),
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+            )?.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+        }.getOrDefault(0) != 0
+        if (warnsOfLowBattery(startingClockMs, percent, plugged)) lowBattery.trySend(percent)
     }
 
     private fun press(playerIndex: Int, boardNotation: String?) {
