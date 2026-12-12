@@ -65,9 +65,14 @@ class OmniCombinationsFlowTest {
 
     /** The player the screen shows on turn, from its "PLAYER n". */
     private fun shownPlayer(players: Int): Int {
-        val shown = (1..players).filter { exists(hasText(say(R.string.common_player_n, it), ignoreCase = true)) }
-        assertEquals("the screen shows one player on turn", 1, shown.size)
-        return shown.single()
+        fun shown() = (1..players).filter { exists(hasText(say(R.string.common_player_n, it), ignoreCase = true)) }
+        // A pause between turns or rounds shows nobody on turn, and on a slow emulator a read could
+        // land in it: Snake and the shared reserve failed so at 411dp on 2026-12-12, the app being
+        // right. Wait for one player on the screen, then say who.
+        runCatching { rule.waitUntil(TIMEOUT_MS) { shown().size == 1 } }
+        val now = shown()
+        assertEquals("the screen shows one player on turn", 1, now.size)
+        return now.single()
     }
 
     private fun next() {
@@ -252,7 +257,9 @@ class OmniCombinationsFlowTest {
             games = listOf(OmniGameSettings(rounds = List(3) { OmniRoundSettings(turnLogic = RoundTurnLogic.FIXED, turnDurationMs = 20_000) }))))
         launchASession()
         next()
-        // Player 2 starts with their own twenty seconds: the reserve is not handed over.
+        // Player 2 starts with their own twenty seconds: the reserve is not handed over. Read once their
+        // turn has begun, past any pause before it, where the turn's time is not loaded yet.
+        rule.waitUntil(TIMEOUT_MS) { !state.isInTransition }
         assertEquals(2, shownPlayer(2))
         assertTrue("player 2 started with ${state.currentTurnTimeMs}", state.currentTurnTimeMs in 15_000..20_000)
 
@@ -265,8 +272,13 @@ class OmniCombinationsFlowTest {
         assertTrue("the reserve read $pool", pool in 1_000..20_000)
         assertFalse("the clock stood at 00:00", exists(hasText("00:00")))
 
-        // With the reserve gone too, the turn's cutoff passes it on.
-        rule.waitUntil(30_000) { shownPlayer(2) == 1 }
+        // With the reserve gone too, the turn's cutoff passes it on. Player 2's is the round's last turn,
+        // so the round's pause comes first, where the screen shows no player on turn: wait for the
+        // clock to reach player 1 past it, then read the screen. shownPlayer inside the wait threw at
+        // that pause instead of waiting, which a run caught at 411dp on 2026-12-12.
+        rule.waitUntil(30_000) { !state.isInTransition && state.currentPlayerIndex == 0 }
+        rule.waitForIdle()
+        assertEquals(1, shownPlayer(2))
     }
 
     // --- The wizard with the turn clock off ---
