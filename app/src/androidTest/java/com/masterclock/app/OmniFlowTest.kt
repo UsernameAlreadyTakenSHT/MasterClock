@@ -150,10 +150,12 @@ class OmniFlowTest {
             note()
         }
         assertEquals("who played", listOf(1, 2, 3, 1, 2, 3), played.map { it.first })
-        // Each turn starts at its own length, a few seconds of it gone at most by the time it is read.
+        // Each turn starts at its own length, some seconds of it gone at most by the time it is read: the
+        // launch through the wizard took 7.4 s at 360dp on 2026-12-12, past the 5 s this allowed. Turns of
+        // 10 and 2 minutes still tell one length from the other.
         played.forEachIndexed { i, (_, timeMs) ->
             val length = if (i < 3) long.durationMs else short.durationMs
-            assertTrue("turn ${i + 1} started at $timeMs", timeMs in length - 5_000..length)
+            assertTrue("turn ${i + 1} started at $timeMs", timeMs in length - 15_000..length)
         }
         // The second pass is each player's second turn, and the face says so.
         await(hasText(say(R.string.omni_cfg_turn_n, 2), ignoreCase = true))

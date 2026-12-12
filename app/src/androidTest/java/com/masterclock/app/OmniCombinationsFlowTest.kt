@@ -249,34 +249,36 @@ class OmniCombinationsFlowTest {
 
     @Test
     fun aTurnWhoseOwnTimeIsOutGoesOnOnTheSharedReserve() {
-        // Twenty-second turns, the reserve shared. Player 1 passes at once and saves nearly all of theirs.
-        // Long enough not to start in the last ten seconds, where the clock redraws every 10ms and the
-        // screen is never idle for the test to read it.
+        // Forty-second turns, the reserve shared. Player 1 passes at once and saves nearly all of theirs.
+        // Long enough that player 2's turn is read well before its last ten seconds, where the clock redraws
+        // every 10ms and the screen is never idle for the test to read it: with twenty, a slow launch at
+        // 360dp let the test wait out player 2's whole turn and read 0 (2026-12-12).
         setUp(OmniSettings(numberOfPlayers = 2, timeBankMode = com.masterclock.app.logic.TimeBankMode.GLOBAL_RESERVE,
             timeBankScope = com.masterclock.app.logic.TimeBankScope.GAME_TO_GAME, turnForcesCutoff = true,
-            games = listOf(OmniGameSettings(rounds = List(3) { OmniRoundSettings(turnLogic = RoundTurnLogic.FIXED, turnDurationMs = 20_000) }))))
+            games = listOf(OmniGameSettings(rounds = List(3) { OmniRoundSettings(turnLogic = RoundTurnLogic.FIXED, turnDurationMs = 40_000) }))))
         launchASession()
         next()
-        // Player 2 starts with their own twenty seconds: the reserve is not handed over. Read once their
+        // Player 2 starts with their own forty seconds: the reserve is not handed over. Read once their
         // turn has begun, past any pause before it, where the turn's time is not loaded yet.
         rule.waitUntil(TIMEOUT_MS) { !state.isInTransition }
         assertEquals(2, shownPlayer(2))
-        assertTrue("player 2 started with ${state.currentTurnTimeMs}", state.currentTurnTimeMs in 15_000..20_000)
+        // The whole state on failure: at 360dp on 2026-12-12 player 2's turn read 0 past any pause, once.
+        assertTrue("player 2 started with ${state.currentTurnTimeMs}, in $state", state.currentTurnTimeMs in 30_000..40_000)
 
-        // Past those twenty seconds, still player 2's turn, on the reserve, the clock still running.
-        Thread.sleep(22_000)
+        // Past those forty seconds, still player 2's turn, on the reserve, the clock still running.
+        Thread.sleep(42_000)
         rule.waitForIdle()
         assertEquals(2, shownPlayer(2))
         assertEquals(0, state.currentTurnTimeMs)
         val pool = com.masterclock.app.logic.omniSharedPoolMs(state, omni.omniSettings.value)
-        assertTrue("the reserve read $pool", pool in 1_000..20_000)
+        assertTrue("the reserve read $pool", pool in 1_000..40_000)
         assertFalse("the clock stood at 00:00", exists(hasText("00:00")))
 
         // With the reserve gone too, the turn's cutoff passes it on. Player 2's is the round's last turn,
         // so the round's pause comes first, where the screen shows no player on turn: wait for the
         // clock to reach player 1 past it, then read the screen. shownPlayer inside the wait threw at
         // that pause instead of waiting, which a run caught at 411dp on 2026-12-12.
-        rule.waitUntil(30_000) { !state.isInTransition && state.currentPlayerIndex == 0 }
+        rule.waitUntil(60_000) { !state.isInTransition && state.currentPlayerIndex == 0 }
         rule.waitForIdle()
         assertEquals(1, shownPlayer(2))
     }
