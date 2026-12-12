@@ -1038,15 +1038,13 @@ fun ModeSelectionPanel(p: PlayerSettings, isOneForAll: Boolean, onUpdateP: (Play
                 }
             }
             if (FlavorConfig.currentFlavor != AppFlavor.MINI && moreModes) {
-                // By the move rather than by the clock: so many of them, or each at the gong.
-                ModeCardRow(6.dp) {
-                    ModeCard("Move Counts", mainMode == 6, Modifier.weight(1f)) { if (mainMode != 6) onUpdateP(p.copy(mode = TimerMode.MOVE_COUNTS_UP)) }
-                    ModeCard("Gong", mainMode == 8, Modifier.weight(1f)) { if (mainMode != 8) onUpdateP(p.copy(mode = TimerMode.GONG)) }
-                }
-                // One clock for the table.
+                // The folded modes go by what they are for, the plainest first: a stopwatch and a move
+                // counter; then the clocks that tighten as the game goes; then the ones for fun; and
+                // last the two that are built by hand, Phases beside Omni. They were in the order they
+                // had been added in, Gong beside Move Counts and Phases beside Chronos.
                 ModeCardRow(6.dp) {
                     ModeCard("Chronos", mainMode == 5, Modifier.weight(1f)) { if (mainMode != 5) onUpdateP(p.copy(mode = TimerMode.CHRONO_COUNTDOWN)) }
-                    ModeCard("Phases", mainMode == 10, Modifier.weight(1f)) { if (mainMode != 10) onUpdateP(p.copy(mode = TimerMode.PHASES)) }
+                    ModeCard("Move Counts", mainMode == 6, Modifier.weight(1f)) { if (mainMode != 6) onUpdateP(p.copy(mode = TimerMode.MOVE_COUNTS_UP)) }
                 }
                 ModeCardRow(6.dp) {
                     // Fast Move's variants are the ones that go by how fast a move is played; Staircase,
@@ -1061,6 +1059,10 @@ fun ModeSelectionPanel(p: PlayerSettings, isOneForAll: Boolean, onUpdateP: (Play
                 ModeCardRow(6.dp) {
                     ModeCard("Random", mainMode == 11, Modifier.weight(1f)) { if (mainMode != 11) onUpdateP(p.copy(mode = TimerMode.RANDOM)) }
                     ModeCard("Hidden", mainMode == 12, Modifier.weight(1f)) { if (mainMode != 12) onUpdateP(p.copy(mode = TimerMode.HIDDEN)) }
+                }
+                ModeCardRow(6.dp) {
+                    ModeCard("Gong", mainMode == 8, Modifier.weight(1f)) { if (mainMode != 8) onUpdateP(p.copy(mode = TimerMode.GONG)) }
+                    ModeCard("Phases", mainMode == 10, Modifier.weight(1f)) { if (mainMode != 10) onUpdateP(p.copy(mode = TimerMode.PHASES)) }
                 }
                 if (FlavorConfig.hasOmni()) {
                     ModeCardRow(6.dp) {
