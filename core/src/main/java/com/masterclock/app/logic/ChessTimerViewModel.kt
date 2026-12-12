@@ -2568,6 +2568,21 @@ fun isFlagged(state: ChessClockState, playerIndex: Int, flagBehavior: FlagBehavi
 fun isGameOver(state: ChessClockState, flagBehavior: FlagBehavior, numberOfPlayers: Int): Boolean =
     state.phasesFinished || tableClockRanOut(state) || flagsEndGame(state.players, flagBehavior, numberOfPlayers.coerceAtLeast(1))
 
+/** At or below this charge, unplugged, a long game is warned of as it starts. */
+const val LOW_BATTERY_PERCENT = 20
+
+/** A game whose clocks start with this much time between them, an hour, is a long one. */
+const val LONG_GAME_START_MS = 60 * 60_000L
+
+/**
+ * Whether a game starting with [startingClockMs] on its clocks, all players together, should warn
+ * that the phone may not last it: a phone that dies in the middle of a classical game is the worst
+ * case there is, and the game is saved but the table waits for a charger. Plugged in, nothing is
+ * said; a charge the phone does not report (Android answers Int.MIN_VALUE) is not low.
+ */
+fun warnsOfLowBattery(startingClockMs: Long, batteryPercent: Int, charging: Boolean): Boolean =
+    !charging && batteryPercent in 0..LOW_BATTERY_PERCENT && startingClockMs >= LONG_GAME_START_MS
+
 /**
  * Who moves after [current]: the next seat round the table, whatever the flag behaviour.
  *
@@ -3967,6 +3982,11 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     /** Emits when the announcements are wanted and there is no text-to-speech voice to say them. */
     val voiceUnavailable: Flow<Unit> = voiceMissing.receiveAsFlow()
     private val voiceManager = VoiceManager(application) { voiceMissing.trySend(Unit) }
+    // A long game started on a low battery, unplugged: the charge, for the screen to say so. See
+    // warnsOfLowBattery. Conflated: one game starts at a time.
+    private val lowBattery = Channel<Int>(Channel.CONFLATED)
+    /** Emits the battery's charge, in percent, when a long game starts on a low battery, unplugged. */
+    val lowBatteryAtStart: Flow<Int> = lowBattery.receiveAsFlow()
     // Built on first use, not on construction.
     //
     // Every consumer of this ViewModel creates it on first composition -- all four app flavours and
@@ -4410,7 +4430,20 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     fun startOrSwitch(playerIndex: Int, boardNotation: String? = null): Boolean {
         val before = _uiState.value
         press(playerIndex, boardNotation)
+        // Nobody was on the move and now someone is: a new game has just started (a paused one keeps
+        // its player). Its clocks as they stood are what the game has to last.
+        if (before.activePlayer == null && _uiState.value.activePlayer != null) {
+            warnOfLowBattery(before.players.take(settings.value.numberOfPlayers.coerceAtLeast(1)).sumOf { it.timeRemainingMs.coerceAtLeast(0) })
+        }
         return pressTook(before, _uiState.value)
+    }
+
+    private fun warnOfLowBattery(startingClockMs: Long) {
+        val battery = runCatching {
+            getApplication<Application>().getSystemService(android.content.Context.BATTERY_SERVICE) as android.os.BatteryManager
+        }.getOrNull() ?: return
+        val percent = runCatching { battery.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY) }.getOrDefault(Int.MIN_VALUE)
+        if (warnsOfLowBattery(startingClockMs, percent, battery.isCharging)) lowBattery.trySend(percent)
     }
 
     private fun press(playerIndex: Int, boardNotation: String?) {

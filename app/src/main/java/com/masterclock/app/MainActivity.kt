@@ -206,6 +206,16 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 timerViewModel.voiceUnavailable.collect { Toast.makeText(context, noVoiceText, Toast.LENGTH_LONG).show() }
             }
+            // A long game started on a low battery, unplugged. A Toast: the game is already running,
+            // and the warning must not stand between the players and the clock. See warnsOfLowBattery.
+            // Read as a resource here, so that a change of language is followed (lint's
+            // LocalContextGetResourceValueCall), and filled in with the charge when it comes.
+            val lowBatteryText by rememberUpdatedState(stringResource(R.string.toast_low_battery))
+            LaunchedEffect(Unit) {
+                timerViewModel.lowBatteryAtStart.collect { percent ->
+                    Toast.makeText(context, lowBatteryText.format(percent), Toast.LENGTH_LONG).show()
+                }
+            }
             // Hoisted: these fire from document-picker callbacks, outside composable scope.
             val backupOkText = stringResource(R.string.toast_backup_ok)
             val importOkText = stringResource(R.string.toast_import_ok)

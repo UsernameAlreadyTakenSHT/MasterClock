@@ -144,6 +144,7 @@
     <string name="toast_backup_too_large">Yedek kaydedilmedi: geri yüklenemeyecek kadar büyük olurdu.</string>
     <string name="toast_export_too_large">Bir ayar dosyası için çok fazla oyun var: bunun yerine tam yedeği kullanın.</string>
     <string name="toast_no_voice">Kullanılabilir bir metin okuma sesi yok. Anonsları duymak için cihazın ayarlarından bir ses yükleyin.</string>
+    <string name="toast_low_battery">Pil %%%1$d. Bu oyun uzun sürebilir: telefonu şarja takın.</string>
     <string name="toast_no_app_for_this">Bu cihazda bunu yapabilecek bir uygulama yok.</string>
     <string name="toast_sound_not_kept">Bu uygulama o dosyaya erişimi koruyamadı; yeniden başlatmadan sonra çalmayı bırakacaktı. Bunun yerine cihazınızın depolama alanından bir ses seçin.</string>
     <string name="qr_confirm_title">Taranan ayarlar uygulansın mı?</string>

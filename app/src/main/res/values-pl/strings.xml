@@ -147,6 +147,7 @@
     <string name="toast_backup_too_large">Kopia nie została zapisana: byłaby zbyt duża, aby ją przywrócić.</string>
     <string name="toast_export_too_large">Zbyt wiele partii jak na plik ustawień: użyj pełnej kopii zapasowej.</string>
     <string name="toast_no_voice">Brak głosu syntezy mowy. Zainstaluj go w ustawieniach urządzenia, aby słyszeć komunikaty.</string>
+    <string name="toast_low_battery">Bateria: %1$d%%. Ta partia może potrwać długo – podłącz telefon.</string>
     <string name="toast_no_app_for_this">Żadna aplikacja na tym urządzeniu nie może tego zrobić.</string>
     <string name="toast_sound_not_kept">Ta aplikacja nie mogła zachować dostępu do tego pliku, więc po ponownym uruchomieniu dźwięk przestałby działać. Wybierz dźwięk z pamięci urządzenia.</string>
     <string name="qr_confirm_title">Zastosować zeskanowane ustawienia?</string>
