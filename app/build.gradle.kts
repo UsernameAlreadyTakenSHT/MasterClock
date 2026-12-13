@@ -26,7 +26,12 @@ val hasReleaseSigningConfig = !releaseStoreFile.isNullOrBlank() &&
 
 android {
     namespace = "com.masterclock.app"
-    compileSdk = 37
+    // 37.1: Compose 1.13 (BOM 2026.12.00, Material 3 1.5.0) will not be compiled against less. Written
+    // as a release with its minor level, not `= 37`: F-Droid's buildserver has no platform installed and
+    // AGP fetches the one named here; a bare 37 is what fails there on "target with hash string".
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "io.github.usernamealreadytakensht.masterclock.app"
