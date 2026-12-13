@@ -171,7 +171,7 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
                 AppThemeMode.entries.forEachIndexed { i, t ->
                     ChoiceSegment(
                         selected = currentSettings.themeMode == t,
-                        onClick = { onSettingsChanged(currentSettings.copy(themeMode = t)) },
+                        onClick = { onSettingsChanged(currentSettings.withThemeMode(t)) },
                         shape = SegmentedButtonDefaults.itemShape(i, AppThemeMode.entries.size),
                         label = { Text(t.label(), style = MaterialTheme.typography.labelSmall) }
                     )

@@ -220,6 +220,7 @@
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="theme_auto">Auto</string>
+    <string name="theme_black">Schwarz</string>
 
     <string name="game_chess">Schach</string>
     <string name="game_draughts">Dame</string>

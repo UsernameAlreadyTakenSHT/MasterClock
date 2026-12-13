@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -31,6 +32,7 @@ fun MasterClockTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     eInkDarkMode: Boolean = false,
+    pureBlack: Boolean = false,
     appFont: AppFont = AppFont.SYSTEM,
     content: @Composable () -> Unit
 ) {
@@ -60,6 +62,16 @@ fun MasterClockTheme(
         }
         darkTheme -> darkColorScheme()
         else -> lightColorScheme()
+    }.let { scheme ->
+        // Pure black: the screen's own background and the surfaces drawn flat on it, so an OLED pixel is
+        // off. The raised containers -- cards, dialogs, the clock's toolbar -- keep their dark grey, or
+        // they would vanish into the black around them.
+        if (pureBlack && darkTheme && !isEInk) scheme.copy(
+            background = Color.Black,
+            surface = Color.Black,
+            surfaceDim = Color.Black,
+            surfaceContainerLowest = Color.Black,
+        ) else scheme
     }
 
     val typography = appFont.typography(if (isEInk) EInkTypography else Typography)

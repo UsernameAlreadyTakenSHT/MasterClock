@@ -468,7 +468,7 @@ class MainActivity : ComponentActivity() {
 
             val isDarkTheme = when (settings.themeMode) {
                 AppThemeMode.LIGHT -> false
-                AppThemeMode.DARK -> true
+                AppThemeMode.DARK, AppThemeMode.BLACK -> true
                 AppThemeMode.AUTO -> androidx.compose.foundation.isSystemInDarkTheme()
             }
 
@@ -516,6 +516,7 @@ class MainActivity : ComponentActivity() {
             MasterClockTheme(
                 darkTheme = isDarkTheme,
                 eInkDarkMode = settings.eInkDarkMode,
+                pureBlack = settings.themeMode == AppThemeMode.BLACK,
                 appFont = settings.appFont,
             ) {
                 // The keyboard takes its room from the bottom of every screen, which is then laid out in

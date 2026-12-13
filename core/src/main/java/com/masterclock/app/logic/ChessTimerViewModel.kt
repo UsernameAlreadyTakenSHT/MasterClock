@@ -761,7 +761,13 @@ fun TimerMode.displayName(): String = when (this) {
 @Serializable
 enum class FlagBehavior { FREEZE, FLAG, NEGATIVE, REVERSE }
 @Serializable
-enum class AppThemeMode { LIGHT, DARK, AUTO }
+/**
+ * The app's theme. BLACK is the dark theme with a black of zero instead of Material's near-black: on an
+ * OLED screen a black pixel is switched off. A fourth choice beside the three rather than a switch under
+ * them, and AUTO follows the system into the ordinary dark: one setting to read, not two. Stored by name,
+ * so the order here is only the order of the buttons.
+ */
+enum class AppThemeMode { LIGHT, DARK, BLACK, AUTO }
 
 /**
  * The font the app is drawn in, text and clock alike. [SYSTEM] is what each build always drew:
@@ -2573,6 +2579,25 @@ const val LOW_BATTERY_PERCENT = 20
 
 /** A game whose clocks start with this much time between them, an hour, is a long one. */
 const val LONG_GAME_START_MS = 60 * 60_000L
+
+/**
+ * [this] with the theme [mode]. The waiting player's half is half the screen for the whole game, so it
+ * is where an OLED screen saves most: choosing BLACK also makes it black, if it was still the default
+ * grey, and leaving BLACK gives the grey back if it was black. A colour the player chose is theirs and
+ * is left alone either way.
+ */
+fun ChessClockSettings.withThemeMode(mode: AppThemeMode): ChessClockSettings {
+    val grey = ChessClockSettings().inactiveColor
+    val black = mode == AppThemeMode.BLACK
+    val inactive = when {
+        black && inactiveColor == grey -> PURE_BLACK
+        !black && themeMode == AppThemeMode.BLACK && inactiveColor == PURE_BLACK -> grey
+        else -> inactiveColor
+    }
+    return copy(themeMode = mode, inactiveColor = inactive)
+}
+
+const val PURE_BLACK = 0xFF000000
 
 /**
  * Whether a game starting with [startingClockMs] on its clocks, all players together, should warn

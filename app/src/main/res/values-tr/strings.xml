@@ -224,6 +224,7 @@
     <string name="theme_light">Açık</string>
     <string name="theme_dark">Koyu</string>
     <string name="theme_auto">Otomatik</string>
+    <string name="theme_black">Siyah</string>
 
     <string name="game_chess">Satranç</string>
     <string name="game_draughts">Dama</string>

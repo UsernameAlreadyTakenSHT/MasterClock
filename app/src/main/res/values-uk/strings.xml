@@ -233,6 +233,7 @@
     <string name="theme_light">Світла</string>
     <string name="theme_dark">Темна</string>
     <string name="theme_auto">Авто</string>
+    <string name="theme_black">Чорна</string>
 
     <string name="game_chess">Шахи</string>
     <string name="game_draughts">Шашки</string>

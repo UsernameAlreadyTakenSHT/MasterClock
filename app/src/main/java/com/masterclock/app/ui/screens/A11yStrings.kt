@@ -100,6 +100,7 @@ fun AppFont.label(): String = when (this) {
 fun AppThemeMode.label(): String = when (this) {
     AppThemeMode.LIGHT -> stringResource(R.string.theme_light)
     AppThemeMode.DARK -> stringResource(R.string.theme_dark)
+    AppThemeMode.BLACK -> stringResource(R.string.theme_black)
     AppThemeMode.AUTO -> stringResource(R.string.theme_auto)
 }
 
