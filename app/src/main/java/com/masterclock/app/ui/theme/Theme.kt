@@ -61,7 +61,9 @@ fun MasterClockTheme(
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
         darkTheme -> darkColorScheme()
-        else -> lightColorScheme()
+        // Expressive's own light palette where the wallpaper gives none, before Android 12. The dark
+        // one stays Material's: Material 3 has no expressive dark palette, and Black is built on it.
+        else -> expressiveLightColorScheme()
     }.let { scheme ->
         // Pure black: the screen's own background and the surfaces drawn flat on it, so an OLED pixel is
         // off. The raised containers -- cards, dialogs, the clock's toolbar -- keep their dark grey, or
@@ -92,10 +94,19 @@ fun MasterClockTheme(
         LocalIndication provides if (isEInk) NoIndication else LocalIndication.current,
         LocalClockFontFamily provides appFont.clockFamily(),
     ) {
-        MaterialTheme(
-            colorScheme = colorScheme,
-            typography = typography,
-            content = content
-        )
+        if (isEInk) {
+            // E Ink keeps the plain theme: a spring that overshoots leaves a trace of every frame there.
+            MaterialTheme(colorScheme = colorScheme, typography = typography, content = content)
+        } else {
+            // Material 3 Expressive: its motion, springs that overshoot a little, for every component
+            // that moves, and the expressive defaults of the components that read them. The colours
+            // stay the wallpaper's wherever Android has them, and Black stays black.
+            MaterialExpressiveTheme(
+                colorScheme = colorScheme,
+                motionScheme = MotionScheme.expressive(),
+                typography = typography,
+                content = content,
+            )
+        }
     }
 }
