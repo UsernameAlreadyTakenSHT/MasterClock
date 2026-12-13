@@ -1104,6 +1104,8 @@ data class ChessClockSettings(
     // Audio - Default OFF for Mindful Zen start
     val hapticFeedback: Boolean = false,
     val playSwitchSound: Boolean = false,
+    /** A tick and a tock, one a second, while a clock runs; see [tickTockSound]. */
+    val tickTock: Boolean = false,
     val voiceAnnouncementsEnabled: Boolean = false,
     /** A Japanese byoyomi period read aloud as a shogi timekeeper reads it; see [byoyomiCall]. */
     val spokenByoyomi: Boolean = false,
@@ -2668,7 +2670,7 @@ private fun hourglassGains(players: List<PlayerState>, active: Int, before: Play
 }
 
 /** A sound the clock makes on its own, as against one a press makes. */
-internal enum class ClockSound { SHORT_BEEP, TRIPLE_BEEP, GONG }
+internal enum class ClockSound { SHORT_BEEP, TRIPLE_BEEP, GONG, TICK, TOCK }
 
 internal fun byoyomiPeriodLost(before: PlayerState, after: PlayerState): Boolean =
     after.isInByoyomi && before.isInByoyomi && after.byoyomiPeriodsRemaining < before.byoyomiPeriodsRemaining
@@ -2702,6 +2704,23 @@ internal fun cueSound(before: PlayerState, after: PlayerState, settings: ChessCl
         BeepCountdownThreshold.TEN_SEC -> 10L
     }
     return ClockSound.SHORT_BEEP.takeIf { seconds in 1L..threshold }
+}
+
+/** The ticking stops here, so that the countdown's beeps and the voice have the last seconds to themselves. */
+internal const val TICK_TOCK_STOPS_AT_SECONDS = 10L
+
+/**
+ * The tick-tock of a running clock, one sound for each second the clock passes: a tick on an even
+ * second, a tock on an odd one, as a mechanical clock alternates them. Only from a tick of the clock,
+ * never from a press, which has the switch sound for itself; nothing once the clock has run out, and
+ * nothing in its last [TICK_TOCK_STOPS_AT_SECONDS] seconds. [lastBeepSecond] is cueSound's: each
+ * second is heard once.
+ */
+internal fun tickTockSound(after: PlayerState, settings: ChessClockSettings, lastBeepSecond: Long): ClockSound? {
+    if (!settings.tickTock || after.isOutOfTime) return null
+    val seconds = after.timeRemainingMs / 1000
+    if (seconds == lastBeepSecond || seconds <= TICK_TOCK_STOPS_AT_SECONDS) return null
+    return if (seconds % 2 == 0L) ClockSound.TICK else ClockSound.TOCK
 }
 
 /**
@@ -2741,7 +2760,10 @@ internal fun phaseTransitionSounds(before: PlayerState, afterState: ChessClockSt
  * (Auto)'s handover beep stands where a press would have made the switch sound, so it follows that.
  */
 internal fun tickSounds(tick: ClockTick, settings: ChessClockSettings, lastBeepSecond: Long): List<ClockSound> = buildList {
-    tick.cue?.let { cue -> cueSound(cue.before, cue.after, settings, settings.playerSettings(cue.playerIndex).mode, lastBeepSecond)?.let(::add) }
+    tick.cue?.let { cue ->
+        val cueBeep = cueSound(cue.before, cue.after, settings, settings.playerSettings(cue.playerIndex).mode, lastBeepSecond)
+        (cueBeep ?: tickTockSound(cue.after, settings, lastBeepSecond))?.let(::add)
+    }
     tick.phaseChangedFrom?.let { addAll(phaseTransitionSounds(it, tick.state, settings)) }
     tick.coupled?.let { coupled ->
         if (coupled.playGong) add(ClockSound.GONG)
@@ -4833,6 +4855,8 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
             ClockSound.SHORT_BEEP -> soundManager.playShortBeep()
             ClockSound.TRIPLE_BEEP -> soundManager.playTripleBeep()
             ClockSound.GONG -> soundManager.playGong()
+            ClockSound.TICK -> soundManager.playTick()
+            ClockSound.TOCK -> soundManager.playTock()
             null -> {}
         }
     }

@@ -224,6 +224,31 @@ class ClockSettingsFlowTest {
     }
 
     @Test
+    fun theTickTockIsHeardOnceASecondOnceSwitchedOn() {
+        start()
+        Thread.sleep(2_500)
+        rule.waitForIdle()
+        // Off by default.
+        assertFalse(heard.any { it == "tick" || it == "tock" })
+        clearTheClock()
+
+        openSettingsOn(R.string.settings_tab_audio)
+        switch(R.string.settings_ticking_clock).performScrollTo().performClick()
+        rule.waitUntil(TIMEOUT_MS) { settings.tickTock }
+        backToTheClock()
+
+        heard.clear()
+        start()
+        Thread.sleep(4_500)
+        rule.waitForIdle()
+        val ticking = heard.filter { it == "tick" || it == "tock" }
+        // One a second, not one a frame: four or five in four and a half seconds.
+        assertTrue("heard $ticking", ticking.size in 4..6)
+        // Alternating, as a mechanical clock does.
+        assertTrue("heard $ticking", ticking.zipWithNext().all { (a, b) -> a != b })
+    }
+
+    @Test
     fun theTripleBeepIsHeardWhenTimeRunsOutOnceSwitchedOn() {
         openSettingsOn(R.string.settings_tab_audio)
         switch(R.string.settings_triple_beep).performScrollTo().performClick()

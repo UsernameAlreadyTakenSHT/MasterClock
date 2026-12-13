@@ -13,6 +13,8 @@ class SoundManager(private val context: Context) {
     private var gongId: Int = -1
     private var finalBeepId: Int = -1
     private var switchId: Int = -1
+    private var tickId: Int = -1
+    private var tockId: Int = -1
     
     private var currentMediaStream: Boolean? = null
     private var currentVolume: Float = 1.0f
@@ -92,7 +94,7 @@ class SoundManager(private val context: Context) {
         // loaded in it; unload them or repeated loadSounds() calls accumulate duplicates until
         // SoundPool.load() starts failing.
         soundPool?.let { pool ->
-            for (oldId in intArrayOf(beepId, gongId, finalBeepId, switchId)) {
+            for (oldId in intArrayOf(beepId, gongId, finalBeepId, switchId, tickId, tockId)) {
                 if (oldId > 0) {
                     pool.unload(oldId)
                     loadedIds.remove(oldId)
@@ -106,6 +108,9 @@ class SoundManager(private val context: Context) {
         gongId = loadSound(settings.customGongUri, R.raw.gong)
         finalBeepId = loadSound(settings.customFinalBeepUri, R.raw.finalbeep)
         switchId = loadSound(settings.customSwitchUri, R.raw.switch_sound)
+        // Bundled only: no picker offers another tick-tock.
+        tickId = loadSound(null, R.raw.tick)
+        tockId = loadSound(null, R.raw.tock)
     }
 
     private fun loadSound(customUri: String?, defaultResId: Int): Int {
@@ -139,10 +144,12 @@ class SoundManager(private val context: Context) {
         if (gongId in loadedIds) add("gong")
         if (finalBeepId in loadedIds) add("final")
         if (switchId in loadedIds) add("switch")
+        if (tickId in loadedIds) add("tick")
+        if (tockId in loadedIds) add("tock")
     }
 
     /**
-     * Told of every sound the clock asks for, by name -- "beep", "long", "triple", "gong", "switch" --
+     * Told of every sound the clock asks for, by name -- "beep", "long", "triple", "gong", "switch", "tick", "tock" --
      * as it is asked, before the pool: so with the sound still loading, or none loaded at all. Nothing
      * in the app listens; it is how a test hears whether a setting reached the clock's sounds, as
      * VoiceManager.heard does for the voice.
@@ -153,6 +160,8 @@ class SoundManager(private val context: Context) {
     fun playLongBeep() { heard?.invoke("long"); play(finalBeepId) }
     fun playTripleBeep() { heard?.invoke("triple"); play(finalBeepId) }
     fun playGong() { heard?.invoke("gong"); play(gongId) }
+    fun playTick() { heard?.invoke("tick"); play(tickId) }
+    fun playTock() { heard?.invoke("tock"); play(tockId) }
     fun playSwitch() {
         heard?.invoke("switch")
         if (switchId <= 0) {

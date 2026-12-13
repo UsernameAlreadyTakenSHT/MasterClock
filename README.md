@@ -119,11 +119,12 @@ what each check proves and what it does not.
 - **Chess pieces**: "Cburnett" style, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces), by [Cburnett](https://en.wikipedia.org/wiki/User:Cburnett/GFDL_images/Chess). GFDL and CC BY-SA 3.0.
 - **Draughts stones**: by [Antonsusi](https://commons.wikimedia.org/wiki/User:Antonsusi), from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_Draughts_pieces). Public domain — too simple a shape to carry copyright.
 - **Emojis** (Complete, in text notes and on drawings): [OpenMoji](https://openmoji.org/) 17.0 by the HfG Schwäbisch Gmünd, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The bundled color font is reduced to the Unicode emojis, the OpenMoji-only extras left out. The drawings a sticker is made from are OpenMoji's own SVG files, unchanged but for their names, for the emojis a note offers.
-- **Audio**: four sounds from [Pixabay](https://pixabay.com/), used under the [Pixabay Content License](https://pixabay.com/service/terms/). It allows their use in an app; it is not a free licence, which is why the F-Droid entries carry the `NonFreeAssets` label.
+- **Audio**: five sounds from [Pixabay](https://pixabay.com/), used under the [Pixabay Content License](https://pixabay.com/service/terms/). It allows their use in an app; it is not a free licence, which is why the F-Droid entries carry the `NonFreeAssets` label.
   - Gong: [Zen Gong – Alex_Jauk](https://pixabay.com/sound-effects/film-special-effects-zen-gong-199844/)
   - Beep: [Beep – u_edtmwfwu7c](https://pixabay.com/sound-effects/film-special-effects-beep-329314/)
   - Final beep: [Public Domain Beep Sound – qubodup](https://pixabay.com/sound-effects/public-domain-beep-sound-100267/)
   - Switch: [Light Switch – RutgerMuller (Freesound)](https://pixabay.com/sound-effects/film-special-effects-light-switch-82388/)
+  - Tick-tock: [Clock Tick (Tik Tak) – KaosMakinesi (Freesound)](https://pixabay.com/sound-effects/household-clock-tick-tik-tak-76043/), cut into its tick and its tock
 - **Fonts**: [Noto Sans and Noto Sans Mono](https://notofonts.github.io/), regular and bold, by the Noto Project Authors, [SIL Open Font License 1.1](https://openfontlicense.org/) (text in [licenses/Noto-OFL.txt](licenses/Noto-OFL.txt)). Bundled by every build, for the font setting, in `core/src/main/res/font`. [Lato](https://www.latofonts.com/) by Łukasz Dziedzic, same licence: the E-Ink build's own font, bundled through MMD.
 - **E-Ink interface**: built with [Mudita Mindful Design (MMD)](https://github.com/mudita/MMD), Mudita's component library for its E Ink devices.
 
