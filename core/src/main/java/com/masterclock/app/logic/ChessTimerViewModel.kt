@@ -2710,16 +2710,20 @@ internal fun cueSound(before: PlayerState, after: PlayerState, settings: ChessCl
 internal const val TICK_TOCK_STOPS_AT_SECONDS = 10L
 
 /**
- * The tick-tock of a running clock, one sound for each second the clock passes: a tick on an even
- * second, a tock on an odd one, as a mechanical clock alternates them. Only from a tick of the clock,
- * never from a press, which has the switch sound for itself; nothing once the clock has run out, and
- * nothing in its last [TICK_TOCK_STOPS_AT_SECONDS] seconds. [lastBeepSecond] is cueSound's: each
- * second is heard once.
+ * The tick-tock of a running clock, one sound for each second the clock passes from [before] to
+ * [after]: a tick on an even second, a tock on an odd one, as a mechanical clock alternates them.
+ * Only from a tick of the clock, never from a press, which has the switch sound for itself; nothing
+ * once the clock has run out, and nothing in its last [TICK_TOCK_STOPS_AT_SECONDS] seconds.
+ *
+ * The second is this clock's own passing, not one remembered from before. It was cueSound's
+ * lastBeepSecond, which a move leaves on the other player's clock: the first tick after every move
+ * sounded at once, over the switch sound, and the next a fraction of a second later, so the rhythm
+ * limped at each move. Now the new clock's first tick falls when its own display turns a second.
  */
-internal fun tickTockSound(after: PlayerState, settings: ChessClockSettings, lastBeepSecond: Long): ClockSound? {
+internal fun tickTockSound(before: PlayerState, after: PlayerState, settings: ChessClockSettings): ClockSound? {
     if (!settings.tickTock || after.isOutOfTime) return null
     val seconds = after.timeRemainingMs / 1000
-    if (seconds == lastBeepSecond || seconds <= TICK_TOCK_STOPS_AT_SECONDS) return null
+    if (seconds == before.timeRemainingMs / 1000 || seconds <= TICK_TOCK_STOPS_AT_SECONDS) return null
     return if (seconds % 2 == 0L) ClockSound.TICK else ClockSound.TOCK
 }
 
@@ -2762,7 +2766,7 @@ internal fun phaseTransitionSounds(before: PlayerState, afterState: ChessClockSt
 internal fun tickSounds(tick: ClockTick, settings: ChessClockSettings, lastBeepSecond: Long): List<ClockSound> = buildList {
     tick.cue?.let { cue ->
         val cueBeep = cueSound(cue.before, cue.after, settings, settings.playerSettings(cue.playerIndex).mode, lastBeepSecond)
-        (cueBeep ?: tickTockSound(cue.after, settings, lastBeepSecond))?.let(::add)
+        (cueBeep ?: tickTockSound(cue.before, cue.after, settings))?.let(::add)
     }
     tick.phaseChangedFrom?.let { addAll(phaseTransitionSounds(it, tick.state, settings)) }
     tick.coupled?.let { coupled ->

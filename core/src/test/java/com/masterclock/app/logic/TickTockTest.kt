@@ -9,32 +9,43 @@ class TickTockTest {
 
     private val on = ChessClockSettings(tickTock = true)
 
+    private fun heard(beforeMs: Long, afterMs: Long, s: ChessClockSettings = on) =
+        tickTockSound(PlayerState(beforeMs), PlayerState(afterMs), s)
+
     @Test
     fun `off by default, and silent when off`() {
         assertEquals(false, ChessClockSettings().tickTock)
-        assertNull(tickTockSound(PlayerState(60_000), ChessClockSettings(), lastBeepSecond = -1))
+        assertNull(heard(61_050, 60_950, ChessClockSettings()))
     }
 
     @Test
     fun `a tick on an even second, a tock on an odd one`() {
-        assertEquals(ClockSound.TICK, tickTockSound(PlayerState(60_500), on, lastBeepSecond = 61))
-        assertEquals(ClockSound.TOCK, tickTockSound(PlayerState(59_500), on, lastBeepSecond = 60))
+        assertEquals(ClockSound.TICK, heard(61_050, 60_950))
+        assertEquals(ClockSound.TOCK, heard(60_050, 59_950))
     }
 
     @Test
-    fun `each second once`() {
-        assertNull(tickTockSound(PlayerState(60_400), on, lastBeepSecond = 60))
+    fun `only as the clock passes a second`() {
+        assertNull(heard(60_900, 60_400))
+    }
+
+    @Test
+    fun `nothing as a move hands the clock over, until the new clock turns its own second`() {
+        // The first tick of the clock just started, a fraction into its second: nothing is passed,
+        // so nothing sounds. It sounded at once, and the next a moment later.
+        assertNull(heard(300_700, 300_690))
+        assertEquals(ClockSound.TOCK, heard(300_010, 299_990))
     }
 
     @Test
     fun `the last seconds are left to the countdown and the voice`() {
-        assertEquals(ClockSound.TOCK, tickTockSound(PlayerState(11_900), on, lastBeepSecond = 12))
-        assertNull(tickTockSound(PlayerState(10_900), on, lastBeepSecond = 11))
-        assertNull(tickTockSound(PlayerState(3_000), on, lastBeepSecond = 4))
+        assertEquals(ClockSound.TOCK, heard(12_050, 11_950))
+        assertNull(heard(11_050, 10_950))
+        assertNull(heard(4_050, 3_950))
     }
 
     @Test
     fun `a clock run out is silent`() {
-        assertNull(tickTockSound(PlayerState(-20_000, isOutOfTime = true), on, lastBeepSecond = -1))
+        assertNull(tickTockSound(PlayerState(50), PlayerState(-950, isOutOfTime = true), on))
     }
 }
