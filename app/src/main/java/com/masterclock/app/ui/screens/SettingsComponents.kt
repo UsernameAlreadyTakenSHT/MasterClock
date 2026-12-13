@@ -48,6 +48,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import com.masterclock.app.R
 import com.masterclock.app.logic.*
@@ -175,27 +176,52 @@ fun ModeCard(title: String, selected: Boolean, modifier: Modifier = Modifier, co
     }
 }
 
+/** The outer corners of a group of rows, the corners where two rows meet, and the gap between them. */
+internal val SegmentOuterRadius = 20.dp
+internal val SegmentInnerRadius = 4.dp
+internal val SegmentGap = 2.dp
+
+/**
+ * A row's shape in Material 3 Expressive's segmented list: round where its group begins or ends,
+ * nearly square where it meets a neighbour. The gap between rows replaces the dividers they had.
+ */
+internal fun segmentShape(first: Boolean, last: Boolean): RoundedCornerShape {
+    val top = if (first) SegmentOuterRadius else SegmentInnerRadius
+    val bottom = if (last) SegmentOuterRadius else SegmentInnerRadius
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+}
+
+/**
+ * A block drawn by hand inside a group of rows -- a choice row under its switch, a field -- made one
+ * segment of it: its shape, the rows' tint, and the gap below unless it ends the group.
+ */
+@Composable
+internal fun Modifier.segment(first: Boolean, last: Boolean): Modifier =
+    padding(bottom = if (last) 0.dp else SegmentGap)
+        .clip(segmentShape(first, last))
+        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+
+/**
+ * The title of a settings row: 15sp and bold. Between Material's body text, 14sp, which looked
+ * smaller than the phone's own settings, and Android's 16sp regular, which is lighter, shows two
+ * rows fewer a screen, and already wraps "Clignoter quand le temps est bas (<10 s)" at 411dp.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun settingsRowTitle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp)
+
 @Composable
 fun BehaviorSwitch(
     label: String, 
     checked: Boolean, 
     enabled: Boolean = true,
-    showDivider: Boolean = false,
     topRounded: Boolean = false,
     bottomRounded: Boolean = false,
     onCheckedChange: (Boolean) -> Unit
 ) {
-    val radius = 12.dp
-    val shape = remember(topRounded, bottomRounded, radius) {
-        when {
-            topRounded && bottomRounded -> RoundedCornerShape(radius)
-            topRounded -> RoundedCornerShape(topStart = radius, topEnd = radius)
-            bottomRounded -> RoundedCornerShape(bottomStart = radius, bottomEnd = radius)
-            else -> androidx.compose.ui.graphics.RectangleShape
-        }
-    }
+    val shape = segmentShape(topRounded, bottomRounded)
 
-    Column {
+    Column(Modifier.padding(bottom = if (bottomRounded) 0.dp else SegmentGap)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -216,10 +242,12 @@ fun BehaviorSwitch(
         ) {
             Text(
                 text = label,
-                modifier = Modifier.weight(1f),
+                // 12dp kept clear of the switch: at its own size, a long title ran into it at 360dp
+                // ("Fischer FIDE (bonus dès le coup 0)") and a short one did at a larger font.
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
                 // Hyphenated when a word is longer than the line: Dutch has them, and
                 // "Percentagewaarschuwingen" broke wherever the line ended, without a mark.
-                style = MaterialTheme.typography.bodyMedium.copy(hyphens = Hyphens.Auto),
+                style = settingsRowTitle().copy(hyphens = Hyphens.Auto),
                 fontWeight = FontWeight.Bold,
                 color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
             )
@@ -227,15 +255,13 @@ fun BehaviorSwitch(
                 checked = checked,
                 onCheckedChange = null,
                 enabled = enabled,
-                modifier = Modifier.scale(0.85f),
-                colors = SwitchDefaults.colors()
-            )
-        }
-        if (showDivider) {
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                thickness = 0.5.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                // At its own size, 52 by 32dp, as Android's settings have it. Scaled to 0.85 it read as
+                // smaller than the phone's own switches beside a title of the same weight.
+                colors = SwitchDefaults.colors(),
+                // Expressive's switch says "on" twice: by its side, and by a check in its thumb.
+                thumbContent = if (checked) {
+                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
+                } else null,
             )
         }
     }
@@ -507,22 +533,13 @@ fun ToolCard(
     title: String, 
     icon: ImageVector, 
     modifier: Modifier = Modifier,
-    showDivider: Boolean = false,
     topRounded: Boolean = false,
     bottomRounded: Boolean = false,
     onClick: () -> Unit
 ) {
-    val radius = 12.dp
-    val shape = remember(topRounded, bottomRounded, radius) {
-        when {
-            topRounded && bottomRounded -> RoundedCornerShape(radius)
-            topRounded -> RoundedCornerShape(topStart = radius, topEnd = radius)
-            bottomRounded -> RoundedCornerShape(bottomStart = radius, bottomEnd = radius)
-            else -> androidx.compose.ui.graphics.RectangleShape
-        }
-    }
+    val shape = segmentShape(topRounded, bottomRounded)
 
-    Column {
+    Column(Modifier.padding(bottom = if (bottomRounded) 0.dp else SegmentGap)) {
         Surface(
             onClick = onClick,
             modifier = modifier.fillMaxWidth(),
@@ -539,13 +556,6 @@ fun ToolCard(
                 // where the row ended, with nothing to say so: "Manuel des moteurs de".
                 Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-        }
-        if (showDivider) {
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                thickness = 0.5.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-            )
         }
     }
 }
@@ -883,22 +893,14 @@ fun SimSlot(modifier: Modifier, label: String, onClick: () -> Unit) {
 fun CustomSoundItem(
     label: String,
     uri: String?,
-    showDivider: Boolean = false,
     topRounded: Boolean = false,
     bottomRounded: Boolean = false,
     onClear: () -> Unit,
     onPick: () -> Unit
 ) {
-    val shape = remember(topRounded, bottomRounded) {
-        when {
-            topRounded && bottomRounded -> RoundedCornerShape(12.dp)
-            topRounded -> RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
-            bottomRounded -> RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
-            else -> androidx.compose.ui.graphics.RectangleShape
-        }
-    }
+    val shape = segmentShape(topRounded, bottomRounded)
 
-    Column {
+    Column(Modifier.padding(bottom = if (bottomRounded) 0.dp else SegmentGap)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -908,7 +910,7 @@ fun CustomSoundItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                Text(label, style = settingsRowTitle(), fontWeight = FontWeight.Bold)
                 Text(
                     text = if (uri != null) stringResource(R.string.settings_sound_custom) else stringResource(R.string.settings_sound_default),
                     style = MaterialTheme.typography.labelSmall,
@@ -926,13 +928,6 @@ fun CustomSoundItem(
                     if (uri != null) stringResource(R.string.settings_sound_change) else stringResource(R.string.settings_sound_choose)
                 )
             }
-        }
-        if (showDivider) {
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                thickness = 0.5.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-            )
         }
     }
 }

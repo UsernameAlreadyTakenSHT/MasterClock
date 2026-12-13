@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.masterclock.app.R
 import com.masterclock.app.logic.*
 
@@ -166,10 +167,10 @@ fun BehaviorSettingsPage(currentSettings: ChessClockSettings, onSettingsChanged:
                 if (morePlayersEnabled) {
                     Surface(
                         color = Color.Transparent,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(horizontal = 16.dp, vertical = 10.dp)
+                        modifier = Modifier.fillMaxWidth().segment(first = false, last = true).padding(horizontal = 16.dp, vertical = 10.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.settings_players), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.settings_players), modifier = Modifier.weight(1f), style = settingsRowTitle(), fontWeight = FontWeight.Bold)
                             ChoiceRow {
                                 listOf(3, 4).forEachIndexed { i, n ->
                                     ChoiceSegment(

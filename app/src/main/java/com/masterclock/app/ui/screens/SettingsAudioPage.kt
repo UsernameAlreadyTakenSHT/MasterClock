@@ -85,7 +85,7 @@ fun AudioSettingsPage(
                 if (beepEnabled) {
                     Surface(
                         color = Color.Transparent,
-                        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(horizontal = 16.dp, vertical = 8.dp)
+                        modifier = Modifier.fillMaxWidth().segment(first = false, last = false).padding(horizontal = 16.dp, vertical = 8.dp)
                     ) {
                         val options = listOf(BeepCountdownThreshold.THREE_SEC, BeepCountdownThreshold.TEN_SEC)
                         ChoiceRow(Modifier.fillMaxWidth()) {
@@ -120,7 +120,7 @@ fun AudioSettingsPage(
                 if (hapticEnabled) {
                     Surface(
                         color = Color.Transparent,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(horizontal = 16.dp, vertical = 8.dp)
+                        modifier = Modifier.fillMaxWidth().segment(first = false, last = true).padding(horizontal = 16.dp, vertical = 8.dp)
                     ) {
                         val options = listOf(BeepCountdownThreshold.THREE_SEC, BeepCountdownThreshold.TEN_SEC)
                         ChoiceRow(Modifier.fillMaxWidth()) {
@@ -148,7 +148,7 @@ fun AudioSettingsPage(
                 ) { onSettingsChanged(currentSettings.copy(audioOutputMedia = it)) }
 
                 Column(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().segment(first = false, last = true).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Column {
@@ -171,7 +171,7 @@ fun AudioSettingsPage(
 
         SettingsSection(stringResource(R.string.settings_sound_previews)) {
             Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().segment(first = true, last = true).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

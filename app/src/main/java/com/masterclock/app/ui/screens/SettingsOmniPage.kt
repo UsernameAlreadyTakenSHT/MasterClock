@@ -367,7 +367,7 @@ fun StepSessionAndGames(settings: OmniSettings, onSettingsChanged: (OmniSettings
         Column {
             BehaviorSwitch(stringResource(R.string.omni_cfg_enable_session_timer), settings.useGlobalClock, topRounded = true, bottomRounded = !settings.useGlobalClock) { onSettingsChanged(settings.copy(useGlobalClock = it)) }
             if (settings.useGlobalClock) {
-                Surface(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(12.dp), color = Color.Transparent) {
+                Surface(modifier = Modifier.fillMaxWidth().segment(first = false, last = false).padding(12.dp), color = Color.Transparent) {
                     HMSInput(stringResource(R.string.omni_cfg_total_duration), settings.globalDurationMs) { onSettingsChanged(settings.copy(globalDurationMs = it)) }
                 }
                 BehaviorSwitch(stringResource(R.string.omni_cfg_cutoff_session), settings.globalForcesCutoff, bottomRounded = true) { onSettingsChanged(settings.copy(globalForcesCutoff = it)) }
@@ -902,7 +902,7 @@ fun StepAdvancedRules(settings: OmniSettings, onSettingsChanged: (OmniSettings) 
             BehaviorSwitch(stringResource(R.string.omni_cfg_pause_deducts_round), settings.pauseDeductsFromRound) { onSettingsChanged(settings.copy(pauseDeductsFromRound = it)) }
             
             Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().segment(first = false, last = true).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(stringResource(R.string.omni_cfg_time_bank), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)

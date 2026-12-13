@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.masterclock.app.R
 import com.masterclock.app.logic.*
 
@@ -34,12 +35,12 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
                 // a bare row here left a gap of bare background between the switches.
                 Surface(
                     color = Color.Transparent,
-                    modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(horizontal = 16.dp, vertical = 12.dp)
+                    modifier = Modifier.fillMaxWidth().segment(first = false, last = false).padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
                     Column {
                         Text(
                             stringResource(R.string.settings_leading_zeros),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = settingsRowTitle(),
                             fontWeight = FontWeight.Bold,
                         )
                         Spacer(Modifier.height(8.dp))
@@ -69,7 +70,7 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
                 if (showTenths) {
                     Surface(
                         color = Color.Transparent,
-                        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(horizontal = 16.dp, vertical = 8.dp)
+                        modifier = Modifier.fillMaxWidth().segment(first = false, last = false).padding(horizontal = 16.dp, vertical = 8.dp)
                     ) {
                         val options = listOf(10, 20, 30, 60, -1)
                         val currentVal = if (currentSettings.showTenthsThresholdMs == Long.MAX_VALUE) -1 else (currentSettings.showTenthsThresholdMs / 1000).toInt()
@@ -101,7 +102,7 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
                 if (showTenths && currentSettings.showHundredths) {
                     Surface(
                         color = Color.Transparent,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(horizontal = 16.dp, vertical = 8.dp)
+                        modifier = Modifier.fillMaxWidth().segment(first = false, last = true).padding(horizontal = 16.dp, vertical = 8.dp)
                     ) {
                         // The label above, not beside: beside it, the choices had two thirds of the row
                         // and "Como las décimas" wrapped under its check mark.
@@ -140,9 +141,9 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
                 // The label above the choices: beside them it had what three segments left over,
                 // and "Orientación" broke in the middle of the word.
                 Column(
-                    modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(horizontal = 16.dp, vertical = 10.dp)
+                    modifier = Modifier.fillMaxWidth().segment(first = false, last = false).padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
-                    Text(stringResource(R.string.settings_orientation), modifier = Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.settings_orientation), modifier = Modifier.padding(bottom = 8.dp), style = settingsRowTitle(), fontWeight = FontWeight.Bold)
                     ChoiceRow(Modifier.fillMaxWidth()) {
                         ClockOrientation.entries.forEachIndexed { i, o ->
                             val label = when(o) {

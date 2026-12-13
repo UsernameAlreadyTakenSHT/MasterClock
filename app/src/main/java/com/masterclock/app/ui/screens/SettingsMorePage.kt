@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.masterclock.app.logic.*
 import com.masterclock.app.R
 import com.masterclock.app.BuildConfig
@@ -174,10 +175,10 @@ fun MoreSettingsPage(
                 }
                 BehaviorSwitch(stringResource(R.string.settings_more_auto_switch), currentSettings.autoSwitchOnBoardMove) { onSettingsChanged(currentSettings.copy(autoSwitchOnBoardMove = it)) }
                 Row(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(horizontal = 16.dp, vertical = 10.dp),
+                    modifier = Modifier.fillMaxWidth().segment(first = false, last = true).padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(stringResource(R.string.settings_more_game), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.settings_more_game), modifier = Modifier.weight(1f), style = settingsRowTitle(), fontWeight = FontWeight.Bold)
                     // Shogi is withheld for now rather than removed -- but it stays listed for
                     // anyone who had already chosen it, who would otherwise be left on a setting
                     // they can neither see nor leave.
@@ -229,7 +230,7 @@ fun MoreSettingsPage(
                 if (limitByCount) {
                     Surface(
                         color = Color.Transparent,
-                        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(horizontal = 16.dp, vertical = 8.dp)
+                        modifier = Modifier.fillMaxWidth().segment(first = false, last = false).padding(horizontal = 16.dp, vertical = 8.dp)
                     ) {
                         val countOptions = listOf(10, 100, 1000, 10000)
                         ChoiceRow(Modifier.fillMaxWidth()) {
@@ -258,7 +259,7 @@ fun MoreSettingsPage(
                 if (limitByAge) {
                     Surface(
                         color = Color.Transparent,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(horizontal = 16.dp, vertical = 8.dp)
+                        modifier = Modifier.fillMaxWidth().segment(first = false, last = true).padding(horizontal = 16.dp, vertical = 8.dp)
                     ) {
                         val durationOptions = LogDurationLimit.entries.filter { it != LogDurationLimit.INFINITE }
                         ChoiceRow(Modifier.fillMaxWidth()) {
@@ -286,7 +287,7 @@ fun MoreSettingsPage(
 
         SettingsSection(stringResource(R.string.settings_more_data_sharing)) {
             Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().segment(first = true, last = true).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Side by side while each label's longest word fits its half, stacked when one does
