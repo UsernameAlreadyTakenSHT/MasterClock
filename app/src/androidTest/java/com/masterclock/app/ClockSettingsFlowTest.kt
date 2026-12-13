@@ -249,6 +249,35 @@ class ClockSettingsFlowTest {
     }
 
     @Test
+    fun theTickTockKeepsItsRhythmAcrossAMove() {
+        change { it.copy(tickTock = true, playSwitchSound = true) }
+        val timeline: MutableList<Pair<Long, String>> = Collections.synchronizedList(mutableListOf())
+        rule.runOnUiThread { viewModel.listenToTheSounds { timeline += android.os.SystemClock.elapsedRealtime() to it } }
+        start()
+        Thread.sleep(2_600)
+        player(1).performClick()
+        rule.waitUntil(TIMEOUT_MS) { state.activePlayer == 2 }
+        Thread.sleep(3_300)
+        player(2).performClick()
+        rule.waitUntil(TIMEOUT_MS) { state.activePlayer == 1 }
+        Thread.sleep(3_300)
+        rule.waitForIdle()
+
+        val events = synchronized(timeline) { timeline.toList() }
+        val t0 = events.first().first
+        val told = events.joinToString { (t, s) -> "${t - t0} $s" }
+        android.util.Log.i("TickTockRhythm", told)
+        // A second apart, moves or not. Ticks that followed the clock on the move were a second apart
+        // within one clock, and anything from nothing to a second across a move.
+        val ticks = events.filter { it.second == "tick" || it.second == "tock" }.map { it.first }
+        assertTrue("heard $told", ticks.size >= 8)
+        for ((a, b) in ticks.zipWithNext()) {
+            assertTrue("${b - a} ms between two ticks: $told", b - a in 850L..1_150L)
+        }
+        assertTrue("two moves: $told", events.count { it.second == "switch" } == 2)
+    }
+
+    @Test
     fun theTripleBeepIsHeardWhenTimeRunsOutOnceSwitchedOn() {
         openSettingsOn(R.string.settings_tab_audio)
         switch(R.string.settings_triple_beep).performScrollTo().performClick()

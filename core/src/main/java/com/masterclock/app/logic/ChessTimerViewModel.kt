@@ -1104,7 +1104,7 @@ data class ChessClockSettings(
     // Audio - Default OFF for Mindful Zen start
     val hapticFeedback: Boolean = false,
     val playSwitchSound: Boolean = false,
-    /** A tick and a tock, one a second, while a clock runs; see [tickTockSound]. */
+    /** A tick and a tock, one a second, while a clock runs; see [metronomeSound]. */
     val tickTock: Boolean = false,
     val voiceAnnouncementsEnabled: Boolean = false,
     /** A Japanese byoyomi period read aloud as a shogi timekeeper reads it; see [byoyomiCall]. */
@@ -2710,21 +2710,23 @@ internal fun cueSound(before: PlayerState, after: PlayerState, settings: ChessCl
 internal const val TICK_TOCK_STOPS_AT_SECONDS = 10L
 
 /**
- * The tick-tock of a running clock, one sound for each second the clock passes from [before] to
- * [after]: a tick on an even second, a tock on an odd one, as a mechanical clock alternates them.
- * Only from a tick of the clock, never from a press, which has the switch sound for itself; nothing
- * once the clock has run out, and nothing in its last [TICK_TOCK_STOPS_AT_SECONDS] seconds.
+ * The tick-tock: a metronome that beats each whole second of the game's running time, [runningBeforeMs]
+ * to [runningAfterMs] -- every second either clock has run, added up from the first press, standing
+ * still in a pause -- a tick on an odd second and a tock on an even one, as a mechanical clock
+ * alternates them. Silent once [active], the clock on the move, has run out or is in its last
+ * [TICK_TOCK_STOPS_AT_SECONDS] seconds.
  *
- * The second is this clock's own passing, not one remembered from before. It was cueSound's
- * lastBeepSecond, which a move leaves on the other player's clock: the first tick after every move
- * sounded at once, over the switch sound, and the next a fraction of a second later, so the rhythm
- * limped at each move. Now the new clock's first tick falls when its own display turns a second.
+ * The game's time and not the clocks' own. Each clock turns its seconds at its own moment, so a
+ * tick-tock that followed the clock on the move broke its rhythm at every move: the gap across a move
+ * was anything from nothing to a second, a tick often landing on the switch sound. Heard on a phone,
+ * and measured: every gap within one clock was a second, and every gap across a move was not.
  */
-internal fun tickTockSound(before: PlayerState, after: PlayerState, settings: ChessClockSettings): ClockSound? {
-    if (!settings.tickTock || after.isOutOfTime) return null
-    val seconds = after.timeRemainingMs / 1000
-    if (seconds == before.timeRemainingMs / 1000 || seconds <= TICK_TOCK_STOPS_AT_SECONDS) return null
-    return if (seconds % 2 == 0L) ClockSound.TICK else ClockSound.TOCK
+internal fun metronomeSound(runningBeforeMs: Long, runningAfterMs: Long, active: PlayerState, settings: ChessClockSettings): ClockSound? {
+    if (!settings.tickTock || active.isOutOfTime) return null
+    if (active.timeRemainingMs / 1000 <= TICK_TOCK_STOPS_AT_SECONDS) return null
+    val second = runningAfterMs / 1000
+    if (second == runningBeforeMs / 1000) return null
+    return if (second % 2 == 1L) ClockSound.TICK else ClockSound.TOCK
 }
 
 /**
@@ -2764,10 +2766,7 @@ internal fun phaseTransitionSounds(before: PlayerState, afterState: ChessClockSt
  * (Auto)'s handover beep stands where a press would have made the switch sound, so it follows that.
  */
 internal fun tickSounds(tick: ClockTick, settings: ChessClockSettings, lastBeepSecond: Long): List<ClockSound> = buildList {
-    tick.cue?.let { cue ->
-        val cueBeep = cueSound(cue.before, cue.after, settings, settings.playerSettings(cue.playerIndex).mode, lastBeepSecond)
-        (cueBeep ?: tickTockSound(cue.before, cue.after, settings))?.let(::add)
-    }
+    tick.cue?.let { cue -> cueSound(cue.before, cue.after, settings, settings.playerSettings(cue.playerIndex).mode, lastBeepSecond)?.let(::add) }
     tick.phaseChangedFrom?.let { addAll(phaseTransitionSounds(it, tick.state, settings)) }
     tick.coupled?.let { coupled ->
         if (coupled.playGong) add(ClockSound.GONG)
@@ -4062,6 +4061,9 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     val usbBoardManager: UsbBoardManager by usbBoardManagerDelegate
     val bluetoothSerialBoardManager: BluetoothSerialBoardManager by bluetoothSerialBoardManagerDelegate
     private var lastBeepSecond: Long = -1
+    // The game's running time, for the tick-tock's metronome; see metronomeSound. From the first press
+    // of a game, standing still in a pause.
+    private var metronomeMs = 0L
     private var lastAutoSaveTime: Long = 0
     
 
@@ -4641,6 +4643,8 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         timerJob?.cancel()
         timerJob = null
         lastBeepSecond = -1
+        // A game starting; a paused one keeps its player, and its metronome where it stood.
+        if (newGame || _uiState.value.activePlayer == null) metronomeMs = 0
         _uiState.update { state ->
             val s = getPlayerSettings(playerIndex)
             val newPlayers = state.players.mapIndexed { idx, p ->
@@ -4680,7 +4684,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
             }
             while (isActive) {
                 try {
-                    delay(tickIntervalMs().milliseconds)
+                    delay(nextTickMs().milliseconds)
                     tick()
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
@@ -4718,6 +4722,18 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
      * Whether hundredths are on screen is [showsHundredthsAt]'s question, and asking it there is
      * what keeps this from being a second copy of the display's condition.
      */
+    /**
+     * [tickIntervalMs], or sooner if the tick-tock's next beat falls first. The ticker wakes on the
+     * second's edge of the clock on the move, and a beat could only sound on a wake: so it fell on
+     * that clock's seconds after all, and after a move the beat due went unheard until the new clock
+     * turned its own second -- measured at 1.7 seconds between two beats. See metronomeSound.
+     */
+    private fun nextTickMs(): Long {
+        val interval = tickIntervalMs()
+        if (!_settings.value.tickTock) return interval
+        return minOf(interval, 1000L - metronomeMs % 1000L)
+    }
+
     private fun tickIntervalMs(): Long {
         val settings = _settings.value
         val state = _uiState.value
@@ -4775,6 +4791,14 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
             // Each sound once: the turns a sleep ran through are not beeped one after the other.
             sounds.distinct().forEach(::play)
             current
+        }
+        // The metronome, outside the update, which may run its block more than once.
+        _uiState.value.let { state ->
+            val active = state.activePlayer ?: return@let
+            if (state.isPaused) return@let
+            val was = metronomeMs
+            metronomeMs += delta
+            play(metronomeSound(was, metronomeMs, state.players[active - 1], _settings.value))
         }
         // Saved so a game survives the app being killed: here every ten seconds, and at each move,
         // each pause and each correction where they happen. Between saves the alive mark says how
