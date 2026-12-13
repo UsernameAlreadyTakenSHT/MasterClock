@@ -58,17 +58,32 @@ import com.masterclock.app.BuildConfig
 @Composable
 fun FontChoice(currentSettings: ChessClockSettings, onSettingsChanged: (ChessClockSettings) -> Unit) {
     SettingsSection(stringResource(R.string.settings_font)) {
-        ChoiceRow(Modifier.fillMaxWidth()) {
-            AppFont.entries.forEachIndexed { i, f ->
-                ChoiceSegment(
-                    selected = currentSettings.appFont == f,
-                    onClick = { onSettingsChanged(currentSettings.copy(appFont = f)) },
-                    shape = SegmentedButtonDefaults.itemShape(i, AppFont.entries.size),
-                    // Each name in its own face, so that the row shows what each choice gives, at the
-                    // size every other choice row has. Default for System, not null: null would take
-                    // the theme's face, which is Noto once Noto is chosen.
-                    label = { Text(f.label(), fontFamily = if (f == AppFont.SYSTEM) FontFamily.Default else f.clockFamily()) },
-                )
+        // Two faces, and Noto's fixed-width cut as a switch under Noto: three buttons did not fit one
+        // line, and broken in two they left "Noto Sans Mono" alone, apart from its own family. The
+        // setting keeps its three values; System has no fixed-width cut, so the switch is Noto's only.
+        val noto = currentSettings.appFont != AppFont.SYSTEM
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChoiceRow(Modifier.fillMaxWidth()) {
+                listOf(AppFont.SYSTEM, AppFont.NOTO_SANS).forEach { f ->
+                    ChoiceSegment(
+                        selected = if (f == AppFont.SYSTEM) !noto else noto,
+                        // Noto chosen again keeps its cut: the switch below says which.
+                        onClick = { if ((f == AppFont.SYSTEM) == noto) onSettingsChanged(currentSettings.copy(appFont = f)) },
+                        // Each name in its own face, so that the row shows what each choice gives.
+                        // Default for System, not null: null would take the theme's face, which is
+                        // Noto once Noto is chosen.
+                        label = { Text(f.label(), fontFamily = if (f == AppFont.SYSTEM) FontFamily.Default else f.clockFamily()) },
+                    )
+                }
+            }
+            if (noto) {
+                // Named as the face it gives, which is a name and stays one in every language.
+                BehaviorSwitch(
+                    AppFont.NOTO_SANS_MONO.label(),
+                    checked = currentSettings.appFont == AppFont.NOTO_SANS_MONO,
+                    topRounded = true,
+                    bottomRounded = true,
+                ) { mono -> onSettingsChanged(currentSettings.copy(appFont = if (mono) AppFont.NOTO_SANS_MONO else AppFont.NOTO_SANS)) }
             }
         }
     }
@@ -345,7 +360,7 @@ fun FidePeriodsPanel(p: PlayerSettings, onUpdate: (PlayerSettings) -> Unit) {
                                     onUpdate(p.copy(fidePeriods = newList))
                                 },
                                 shape = SegmentedButtonDefaults.itemShape(0, 3),
-                                label = { Text("Sudden Death", style = MaterialTheme.typography.labelSmall) }
+                                label = { Text("Sudden Death") }
                             )
                             ChoiceSegment(
                                 selected = period.isFischer,
@@ -354,7 +369,7 @@ fun FidePeriodsPanel(p: PlayerSettings, onUpdate: (PlayerSettings) -> Unit) {
                                     onUpdate(p.copy(fidePeriods = newList))
                                 },
                                 shape = SegmentedButtonDefaults.itemShape(1, 3),
-                                label = { Text("Fischer", style = MaterialTheme.typography.labelSmall) }
+                                label = { Text("Fischer") }
                             )
                             ChoiceSegment(
                                 selected = !period.isFischer && period.hasDelay,
@@ -363,7 +378,7 @@ fun FidePeriodsPanel(p: PlayerSettings, onUpdate: (PlayerSettings) -> Unit) {
                                     onUpdate(p.copy(fidePeriods = newList))
                                 },
                                 shape = SegmentedButtonDefaults.itemShape(2, 3),
-                                label = { Text("US Delay", style = MaterialTheme.typography.labelSmall) }
+                                label = { Text("US Delay") }
                             )
                         }
 

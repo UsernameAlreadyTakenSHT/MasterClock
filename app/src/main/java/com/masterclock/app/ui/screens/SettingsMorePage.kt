@@ -189,7 +189,7 @@ fun MoreSettingsPage(
                                 selected = currentSettings.gameType == gt,
                                 onClick = { onSettingsChanged(currentSettings.copy(gameType = gt)) },
                                 shape = SegmentedButtonDefaults.itemShape(i, games.size),
-                                label = { Text(gt.label(), style = MaterialTheme.typography.labelSmall) }
+                                label = { Text(gt.label()) }
                             )
                         }
                     }
@@ -240,7 +240,7 @@ fun MoreSettingsPage(
                                     selected = currentSettings.logHistoryLimit == limit,
                                     onClick = { onSettingsChanged(currentSettings.copy(logHistoryLimit = limit)) },
                                     shape = SegmentedButtonDefaults.itemShape(i, countOptions.size),
-                                    label = { Text(text, style = MaterialTheme.typography.labelSmall) }
+                                    label = { Text(text) }
                                 )
                             }
                         }
@@ -276,7 +276,7 @@ fun MoreSettingsPage(
                                     selected = currentSettings.logDurationLimit == d,
                                     onClick = { onSettingsChanged(currentSettings.copy(logDurationLimit = d)) },
                                     shape = SegmentedButtonDefaults.itemShape(i, durationOptions.size),
-                                    label = { Text(text, style = MaterialTheme.typography.labelSmall) }
+                                    label = { Text(text) }
                                 )
                             }
                         }

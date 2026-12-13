@@ -279,7 +279,7 @@ fun StepPlayersAndOrder(settings: OmniSettings, onSettingsChanged: (OmniSettings
                         selected = settings.playerOrderType == type,
                         onClick = { onSettingsChanged(settings.copy(playerOrderType = type)) },
                         shape = SegmentedButtonDefaults.itemShape(index, PlayerOrderType.entries.size),
-                        label = { Text(type.label(), style = MaterialTheme.typography.labelSmall) }
+                        label = { Text(type.label()) }
                     )
                 }
             }
@@ -318,7 +318,7 @@ private fun RandomOrderOptions(settings: OmniSettings, onSettingsChanged: (OmniS
                     selected = settings.randomEachTurn == eachTurn,
                     onClick = { onSettingsChanged(settings.copy(randomEachTurn = eachTurn)) },
                     shape = SegmentedButtonDefaults.itemShape(index, drawModes.size),
-                    label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                    label = { Text(label) }
                 )
             }
         }
@@ -604,7 +604,7 @@ fun StepTurns(settings: OmniSettings, onSettingsChanged: (OmniSettings) -> Unit)
                         }))
                     },
                     shape = SegmentedButtonDefaults.itemShape(index, 2),
-                    label = { Text(if (behavior == RoundEndBehavior.ADVANCE) stringResource(R.string.omni_cfg_end_round) else stringResource(R.string.omni_cfg_loop_turns), style = MaterialTheme.typography.labelSmall) }
+                    label = { Text(if (behavior == RoundEndBehavior.ADVANCE) stringResource(R.string.omni_cfg_end_round) else stringResource(R.string.omni_cfg_loop_turns)) }
                 )
             }
         }
@@ -920,7 +920,7 @@ fun StepAdvancedRules(settings: OmniSettings, onSettingsChanged: (OmniSettings) 
                             selected = settings.timeBankMode == mode,
                             onClick = { onSettingsChanged(settings.copy(timeBankMode = mode)) },
                             shape = SegmentedButtonDefaults.itemShape(index, TimeBankMode.entries.size),
-                            label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                            label = { Text(label) }
                         )
                     }
                 }
@@ -952,7 +952,7 @@ fun StepAdvancedRules(settings: OmniSettings, onSettingsChanged: (OmniSettings) 
                         selected = settings.timeBankScope == scope,
                         onClick = { onSettingsChanged(settings.copy(timeBankScope = scope)) },
                         shape = SegmentedButtonDefaults.itemShape(index, TimeBankScope.entries.size),
-                        label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                        label = { Text(label) }
                     )
                 }
             }
@@ -985,7 +985,7 @@ fun StepFinalReview(settings: OmniSettings, onSettingsChanged: (OmniSettings) ->
                         selected = currentMs == ms,
                         onClick = { onSettingsChanged(settings.copy(launchCountdownMs = ms)) },
                         shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                        label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                        label = { Text(label) }
                     )
                 }
             }

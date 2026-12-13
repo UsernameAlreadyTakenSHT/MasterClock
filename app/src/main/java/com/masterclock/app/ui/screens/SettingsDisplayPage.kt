@@ -50,7 +50,7 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
                                     selected = currentSettings.timePadding == p,
                                     onClick = { onSettingsChanged(currentSettings.copy(timePadding = p)) },
                                     shape = SegmentedButtonDefaults.itemShape(i, TimePadding.entries.size),
-                                    label = { Text(p.label(), style = MaterialTheme.typography.labelSmall) }
+                                    label = { Text(p.label()) }
                                 )
                             }
                         }
@@ -85,7 +85,7 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
                                         onSettingsChanged(currentSettings.copy(showTenthsThresholdMs = threshold))
                                     },
                                     shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                                    label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                                    label = { Text(label) }
                                 )
                             }
                         }
@@ -113,13 +113,13 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
                                     selected = !currentSettings.showHundredthsOnlyUnder10s,
                                     onClick = { onSettingsChanged(currentSettings.copy(showHundredthsOnlyUnder10s = false)) },
                                     shape = SegmentedButtonDefaults.itemShape(0, 2),
-                                    label = { Text(stringResource(R.string.settings_like_tenths), style = MaterialTheme.typography.labelSmall) }
+                                    label = { Text(stringResource(R.string.settings_like_tenths)) }
                                 )
                                 ChoiceSegment(
                                     selected = currentSettings.showHundredthsOnlyUnder10s,
                                     onClick = { onSettingsChanged(currentSettings.copy(showHundredthsOnlyUnder10s = true)) },
                                     shape = SegmentedButtonDefaults.itemShape(1, 2),
-                                    label = { Text(stringResource(R.string.settings_under_10s), style = MaterialTheme.typography.labelSmall) }
+                                    label = { Text(stringResource(R.string.settings_under_10s)) }
                                 )
                             }
                         }
@@ -155,7 +155,7 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
                                 selected = currentSettings.clockOrientation == o,
                                 onClick = { onSettingsChanged(currentSettings.copy(clockOrientation = o)) },
                                 shape = SegmentedButtonDefaults.itemShape(i, ClockOrientation.entries.size),
-                                label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                                label = { Text(label) }
                             )
                         }
                     }
@@ -174,7 +174,7 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
                         selected = currentSettings.themeMode == t,
                         onClick = { onSettingsChanged(currentSettings.withThemeMode(t)) },
                         shape = SegmentedButtonDefaults.itemShape(i, AppThemeMode.entries.size),
-                        label = { Text(t.label(), style = MaterialTheme.typography.labelSmall) }
+                        label = { Text(t.label()) }
                     )
                 }
             }

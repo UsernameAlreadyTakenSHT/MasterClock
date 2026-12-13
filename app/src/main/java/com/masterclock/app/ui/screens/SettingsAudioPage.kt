@@ -95,7 +95,7 @@ fun AudioSettingsPage(
                                     selected = currentSettings.beepThreshold == t,
                                     onClick = { onSettingsChanged(currentSettings.copy(beepThreshold = t)) },
                                     shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                                    label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                                    label = { Text(label) }
                                 )
                             }
                         }
@@ -130,7 +130,7 @@ fun AudioSettingsPage(
                                     selected = currentSettings.hapticCountdownThreshold == t,
                                     onClick = { onSettingsChanged(currentSettings.copy(hapticCountdownThreshold = t)) },
                                     shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                                    label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                                    label = { Text(label) }
                                 )
                             }
                         }

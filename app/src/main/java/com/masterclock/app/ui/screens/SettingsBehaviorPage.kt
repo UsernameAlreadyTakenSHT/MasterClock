@@ -37,7 +37,7 @@ fun BehaviorSettingsPage(currentSettings: ChessClockSettings, onSettingsChanged:
                         selected = currentSettings.flagBehavior == b,
                         onClick = { onSettingsChanged(currentSettings.copy(flagBehavior = b)) },
                         shape = SegmentedButtonDefaults.itemShape(i, FlagBehavior.entries.size),
-                        label = { Text(b.label(), style = MaterialTheme.typography.labelSmall) }
+                        label = { Text(b.label()) }
                     )
                 }
             }
@@ -177,7 +177,7 @@ fun BehaviorSettingsPage(currentSettings: ChessClockSettings, onSettingsChanged:
                                         selected = currentSettings.numberOfPlayers == n,
                                         onClick = { onSettingsChanged(currentSettings.copy(numberOfPlayers = n)) },
                                         shape = SegmentedButtonDefaults.itemShape(i, 2),
-                                        label = { Text(n.toString(), style = MaterialTheme.typography.labelSmall) }
+                                        label = { Text(n.toString()) }
                                     )
                                 }
                             }
