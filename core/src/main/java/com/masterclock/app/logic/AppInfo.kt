@@ -3,7 +3,7 @@ package com.masterclock.app.logic
 // Single source of truth for the version footer shown in Settings (More or Modes page,
 // depending on flavor). Update BUILD_DATE and append to CHANGELOG on every release.
 object AppInfo {
-    const val BUILD_DATE = "2026-11-29"
+    const val BUILD_DATE = "2026-12-14"
 
     /**
      * One release's notes. [notes] are every build's, unless [perFlavor] gives a build its own: the
@@ -49,6 +49,17 @@ object AppInfo {
     private val NOWHERE = emptySet<AppFlavor>()
 
     val CHANGELOG = listOf(
+        ChangelogEntry(
+            version = "0.8.51",
+            date = "2026-12-14",
+            notes = listOf(
+                Note("Black, a fourth theme beside Light, Dark and Auto: a true-black background for OLED screens. The waiting player's half turns black too while it is still the default grey.", BEHAVIOUR_TAB),
+                Note("Ticking clock, in Audio: a tick and a tock a second while a clock runs, on one steady beat across moves. Off by default, and silent in a clock's last ten seconds.", BEHAVIOUR_TAB),
+                Note("A new game of an hour or more, started with the phone unplugged at 20% battery or less, says so and asks for a charger.", PHONE),
+                Note("More modes go by what they are for: Chronos and Move Counts first, Phases beside Omni last. The six modes in sight do not move.", FULL_MODES),
+                Note("Nothing changes in this build: this release is about the phone builds.", E_INK_ONLY),
+            ),
+        ),
         ChangelogEntry(
             version = "0.8.50",
             date = "2026-11-29",

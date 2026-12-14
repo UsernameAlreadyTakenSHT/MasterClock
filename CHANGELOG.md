@@ -1,3 +1,20 @@
+## v0.8.51 — 2026-12-14
+
+A black theme for OLED screens, a ticking clock, and a word before a long game on a low battery.
+The first release F-Droid is to pick up by itself, from the tag.
+
+### Added
+- **Black** (Complete, Standard): a fourth theme beside Light, Dark and Auto, in Display. The background is true black, so an OLED screen's pixels are off; cards, dialogs and the clock's toolbar keep their dark grey. The waiting player's half turns black too while it is still the default grey, and gets its grey back when the theme is left.
+- **Ticking clock** (Complete, Standard): in Audio, off by default. A tick and a tock a second while a clock runs, on one steady beat across moves and standing still in a pause; silent in a clock's last ten seconds, which are the countdown's. The sound is Clock Tick (Tik Tak) by KaosMakinesi, from Pixabay as the other four.
+- **Low battery** (Complete, Standard, Lite, Mini): a new game of an hour or more, started with the phone unplugged at 20% or less, says so and asks for a charger. Nothing stands between the players and the clock: it is a passing message, which TalkBack reads. Plugged in, nothing is said.
+
+### Changed
+- **More modes** (Complete, Standard, Lite): the folded modes go by what they are for -- Chronos and Move Counts first, then Fast Move and Staircase, then Random and Hidden, and last Phases beside Omni, after Gong. The six modes in sight do not move.
+- **Dependencies**: Gradle 9.9.4, Android Gradle Plugin 9.5.3, Lifecycle 2.11.1, Navigation3 1.2.2, KSP 2.3.14, kotlinx-serialization 1.13.0, CameraX 1.7.0.
+
+### Fixed
+- A device test still waited for the four bundled sounds of before the ticking clock, and failed on its two.
+
 ## v0.8.50 — 2026-11-29
 
 A release for F-Droid: Complete's version number loses its suffix, so that F-Droid can follow

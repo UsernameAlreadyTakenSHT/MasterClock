@@ -54,7 +54,14 @@ Builds:
     gradle:
       - standard
 
+  - versionName: 0.8.51-standard
+    versionCode: 52
+    commit: v0.8.51
+    subdir: app
+    gradle:
+      - standard
+
 AutoUpdateMode: None
 UpdateCheckMode: Tags
-CurrentVersion: 0.8.50-standard
-CurrentVersionCode: 51
+CurrentVersion: 0.8.51-standard
+CurrentVersionCode: 52
