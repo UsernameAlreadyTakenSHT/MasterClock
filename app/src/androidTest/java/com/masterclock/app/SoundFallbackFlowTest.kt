@@ -18,7 +18,9 @@ class SoundFallbackFlowTest {
 
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private val app get() = instrumentation.targetContext
-    private val all = setOf("beep", "gong", "final", "switch")
+    // Every bundled sound, the ticking clock's two among them: a set missing one waited out its
+    // eight seconds for a load that had already come, and failed on the extra.
+    private val all = setOf("beep", "gong", "final", "switch", "tick", "tock")
     private var sounds: SoundManager? = null
     private val notASound = File(app.cacheDir, "not_a_sound.bin")
 
