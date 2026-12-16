@@ -101,21 +101,26 @@ android {
             // No versionNameSuffix: F-Droid's automatic updates and its Binaries line build the tag
             // (v%v) and the release asset (masterclock-complete-v%v.apk) from the version name, and
             // "0.8.49-complete" named neither. The reduced builds keep theirs; F-Droid lists Complete only.
+            // The ticking clock's sounds: see handInTheTickTock.
+            buildConfigField("boolean", "TICK_TOCK", "true")
         }
         create("standard") {
             dimension = "version"
             applicationIdSuffix = ".standard"
             versionNameSuffix = "-standard"
+            buildConfigField("boolean", "TICK_TOCK", "true")
         }
         create("lite") {
             dimension = "version"
             applicationIdSuffix = ".lite"
             versionNameSuffix = "-lite"
+            buildConfigField("boolean", "TICK_TOCK", "false")
         }
         create("mini") {
             dimension = "version"
             applicationIdSuffix = ".mini"
             versionNameSuffix = "-mini"
+            buildConfigField("boolean", "TICK_TOCK", "false")
         }
     }
 

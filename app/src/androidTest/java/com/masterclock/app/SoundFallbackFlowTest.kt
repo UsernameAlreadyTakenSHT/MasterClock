@@ -18,9 +18,10 @@ class SoundFallbackFlowTest {
 
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private val app get() = instrumentation.targetContext
-    // Every bundled sound, the ticking clock's two among them: a set missing one waited out its
-    // eight seconds for a load that had already come, and failed on the extra.
-    private val all = setOf("beep", "gong", "final", "switch", "tick", "tock")
+    // Every bundled sound, the ticking clock's two among them where the build has them: a set
+    // missing one waited out its eight seconds for a load that had already come, and failed on the extra.
+    private val all = setOf("beep", "gong", "final", "switch") +
+        if (BuildConfig.TICK_TOCK) setOf("tick", "tock") else emptySet()
     private var sounds: SoundManager? = null
     private val notASound = File(app.cacheDir, "not_a_sound.bin")
 
@@ -32,6 +33,8 @@ class SoundFallbackFlowTest {
 
     private fun loaded(settings: ChessClockSettings): Set<String> {
         // On the main thread, as the app builds it: the pool reports its loads to the thread that made it.
+        // As MainActivity does before the clock is built; this test builds no activity.
+        handInTheTickTock()
         instrumentation.runOnMainSync { sounds = SoundManager(app).also { it.loadSounds(settings) } }
         val until = System.currentTimeMillis() + TIMEOUT_MS
         var ready = emptySet<String>()

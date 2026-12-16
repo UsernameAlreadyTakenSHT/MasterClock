@@ -7,6 +7,25 @@ import android.net.Uri
 import android.util.Log
 import com.masterclock.core.R
 
+/**
+ * The ticking clock's two sounds, handed in by the builds that offer it: Complete and Standard, the
+ * two with an Audio page. Nothing in `core` names them, so that the builds which never set them --
+ * Lite, Mini, the E-Ink app -- ship without the two files: resource shrinking drops what no code
+ * left in a build refers to, as it drops the rulebooks from every build but Complete. The app sets
+ * them before the clock is built (MainActivity); zero is a build without them.
+ */
+object TickTockSounds {
+    var tick: Int = 0
+        private set
+    var tock: Int = 0
+        private set
+
+    fun set(tick: Int, tock: Int) {
+        this.tick = tick
+        this.tock = tock
+    }
+}
+
 class SoundManager(private val context: Context) {
     private var soundPool: SoundPool? = null
     private var beepId: Int = -1
@@ -108,9 +127,9 @@ class SoundManager(private val context: Context) {
         gongId = loadSound(settings.customGongUri, R.raw.gong)
         finalBeepId = loadSound(settings.customFinalBeepUri, R.raw.finalbeep)
         switchId = loadSound(settings.customSwitchUri, R.raw.switch_sound)
-        // Bundled only: no picker offers another tick-tock.
-        tickId = loadSound(null, R.raw.tick)
-        tockId = loadSound(null, R.raw.tock)
+        // Bundled only: no picker offers another tick-tock. None at all in a build without it.
+        tickId = if (TickTockSounds.tick != 0) loadSound(null, TickTockSounds.tick) else -1
+        tockId = if (TickTockSounds.tock != 0) loadSound(null, TickTockSounds.tock) else -1
     }
 
     private fun loadSound(customUri: String?, defaultResId: Int): Int {
@@ -160,8 +179,10 @@ class SoundManager(private val context: Context) {
     fun playLongBeep() { heard?.invoke("long"); play(finalBeepId) }
     fun playTripleBeep() { heard?.invoke("triple"); play(finalBeepId) }
     fun playGong() { heard?.invoke("gong"); play(gongId) }
-    fun playTick() { heard?.invoke("tick"); play(tickId) }
-    fun playTock() { heard?.invoke("tock"); play(tockId) }
+    // Quietly nothing in a build without them, where only an imported setting can ask for them:
+    // play() would log an error every second of the game.
+    fun playTick() { heard?.invoke("tick"); if (tickId > 0) play(tickId) }
+    fun playTock() { heard?.invoke("tock"); if (tockId > 0) play(tockId) }
     fun playSwitch() {
         heard?.invoke("switch")
         if (switchId <= 0) {

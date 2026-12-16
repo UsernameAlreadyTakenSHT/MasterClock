@@ -154,6 +154,7 @@ class MainActivity : ComponentActivity() {
             BuildConfig.FLAVOR.equals("mini", ignoreCase = true) -> AppFlavor.MINI
             else -> AppFlavor.COMPLETE
         }
+        handInTheTickTock()
 
         // A shortcut that starts the app arrives here; one tapped with the app open, in onNewIntent.
         //
