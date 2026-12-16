@@ -771,7 +771,7 @@ fun PlayerButton(modifier: Modifier = Modifier, state: ChessClockState, playerIn
                 }
                 else {
                     val timeToDisplay = shownTimeMs
-                    TimerDisplay(timeMs = timeToDisplay, style = MaterialTheme.typography.displayLarge.copy(fontSize = (if (pSettings.mode == TimerMode.PHASES) 100.sp else if (settings.numberOfPlayers > 2) 48.sp else if (pSettings.mode == TimerMode.MOVE_TIMER_SHARED || isChrono) 100.sp else 64.sp) * digitScale, fontWeight = FontWeight.Black, fontFamily = LocalClockFontFamily.current), settings = settings, isNegative = playerState.isNegative)
+                    TimerDisplay(timeMs = timeToDisplay, style = MaterialTheme.typography.displayLarge.copy(fontSize = (if (pSettings.mode == TimerMode.PHASES) 100.sp else if (settings.numberOfPlayers > 2) 48.sp else if (pSettings.mode == TimerMode.MOVE_TIMER_SHARED || isChrono) 100.sp else TWO_PLAYER_DIGITS) * digitScale, fontWeight = FontWeight.Black, fontFamily = LocalClockFontFamily.current), settings = settings, isNegative = playerState.isNegative)
                 }
                 if (state.phasesFinished || tableClockRanOut(state)) {
                     Text(stringResource(R.string.timer_finished), style = if (settings.numberOfPlayers > 2) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineLarge, color = labelColor, fontWeight = FontWeight.ExtraBold)
@@ -1109,6 +1109,14 @@ private fun ScaleToFitWidth(modifier: Modifier = Modifier, content: @Composable 
         }
     }
 }
+
+/**
+ * The digits of a two-player clock. They were 64sp, which left "10:00" across less than half of a
+ * phone's width with the rest of the half empty; the shared clock and Phases already stood at 100sp
+ * on the same screen. A reading too wide for the face -- hours, or tenths on a narrow phone -- is
+ * shrunk to fit by [ScaleToFitWidth], as it always was.
+ */
+private val TWO_PLAYER_DIGITS = 96.sp
 
 @Composable
 fun TimerDisplay(timeMs: Long, style: TextStyle, settings: ChessClockSettings, isNegative: Boolean = false) {
