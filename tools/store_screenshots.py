@@ -1,6 +1,6 @@
 """Store screenshots: a raw capture of the app, set in a drawn phone under a line of text.
 
-    python tools/store_screenshots.py <raw dir> <out dir> [--style navy|light|green]
+    python tools/store_screenshots.py <raw dir> <out dir> [--style logo|gold|navy|green|light]
 
 Reads <raw dir>/<name>.png for every entry of SHOTS that has one and writes <out dir>/<n>.png,
 numbered in the order of the table, which is the order a store shows them in.
@@ -37,11 +37,16 @@ SHOTS = [
     ('tools', 'The rest of the table', 'Dice, rules, a scoreboard, and more'),
 ]
 
+# The launcher icon's two colours (launcher_colors.xml): the dark every build shares, and Complete's gold.
+LOGO_DARK, LOGO_GOLD = (29, 32, 40), (240, 184, 31)
+
 STYLES = {
-    #        top,              bottom,           title,            line
-    'navy': ((40, 53, 96), (74, 91, 140), (255, 255, 255), (214, 221, 245)),
-    'green': ((46, 125, 50), (76, 175, 80), (255, 255, 255), (226, 245, 227)),
-    'light': ((246, 244, 252), (224, 228, 246), (33, 37, 58), (84, 92, 122)),
+    #        top,           bottom,        title,           line,            bezel
+    'logo': (LOGO_DARK, (44, 48, 60), LOGO_GOLD, (232, 234, 240), (70, 76, 92)),
+    'gold': (LOGO_GOLD, (226, 164, 20), LOGO_DARK, (58, 50, 24), LOGO_DARK),
+    'navy': ((40, 53, 96), (74, 91, 140), (255, 255, 255), (214, 221, 245), (22, 24, 32)),
+    'green': ((46, 125, 50), (76, 175, 80), (255, 255, 255), (226, 245, 227), (22, 24, 32)),
+    'light': ((246, 244, 252), (224, 228, 246), (33, 37, 58), (84, 92, 122), (22, 24, 32)),
 }
 
 
@@ -76,7 +81,7 @@ def wrapped(draw, text, font, width):
 
 
 def compose(raw, title, line, style):
-    top, bottom, title_colour, line_colour = STYLES[style]
+    top, bottom, title_colour, line_colour, bezel_colour = STYLES[style]
     img = background(top, bottom)
     draw = ImageDraw.Draw(img)
 
@@ -107,7 +112,7 @@ def compose(raw, title, line, style):
     img.paste(shadow, (0, 0), shadow)
     draw.rounded_rectangle(
         (left - bezel, phone_top, left + screen_w + bezel, phone_top + screen_h + 2 * bezel),
-        radius + bezel, fill=(22, 24, 32))
+        radius + bezel, fill=bezel_colour)
     mask = Image.new('L', (screen_w, screen_h), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, screen_w, screen_h), radius, fill=255)
     img.paste(shot, (left, phone_top + bezel), mask)
@@ -118,7 +123,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('raw')
     parser.add_argument('out')
-    parser.add_argument('--style', default='navy', choices=sorted(STYLES))
+    parser.add_argument('--style', default='logo', choices=sorted(STYLES))
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
     n = 0
