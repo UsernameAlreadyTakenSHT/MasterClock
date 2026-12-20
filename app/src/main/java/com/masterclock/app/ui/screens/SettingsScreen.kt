@@ -94,6 +94,7 @@ fun SettingsScreen(
     var showResetSettingsDialog by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var showClearLogsDialog by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val pages = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     // Omni is opened from the Modes page and replaces it, having no tab of its own: Back left
     // Settings altogether, and with no tab lit there was no telling how to get back to Modes.
     val backToModes = category == SettingsCategory.OMNI
@@ -139,7 +140,11 @@ fun SettingsScreen(
             transitionSpec = { fadeIn(tween(PAGE_FADE_IN_MS, delayMillis = PAGE_FADE_OUT_MS)) togetherWith fadeOut(tween(PAGE_FADE_OUT_MS)) },
             label = "settings page",
         ) { page ->
-            when (page) {
+            // Each page keeps what it saves, how far it was scrolled first of all, while another
+            // is in view: coming back to Display from Audio started again at the top, and the
+            // setting being compared with a sound was a scroll away each time. For as long as the
+            // settings stay open -- leaving them forgets it, and they open at the top.
+            pages.SaveableStateProvider(page.name) { when (page) {
                 SettingsCategory.MODES -> ModesSettingsPage(
                     currentSettings = currentSettings, 
                     onSettingsChanged = onSettingsChanged,
@@ -216,7 +221,7 @@ fun SettingsScreen(
                     onCategoryChanged = onCategoryChanged,
                     scope = scope
                 )
-            }
+            } }
         }
     }
 

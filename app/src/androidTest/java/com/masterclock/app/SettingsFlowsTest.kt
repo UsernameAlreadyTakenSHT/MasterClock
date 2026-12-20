@@ -1,12 +1,15 @@
 package com.masterclock.app
 
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.lifecycle.ViewModelProvider
 import com.masterclock.app.data.SettingsRepository
 import com.masterclock.app.logic.ChessTimerViewModel
@@ -16,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -160,6 +164,32 @@ class SettingsFlowsTest {
         rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         await(hasContentDescription(say(R.string.timer_start)))
         assertFalse(exists(onAudio))
+    }
+
+    /** How far the page in view is scrolled, in pixels. */
+    private fun scrolled(): Float = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+        .fetchSemanticsNodes().firstOrNull()?.config?.get(SemanticsProperties.VerticalScrollAxisRange)?.value?.invoke() ?: -1f
+
+    @Test
+    fun aPageLeftForAnotherTabComesBackWhereItWasScrolled() {
+        val tab = { id: Int -> rule.onAllNodes(hasText(say(id)) and hasClickAction())[0].performClick() }
+        tap(R.string.timer_settings)
+        await(hasText(say(R.string.settings_tab_display)))
+        tab(R.string.settings_tab_display)
+        await(hasText(say(R.string.settings_digit_size)))
+        rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))[0].performTouchInput { swipeUp() }
+        rule.waitForIdle()
+        val left = scrolled()
+        assertTrue("the Display page did not scroll: $left", left > 0f)
+
+        tab(R.string.settings_tab_audio)
+        await(hasText(say(R.string.settings_play_switch_sound)))
+        // Its own page, from its own top.
+        assertEquals(0f, scrolled())
+        tab(R.string.settings_tab_display)
+        await(hasText(say(R.string.settings_digit_size)))
+
+        rule.waitUntil(TIMEOUT_MS) { scrolled() == left }
     }
 
     private companion object {
