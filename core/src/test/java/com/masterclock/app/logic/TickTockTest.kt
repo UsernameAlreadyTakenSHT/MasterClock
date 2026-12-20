@@ -44,6 +44,14 @@ class TickTockTest {
     }
 
     @Test
+    fun `the preview is a tick then a tock, as far apart as a game's beats`() {
+        assertEquals(listOf(ClockSound.TICK, ClockSound.TOCK), TICK_TOCK_PREVIEW)
+        // The gap is the game's own: the second after a tick is the one that brings the tock.
+        assertEquals(ClockSound.TICK, metronomeSound(950, 1_050, running, on))
+        assertEquals(ClockSound.TOCK, metronomeSound(950 + TICK_TOCK_PREVIEW_GAP_MS, 1_050 + TICK_TOCK_PREVIEW_GAP_MS, running, on))
+    }
+
+    @Test
     fun `a clock run out is silent`() {
         assertNull(metronomeSound(950, 1_050, PlayerState(-500, isOutOfTime = true), on))
     }

@@ -137,6 +137,8 @@ fun SettingsScreen(
                     onPreviewBeep = { viewModel.previewBeep() },
                     onPreviewGong = { viewModel.previewGong() },
                     onPreviewFinalBeep = { viewModel.previewFinalBeep() },
+                    onPreviewTickTock = { viewModel.previewTickTock() },
+                    onStopTickTockPreview = { viewModel.stopTickTockPreview() },
                     // With no voice on the device the test said nothing, which read as a volume of zero.
                     onPreviewVoice = { if (!viewModel.previewVoice()) android.widget.Toast.makeText(context, noVoiceText, android.widget.Toast.LENGTH_LONG).show() },
                     currentSettings = currentSettings,

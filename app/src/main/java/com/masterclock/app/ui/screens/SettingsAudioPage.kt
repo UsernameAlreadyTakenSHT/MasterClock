@@ -13,6 +13,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,9 +56,16 @@ fun AudioSettingsPage(
     onPreviewGong: () -> Unit,
     onPreviewFinalBeep: () -> Unit,
     onPreviewVoice: () -> Unit,
+    onPreviewTickTock: () -> Unit,
+    onStopTickTockPreview: () -> Unit,
     currentSettings: ChessClockSettings,
     onSettingsChanged: (ChessClockSettings) -> Unit
 ) {
+    // The tick-tock's preview is two sounds a second apart: left to itself, its tock would fall on
+    // whatever screen came next.
+    val stopTickTockPreview by rememberUpdatedState(onStopTickTockPreview)
+    DisposableEffect(Unit) { onDispose { stopTickTockPreview() } }
+
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Spacer(Modifier.height(8.dp))
 
@@ -182,6 +192,9 @@ fun AudioSettingsPage(
                     Button(onClick = onPreviewGong, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp)) { Text(stringResource(R.string.settings_gong), style = MaterialTheme.typography.labelSmall) }
                     Button(onClick = onPreviewFinalBeep, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp)) { Text(stringResource(R.string.settings_final), style = MaterialTheme.typography.labelSmall) }
                 }
+                // Named as its switch above is, and a row of its own like the voice: the two names are
+                // too long, in most languages, to share one.
+                Button(onClick = onPreviewTickTock, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp)) { Text(stringResource(R.string.settings_ticking_clock), style = MaterialTheme.typography.labelSmall) }
                 Button(onClick = onPreviewVoice, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp)) { Text(stringResource(R.string.settings_voice_announcement), style = MaterialTheme.typography.labelSmall) }
             }
         }

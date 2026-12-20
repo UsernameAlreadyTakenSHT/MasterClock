@@ -253,6 +253,39 @@ class ClockSettingsFlowTest {
         rule.waitUntil(TIMEOUT_MS) { heard.contains("switch") }
     }
 
+    /** The preview's button: named as the switch is, and told from it by not being one. */
+    private fun tickTockPreview() = rule.onNode(
+        hasText(say(R.string.settings_ticking_clock)) and hasClickAction() and
+            !SemanticsMatcher.keyIsDefined(SemanticsProperties.ToggleableState)
+    )
+
+    @Test
+    fun theTickTockPreviewIsATickThenATockWithItsSwitchOff() {
+        openSettingsOn(R.string.settings_tab_audio)
+        assertFalse(settings.tickTock)
+        heard.clear()
+
+        tickTockPreview().performScrollTo().performClick()
+
+        rule.waitUntil(TIMEOUT_MS) { heard.size >= 2 }
+        assertEquals(listOf("tick", "tock"), heard.toList())
+    }
+
+    @Test
+    fun theTickTockPreviewLeftBehindDoesNotTockOnTheClock() {
+        openSettingsOn(R.string.settings_tab_audio)
+        heard.clear()
+        tickTockPreview().performScrollTo().performClick()
+        rule.waitUntil(TIMEOUT_MS) { heard.contains("tick") }
+
+        backToTheClock()
+
+        // Past the second at which the tock was due.
+        Thread.sleep(1_800)
+        rule.waitForIdle()
+        assertEquals(listOf("tick"), heard.toList())
+    }
+
     @Test
     fun theTickTockIsHeardOnceASecondOnceSwitchedOn() {
         start()

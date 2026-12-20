@@ -2736,6 +2736,14 @@ internal fun cueSound(before: PlayerState, after: PlayerState, settings: ChessCl
 internal const val TICK_TOCK_STOPS_AT_SECONDS = 10L
 
 /**
+ * What the tick-tock's preview plays, [TICK_TOCK_PREVIEW_GAP_MS] apart: one of each, in the order
+ * and at the pace of a game, whose beats fall on its seconds. A tick alone would be half of the
+ * sound, and both at once neither.
+ */
+internal val TICK_TOCK_PREVIEW = listOf(ClockSound.TICK, ClockSound.TOCK)
+internal const val TICK_TOCK_PREVIEW_GAP_MS = 1_000L
+
+/**
  * The tick-tock: a metronome that beats each whole second of the game's running time, [runningBeforeMs]
  * to [runningAfterMs] -- every second either clock has run, added up from the first press, standing
  * still in a pause -- a tick on an odd second and a tock on an even one, as a mechanical clock
@@ -5533,6 +5541,29 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     fun previewBeep() = soundManager.playShortBeep()
     fun previewFinalBeep() = soundManager.playTripleBeep()
     fun previewGong() = soundManager.playGong()
+
+    private var tickTockPreview: Job? = null
+
+    /**
+     * The tick-tock, to be heard before a game is started with it: every other sound had a preview
+     * and this one had none. It plays whether the switch is on or off, as the others do -- hearing
+     * it is how one decides. Asked again while it plays, it starts over rather than doubling up.
+     */
+    fun previewTickTock() {
+        stopTickTockPreview()
+        tickTockPreview = viewModelScope.launch {
+            TICK_TOCK_PREVIEW.forEachIndexed { i, sound ->
+                if (i > 0) delay(TICK_TOCK_PREVIEW_GAP_MS)
+                play(sound)
+            }
+        }
+    }
+
+    /** For the page to call as it is left: the tock would otherwise fall a second later, on the clock. */
+    fun stopTickTockPreview() {
+        tickTockPreview?.cancel()
+        tickTockPreview = null
+    }
     /**
      * Plays the volume test, and returns whether there was a voice to play it with -- false when
      * the device has no text-to-speech voice in its language or in English, which used to look
