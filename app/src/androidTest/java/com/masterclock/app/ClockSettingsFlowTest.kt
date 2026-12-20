@@ -195,7 +195,7 @@ class ClockSettingsFlowTest {
 
     @Test
     fun theDigitSizeChosenIsTheSizeDrawn() {
-        // Large by default; Small is narrower, and Fit wider than either.
+        // Large by default; Small is narrower, and Fit fills the face from one margin to the other.
         val large = ink(2).first
 
         openSettingsOn(R.string.settings_tab_display)
@@ -208,7 +208,9 @@ class ClockSettingsFlowTest {
         rule.onNode(hasText(say(R.string.digit_size_fit)) and hasClickAction()).performScrollTo().performClick()
         rule.waitUntil(TIMEOUT_MS) { settings.digitSize == DigitSize.FIT }
         backToTheClock()
-        rule.waitUntil(TIMEOUT_MS) { ink(2).first > large * 1.1f }
+        // Not "wider than Large by so much": on a 360dp phone Large is already three quarters of the
+        // face, and Fit has little left to add. What Fit promises is the width itself, at any size.
+        rule.waitUntil(TIMEOUT_MS) { ink(2).first.let { it >= large && it > picture(2).width * 0.8f } }
     }
 
     @Test
