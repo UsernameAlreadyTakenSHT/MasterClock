@@ -140,6 +140,28 @@ class SettingsFlowsTest {
         rule.waitUntil(TIMEOUT_MS) { viewModel.settings.value.main.mode == TimerMode.SUDDEN_DEATH }
     }
 
+    @Test
+    fun aTabIsKeptThroughARecreationAndBackLeavesTheSettingsInOnePress() {
+        val onAudio = hasText(say(R.string.settings_play_switch_sound))
+        tap(R.string.timer_settings)
+        await(hasText(say(R.string.settings_tab_audio)))
+        // Through two other tabs first: a tab is not a screen, and Back does not walk back through them.
+        for (tab in listOf(R.string.settings_tab_behavior, R.string.settings_tab_display, R.string.settings_tab_audio)) {
+            rule.onAllNodes(hasText(say(tab)) and hasClickAction())[0].performClick()
+            rule.waitForIdle()
+        }
+        await(onAudio)
+
+        // A theme, a fold or a tablet turned: the tab in view is the one that comes back.
+        rule.activityRule.scenario.recreate()
+        rule.waitUntil(TIMEOUT_MS) { viewModel.isReady.value }
+        await(onAudio)
+
+        rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        await(hasContentDescription(say(R.string.timer_start)))
+        assertFalse(exists(onAudio))
+    }
+
     private companion object {
         const val TIMEOUT_MS = 10_000L
     }

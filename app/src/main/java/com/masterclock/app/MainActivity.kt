@@ -545,10 +545,20 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         entry<Route.Settings> { route ->
+                            // The tab is this screen's own state and not a route of its own. As a
+                            // route, each tab was a new navigation entry: the whole screen, bars
+                            // and all, was thrown away and built again at every tab, behind the
+                            // 700 ms fade navigation gives a change of screen. The route names the
+                            // tab the screen opens on, and that is all it does.
+                            //
+                            // The name and not the enum: what is saved comes back across a process
+                            // death, possibly into a version that no longer has that tab, and
+                            // fromRoute is what answers that with Modes instead of a crash.
+                            var categoryName by rememberSaveable(route) { mutableStateOf(route.category) }
                             SettingsScreen(
                                 viewModel = timerViewModel,
                                 currentSettings = settings,
-                                category = SettingsCategory.fromRoute(route.category),
+                                category = SettingsCategory.fromRoute(categoryName),
                                 // A game in play asks first, as a preset does.
                                 onSettingsChanged = { new ->
                                     val current = timerViewModel.settings.value
@@ -602,9 +612,7 @@ class MainActivity : ComponentActivity() {
                                 onBackClick = { 
                                     navigator.goBack() 
                                 },
-                                onCategoryChanged = { newCat ->
-                                    navigator.navigate(Route.Settings(newCat.name), replace = true)
-                                }
+                                onCategoryChanged = { newCat -> categoryName = newCat.name }
                             )
                         }
                         entry<Route.CoinToss> { _ -> CoinTossScreen(onBack = { navigator.goBack() }) }
