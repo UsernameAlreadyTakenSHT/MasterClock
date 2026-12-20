@@ -8,6 +8,7 @@ import com.masterclock.app.logic.AppColors
 import com.masterclock.app.logic.AppFont
 import com.masterclock.app.logic.AppThemeMode
 import com.masterclock.app.logic.ClockAnnouncement
+import com.masterclock.app.logic.DigitSize
 import com.masterclock.app.logic.FlagBehavior
 import com.masterclock.app.logic.GameType
 import com.masterclock.app.logic.PlayerOrderType
@@ -102,6 +103,13 @@ fun AppColors.label(): String = when (this) {
     AppColors.BLUE -> stringResource(R.string.colors_blue)
     AppColors.VIOLET -> stringResource(R.string.colors_violet)
     AppColors.DYNAMIC -> stringResource(R.string.colors_dynamic)
+}
+
+@Composable
+fun DigitSize.label(): String = when (this) {
+    DigitSize.SMALL -> stringResource(R.string.digit_size_small)
+    DigitSize.LARGE -> stringResource(R.string.digit_size_large)
+    DigitSize.FIT -> stringResource(R.string.digit_size_fit)
 }
 
 @Composable

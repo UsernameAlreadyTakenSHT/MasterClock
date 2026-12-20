@@ -188,6 +188,10 @@
     <!-- "até o", where Portugal has "até ao". -->
     <string name="settings_moves_until_period">Lances no total até o período %d</string>
     <string name="toast_no_app_for_this">Nenhum app deste aparelho consegue fazer isso.</string>
+    <string name="settings_digit_size">Tamanho dos dígitos</string>
+    <string name="digit_size_small">Pequeno</string>
+    <string name="digit_size_large">Grande</string>
+    <string name="digit_size_fit">Ajustado</string>
     <string name="settings_font">Fonte</string>
     <string name="settings_colors">Cores</string>
     <string name="colors_blue">Azul</string>

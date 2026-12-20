@@ -237,6 +237,10 @@
 
     <!-- Settings: Display -->
     <string name="settings_theme">Tema</string>
+    <string name="settings_digit_size">Rakam boyutu</string>
+    <string name="digit_size_small">Küçük</string>
+    <string name="digit_size_large">Büyük</string>
+    <string name="digit_size_fit">Sığdır</string>
     <string name="settings_font">Yazı tipi</string>
     <string name="settings_colors">Renkler</string>
     <string name="colors_blue">Mavi</string>

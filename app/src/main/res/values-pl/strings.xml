@@ -248,6 +248,10 @@
 
     <!-- Settings: Display -->
     <string name="settings_theme">Motyw</string>
+    <string name="settings_digit_size">Rozmiar cyfr</string>
+    <string name="digit_size_small">Mały</string>
+    <string name="digit_size_large">Duży</string>
+    <string name="digit_size_fit">Dopasowany</string>
     <string name="settings_font">Czcionka</string>
     <string name="settings_colors">Kolory</string>
     <string name="colors_blue">Niebieski</string>

@@ -239,6 +239,10 @@
 
     <!-- Settings: Display -->
     <string name="settings_theme">Tema</string>
+    <string name="settings_digit_size">Dimensione delle cifre</string>
+    <string name="digit_size_small">Piccola</string>
+    <string name="digit_size_large">Grande</string>
+    <string name="digit_size_fit">Adattata</string>
     <string name="settings_font">Carattere</string>
     <string name="settings_colors">Colori</string>
     <string name="colors_blue">Blu</string>

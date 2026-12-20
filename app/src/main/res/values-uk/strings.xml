@@ -246,6 +246,10 @@
 
     <!-- Settings: Display -->
     <string name="settings_theme">Тема</string>
+    <string name="settings_digit_size">Розмір цифр</string>
+    <string name="digit_size_small">Малий</string>
+    <string name="digit_size_large">Великий</string>
+    <string name="digit_size_fit">За екраном</string>
     <string name="settings_font">Шрифт</string>
     <string name="settings_colors">Кольори</string>
     <string name="colors_blue">Синій</string>

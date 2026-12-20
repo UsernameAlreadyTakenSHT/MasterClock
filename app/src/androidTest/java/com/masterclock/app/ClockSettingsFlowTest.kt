@@ -17,6 +17,7 @@ import com.masterclock.app.logic.AppColors
 import com.masterclock.app.logic.AppFont
 import com.masterclock.app.logic.ChessTimerViewModel
 import com.masterclock.app.logic.ClockOrientation
+import com.masterclock.app.logic.DigitSize
 import com.masterclock.app.logic.FlavorConfig
 import com.masterclock.app.logic.PlayerSettings
 import com.masterclock.app.logic.TimerMode
@@ -190,6 +191,24 @@ class ClockSettingsFlowTest {
 
         // Turned a quarter, for players sitting at the ends of the table: taller than it is wide.
         rule.waitUntil(TIMEOUT_MS) { ink(2).let { (tw, th) -> th > tw } }
+    }
+
+    @Test
+    fun theDigitSizeChosenIsTheSizeDrawn() {
+        // Large by default; Small is narrower, and Fit wider than either.
+        val large = ink(2).first
+
+        openSettingsOn(R.string.settings_tab_display)
+        rule.onNode(hasText(say(R.string.digit_size_small)) and hasClickAction()).performScrollTo().performClick()
+        rule.waitUntil(TIMEOUT_MS) { settings.digitSize == DigitSize.SMALL }
+        backToTheClock()
+        rule.waitUntil(TIMEOUT_MS) { ink(2).first < large * 0.8f }
+
+        openSettingsOn(R.string.settings_tab_display)
+        rule.onNode(hasText(say(R.string.digit_size_fit)) and hasClickAction()).performScrollTo().performClick()
+        rule.waitUntil(TIMEOUT_MS) { settings.digitSize == DigitSize.FIT }
+        backToTheClock()
+        rule.waitUntil(TIMEOUT_MS) { ink(2).first > large * 1.1f }
     }
 
     @Test

@@ -233,6 +233,10 @@
 
     <!-- Settings: Display -->
     <string name="settings_theme">Design</string>
+    <string name="settings_digit_size">Zifferngröße</string>
+    <string name="digit_size_small">Klein</string>
+    <string name="digit_size_large">Groß</string>
+    <string name="digit_size_fit">Angepasst</string>
     <string name="settings_font">Schriftart</string>
     <string name="settings_colors">Farben</string>
     <string name="colors_blue">Blau</string>

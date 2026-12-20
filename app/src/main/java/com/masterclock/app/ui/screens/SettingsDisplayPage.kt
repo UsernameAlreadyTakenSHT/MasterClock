@@ -138,6 +138,20 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
         SettingsSection(stringResource(R.string.settings_layout_scale)) {
             Column {
                 BehaviorSwitch(stringResource(R.string.settings_active_side_bigger), currentSettings.activePlayerSideBigger, topRounded = true) { onSettingsChanged(currentSettings.copy(activePlayerSideBigger = it)) }
+                Column(
+                    modifier = Modifier.fillMaxWidth().segment(first = false, last = false).padding(horizontal = 16.dp, vertical = 10.dp)
+                ) {
+                    Text(stringResource(R.string.settings_digit_size), modifier = Modifier.padding(bottom = 8.dp), style = settingsRowTitle(), fontWeight = FontWeight.Bold)
+                    ChoiceRow(Modifier.fillMaxWidth()) {
+                        DigitSize.entries.forEach { d ->
+                            ChoiceSegment(
+                                selected = currentSettings.digitSize == d,
+                                onClick = { onSettingsChanged(currentSettings.copy(digitSize = d)) },
+                                label = { Text(d.label()) }
+                            )
+                        }
+                    }
+                }
                 // The label above the choices: beside them it had what three segments left over,
                 // and "Orientación" broke in the middle of the word.
                 Column(

@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -716,6 +717,12 @@ fun PlayerButton(modifier: Modifier = Modifier, state: ChessClockState, playerIn
                     referenceWidthDp = if (crowded) 200f else 400f,
                     referenceHeightDp = if (isGlobal) 400f else if (crowded) 160f else 200f,
                 )
+                // Fit, for the clocks the setting is about: the reading grows to the width of its
+                // face, and no taller than this share of what lies across it -- "9" alone would
+                // otherwise fill the half from top to bottom, over its label and the control bar.
+                val fitted = settings.digitSize == DigitSize.FIT && !crowded && !isGlobal &&
+                    pSettings.mode != TimerMode.MOVE_TIMER_SHARED && !isChrono
+                val fitHeight = (if (sideways) maxWidth else maxHeight) * FIT_HEIGHT_SHARE
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally, 
                 modifier = Modifier
@@ -774,7 +781,7 @@ fun PlayerButton(modifier: Modifier = Modifier, state: ChessClockState, playerIn
                 }
                 else {
                     val timeToDisplay = shownTimeMs
-                    TimerDisplay(timeMs = timeToDisplay, style = MaterialTheme.typography.displayLarge.copy(fontSize = (if (pSettings.mode == TimerMode.PHASES) 100.sp else if (settings.numberOfPlayers > 2) 48.sp else if (pSettings.mode == TimerMode.MOVE_TIMER_SHARED || isChrono) 100.sp else TWO_PLAYER_DIGITS) * digitScale, fontWeight = FontWeight.Black, fontFamily = LocalClockFontFamily.current), settings = settings, isNegative = playerState.isNegative)
+                    TimerDisplay(timeMs = timeToDisplay, style = MaterialTheme.typography.displayLarge.copy(fontSize = (if (pSettings.mode == TimerMode.PHASES) 100.sp else if (settings.numberOfPlayers > 2) 48.sp else if (pSettings.mode == TimerMode.MOVE_TIMER_SHARED || isChrono) 100.sp else settings.digitSize.twoPlayerSp().sp) * digitScale, fontWeight = FontWeight.Black, fontFamily = LocalClockFontFamily.current), settings = settings, isNegative = playerState.isNegative, fillUpTo = if (fitted) fitHeight else Dp.Unspecified)
                 }
                 if (state.phasesFinished || tableClockRanOut(state)) {
                     Text(stringResource(R.string.timer_finished), style = if (settings.numberOfPlayers > 2) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineLarge, color = labelColor, fontWeight = FontWeight.ExtraBold)
@@ -1073,9 +1080,12 @@ fun ArbitrePlayerControl(label: String, modifier: Modifier = Modifier, enabled: 
  * Measuring the row unbounded and scaling the whole thing keeps every proportion intact. The
  * scale is exactly 1 whenever the content fits, and the layer is skipped in that case, so at the
  * default font scale nothing about the rendering changes.
+ *
+ * With [fillUpTo], content that fits is grown too, until it fills the width or stands that tall,
+ * whichever comes first: the same proportions, as large as the face allows.
  */
 @Composable
-private fun ScaleToFitWidth(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun ScaleToFitWidth(modifier: Modifier = Modifier, fillUpTo: Dp = Dp.Unspecified, content: @Composable () -> Unit) {
     Layout(content = content, modifier = modifier) { measurables, constraints ->
         val unbounded = constraints.copy(
             minWidth = 0, maxWidth = Constraints.Infinity, minHeight = 0, maxHeight = Constraints.Infinity
@@ -1090,7 +1100,11 @@ private fun ScaleToFitWidth(modifier: Modifier = Modifier, content: @Composable 
 
         val contentWidth = placeables.maxOf { it.width }
         val contentHeight = placeables.maxOf { it.height }
-        val scale = if (constraints.hasBoundedWidth && contentWidth > constraints.maxWidth && contentWidth > 0) {
+        val fill = fillUpTo != Dp.Unspecified && constraints.hasBoundedWidth && contentWidth > 0 && contentHeight > 0
+        val scale = if (fill) {
+            // Grown as well as shrunk: to the width, unless that makes it taller than it may be.
+            minOf(constraints.maxWidth.toFloat() / contentWidth, fillUpTo.toPx() / contentHeight)
+        } else if (constraints.hasBoundedWidth && contentWidth > constraints.maxWidth && contentWidth > 0) {
             constraints.maxWidth.toFloat() / contentWidth
         } else 1f
 
@@ -1113,19 +1127,14 @@ private fun ScaleToFitWidth(modifier: Modifier = Modifier, content: @Composable 
     }
 }
 
-/**
- * The digits of a two-player clock. They were 64sp, which left "10:00" across less than half of a
- * phone's width with the rest of the half empty; the shared clock and Phases already stood at 100sp
- * on the same screen. A reading too wide for the face -- hours, or tenths on a narrow phone -- is
- * shrunk to fit by [ScaleToFitWidth], as it always was.
- */
-private val TWO_PLAYER_DIGITS = 96.sp
+/** How much of a face's depth a reading fitted to its width may take; see [DigitSize.FIT]. */
+private const val FIT_HEIGHT_SHARE = 0.4f
 
 /** Between a reading and the sides of its face, for one or two players. */
 private val FACE_MARGIN = 24.dp
 
 @Composable
-fun TimerDisplay(timeMs: Long, style: TextStyle, settings: ChessClockSettings, isNegative: Boolean = false) {
+fun TimerDisplay(timeMs: Long, style: TextStyle, settings: ChessClockSettings, isNegative: Boolean = false, fillUpTo: Dp = Dp.Unspecified) {
     val absTimeMs = kotlin.math.abs(timeMs)
     val totalSeconds = absTimeMs / 1000
     val hours = totalSeconds / 3600
@@ -1146,7 +1155,7 @@ fun TimerDisplay(timeMs: Long, style: TextStyle, settings: ChessClockSettings, i
         letterSpacing = (-1).sp
     )
 
-    ScaleToFitWidth {
+    ScaleToFitWidth(fillUpTo = fillUpTo) {
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center, modifier = Modifier.wrapContentWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Each unit is its own Text so the colons can be spaced independently, so the padding

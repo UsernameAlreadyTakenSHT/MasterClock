@@ -255,6 +255,10 @@
 
     <!-- Settings: Display -->
     <string name="settings_theme">Thème</string>
+    <string name="settings_digit_size">Taille des chiffres</string>
+    <string name="digit_size_small">Petite</string>
+    <string name="digit_size_large">Grande</string>
+    <string name="digit_size_fit">Ajustée</string>
     <string name="settings_font">Police</string>
     <string name="settings_colors">Couleurs</string>
     <string name="colors_blue">Bleu</string>

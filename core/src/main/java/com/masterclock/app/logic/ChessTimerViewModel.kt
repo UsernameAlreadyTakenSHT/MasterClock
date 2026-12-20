@@ -780,6 +780,20 @@ enum class AppThemeMode { LIGHT, DARK, BLACK, AUTO }
 enum class AppColors { BLUE, VIOLET, DYNAMIC }
 
 /**
+ * How large the digits of a one- or two-player clock are drawn. [SMALL] is what they always were,
+ * 64sp, which leaves "10:00" across less than half of a phone's width. [LARGE] is 96sp, near the
+ * shared clock and Phases, which stood at 100sp on the same screen. [FIT] grows each reading until
+ * it fills its face, so it is the largest of the three -- and the one whose size changes as a
+ * reading gains or loses a unit, at the hour and when the tenths come in. That is why it is a
+ * choice and not the rule. Three and four players, the shared clock and Phases keep their own sizes.
+ */
+@Serializable
+enum class DigitSize { SMALL, LARGE, FIT }
+
+/** The size [this] starts from, in sp. [DigitSize.FIT] starts from the large one and is then fitted. */
+fun DigitSize.twoPlayerSp(): Int = if (this == DigitSize.SMALL) 64 else 96
+
+/**
  * The font the app is drawn in, text and clock alike. [SYSTEM] is what each build always drew:
  * the device's own on the phone, with its monospace for the clock; Mudita's Lato on E Ink. The
  * two Noto faces ship with the app and have the whole of Latin, Greek and Cyrillic.
@@ -1103,6 +1117,7 @@ data class ChessClockSettings(
     val themeMode: AppThemeMode = AppThemeMode.AUTO,
     val appFont: AppFont = AppFont.SYSTEM,
     val appColors: AppColors = AppColors.BLUE,
+    val digitSize: DigitSize = DigitSize.LARGE,
     val flashOnLowTime: Boolean = false,
     val clockOrientation: ClockOrientation = ClockOrientation.VERTICAL,
     val showHundredths: Boolean = false,

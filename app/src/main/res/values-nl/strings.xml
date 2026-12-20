@@ -232,6 +232,10 @@
 
     <!-- Settings: Display -->
     <string name="settings_theme">Thema</string>
+    <string name="settings_digit_size">Cijfergrootte</string>
+    <string name="digit_size_small">Klein</string>
+    <string name="digit_size_large">Groot</string>
+    <string name="digit_size_fit">Passend</string>
     <string name="settings_font">Lettertype</string>
     <string name="settings_colors">Kleuren</string>
     <string name="colors_blue">Blauw</string>
