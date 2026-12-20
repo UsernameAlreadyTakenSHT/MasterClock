@@ -770,6 +770,16 @@ enum class FlagBehavior { FREEZE, FLAG, NEGATIVE, REVERSE }
 enum class AppThemeMode { LIGHT, DARK, BLACK, AUTO }
 
 /**
+ * The colours the interface is drawn in -- not the clock's two sides, which are the player's own.
+ * [BLUE] is the app's palette, the same on every phone. [VIOLET] is Material's, which phones before
+ * Android 12 used to get. [DYNAMIC] is the wallpaper's, which Android 12 and later can give and
+ * which every such phone used to get, asked or not: the app had no look of its own from one phone
+ * to the next. Where there are none to give, [DYNAMIC] is not offered and draws as [BLUE].
+ */
+@Serializable
+enum class AppColors { BLUE, VIOLET, DYNAMIC }
+
+/**
  * The font the app is drawn in, text and clock alike. [SYSTEM] is what each build always drew:
  * the device's own on the phone, with its monospace for the clock; Mudita's Lato on E Ink. The
  * two Noto faces ship with the app and have the whole of Latin, Greek and Cyrillic.
@@ -1092,6 +1102,7 @@ data class ChessClockSettings(
     val alwaysShowMoveCount: Boolean = false,
     val themeMode: AppThemeMode = AppThemeMode.AUTO,
     val appFont: AppFont = AppFont.SYSTEM,
+    val appColors: AppColors = AppColors.BLUE,
     val flashOnLowTime: Boolean = false,
     val clockOrientation: ClockOrientation = ClockOrientation.VERTICAL,
     val showHundredths: Boolean = false,

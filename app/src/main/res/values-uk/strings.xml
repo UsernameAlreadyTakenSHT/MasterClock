@@ -247,6 +247,10 @@
     <!-- Settings: Display -->
     <string name="settings_theme">Тема</string>
     <string name="settings_font">Шрифт</string>
+    <string name="settings_colors">Кольори</string>
+    <string name="colors_blue">Синій</string>
+    <string name="colors_violet">Фіолетовий</string>
+    <string name="colors_dynamic">Динамічний</string>
     <string name="font_system">Системний</string>
     <string name="settings_orientation">Орієнтація</string>
     <string name="settings_vert">Вертикально</string>

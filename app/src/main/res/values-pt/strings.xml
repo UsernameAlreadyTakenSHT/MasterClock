@@ -243,6 +243,10 @@
     <!-- Settings: Display -->
     <string name="settings_theme">Tema</string>
     <string name="settings_font">Tipo de letra</string>
+    <string name="settings_colors">Cores</string>
+    <string name="colors_blue">Azul</string>
+    <string name="colors_violet">Violeta</string>
+    <string name="colors_dynamic">Dinâmico</string>
     <string name="font_system">Sistema</string>
     <string name="settings_orientation">Orientação</string>
     <string name="settings_vert">Vertical</string>

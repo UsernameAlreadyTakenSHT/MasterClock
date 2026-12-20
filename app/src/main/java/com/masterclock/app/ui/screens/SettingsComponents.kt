@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.masterclock.app.R
 import com.masterclock.app.logic.*
 import com.masterclock.app.ui.theme.clockFamily
+import com.masterclock.app.ui.theme.hasDynamicColors
 import com.masterclock.app.BuildConfig
 
 @Composable
@@ -85,6 +86,27 @@ fun FontChoice(currentSettings: ChessClockSettings, onSettingsChanged: (ChessClo
                     bottomRounded = true,
                 ) { mono -> onSettingsChanged(currentSettings.copy(appFont = if (mono) AppFont.NOTO_SANS_MONO else AppFont.NOTO_SANS)) }
             }
+        }
+    }
+}
+
+/**
+ * The interface's colours, as one row of buttons. Dynamic is left out where Android has no wallpaper
+ * colours to give, before Android 12: a button that changes nothing is worse than none. Settings
+ * that ask for it all the same -- restored from another phone -- show Blue chosen, which is what
+ * they draw.
+ */
+@Composable
+fun ColorsChoice(currentSettings: ChessClockSettings, onSettingsChanged: (ChessClockSettings) -> Unit) {
+    val offered = AppColors.entries.filter { it != AppColors.DYNAMIC || hasDynamicColors }
+    val drawn = currentSettings.appColors.takeIf { it in offered } ?: AppColors.BLUE
+    ChoiceRow(Modifier.fillMaxWidth()) {
+        offered.forEach { c ->
+            ChoiceSegment(
+                selected = drawn == c,
+                onClick = { onSettingsChanged(currentSettings.copy(appColors = c)) },
+                label = { Text(c.label()) },
+            )
         }
     }
 }

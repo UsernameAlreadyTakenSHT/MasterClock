@@ -249,6 +249,10 @@
     <!-- Settings: Display -->
     <string name="settings_theme">Motyw</string>
     <string name="settings_font">Czcionka</string>
+    <string name="settings_colors">Kolory</string>
+    <string name="colors_blue">Niebieski</string>
+    <string name="colors_violet">Fioletowy</string>
+    <string name="colors_dynamic">Dynamiczny</string>
     <string name="font_system">Systemowa</string>
     <string name="settings_orientation">Orientacja</string>
     <string name="settings_vert">Pionowo</string>

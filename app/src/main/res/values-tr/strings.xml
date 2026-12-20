@@ -238,6 +238,10 @@
     <!-- Settings: Display -->
     <string name="settings_theme">Tema</string>
     <string name="settings_font">Yazı tipi</string>
+    <string name="settings_colors">Renkler</string>
+    <string name="colors_blue">Mavi</string>
+    <string name="colors_violet">Mor</string>
+    <string name="colors_dynamic">Dinamik</string>
     <string name="font_system">Sistem</string>
     <string name="settings_orientation">Yön</string>
     <string name="settings_vert">Dikey</string>

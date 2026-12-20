@@ -517,6 +517,7 @@ class MainActivity : ComponentActivity() {
             MasterClockTheme(
                 darkTheme = isDarkTheme,
                 eInkDarkMode = settings.eInkDarkMode,
+                appColors = settings.appColors,
                 pureBlack = settings.themeMode == AppThemeMode.BLACK,
                 appFont = settings.appFont,
             ) {

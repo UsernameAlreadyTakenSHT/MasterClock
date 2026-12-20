@@ -178,6 +178,9 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
                     )
                 }
             }
+            // Under the theme and in its section: light or dark, then in which colours.
+            Spacer(Modifier.height(8.dp))
+            ColorsChoice(currentSettings, onSettingsChanged)
         }
 
         FontChoice(currentSettings, onSettingsChanged)

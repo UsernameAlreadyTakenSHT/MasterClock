@@ -246,6 +246,10 @@
     <!-- Settings: Display -->
     <string name="settings_theme">Тема</string>
     <string name="settings_font">Шрифт</string>
+    <string name="settings_colors">Цвета</string>
+    <string name="colors_blue">Синий</string>
+    <string name="colors_violet">Фиолетовый</string>
+    <string name="colors_dynamic">Обои</string>
     <string name="font_system">Системный</string>
     <string name="settings_orientation">Ориентация</string>
     <string name="settings_vert">Вертикально</string>

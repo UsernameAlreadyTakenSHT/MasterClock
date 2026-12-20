@@ -1,5 +1,6 @@
 package com.masterclock.app.ui.theme
 
+import com.masterclock.app.logic.AppColors
 import com.masterclock.app.logic.AppFont
 import android.app.Activity
 import android.os.Build
@@ -27,10 +28,13 @@ private object NoIndication : IndicationNodeFactory {
     override fun equals(other: Any?): Boolean = other === this
 }
 
+/** Whether this phone has wallpaper colours to give: Android 12 and later. */
+val hasDynamicColors: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
 @Composable
 fun MasterClockTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    appColors: AppColors = AppColors.BLUE,
     eInkDarkMode: Boolean = false,
     pureBlack: Boolean = false,
     appFont: AppFont = AppFont.SYSTEM,
@@ -56,14 +60,17 @@ fun MasterClockTheme(
                 )
             } else EInkColorScheme
         }
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+        appColors == AppColors.DYNAMIC && hasDynamicColors -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> darkColorScheme()
-        // Expressive's own light palette where the wallpaper gives none, before Android 12. The dark
-        // one stays Material's: Material 3 has no expressive dark palette, and Black is built on it.
-        else -> expressiveLightColorScheme()
+        // Material's own. Light is Expressive's palette; the dark one is plain Material's, which has
+        // no expressive dark palette.
+        appColors == AppColors.VIOLET -> if (darkTheme) darkColorScheme() else expressiveLightColorScheme()
+        // The app's own: the choice of a new install, and what Dynamic falls back on where Android
+        // has no wallpaper colours -- settings can arrive from a phone that had them.
+        darkTheme -> defaultDarkColorScheme()
+        else -> defaultLightColorScheme()
     }.let { scheme ->
         // Pure black: the screen's own background and the surfaces drawn flat on it, so an OLED pixel is
         // off. The raised containers -- cards, dialogs, the clock's toolbar -- keep their dark grey, or
@@ -100,7 +107,7 @@ fun MasterClockTheme(
         } else {
             // Material 3 Expressive: its motion, springs that overshoot a little, for every component
             // that moves, and the expressive defaults of the components that read them. The colours
-            // stay the wallpaper's wherever Android has them, and Black stays black.
+            // are the ones chosen in the settings, whichever they are, and Black stays black.
             MaterialExpressiveTheme(
                 colorScheme = colorScheme,
                 motionScheme = MotionScheme.expressive(),

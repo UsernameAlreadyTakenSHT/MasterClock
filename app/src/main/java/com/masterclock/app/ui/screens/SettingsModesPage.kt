@@ -103,6 +103,9 @@ fun ModesSettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: (C
             // Last, in the builds with this page alone: Complete and Standard have it in Display.
             Spacer(Modifier.height(24.dp))
             FontChoice(currentSettings, onSettingsChanged)
+            // These builds have no Theme section to put it under, so it has its own.
+            Spacer(Modifier.height(24.dp))
+            SettingsSection(stringResource(R.string.settings_colors)) { ColorsChoice(currentSettings, onSettingsChanged) }
         }
 
         if (!FlavorConfig.hasMoreTab()) {

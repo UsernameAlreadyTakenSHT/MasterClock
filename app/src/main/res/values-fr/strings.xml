@@ -256,6 +256,10 @@
     <!-- Settings: Display -->
     <string name="settings_theme">Thème</string>
     <string name="settings_font">Police</string>
+    <string name="settings_colors">Couleurs</string>
+    <string name="colors_blue">Bleu</string>
+    <string name="colors_violet">Violet</string>
+    <string name="colors_dynamic">Dynamique</string>
     <string name="font_system">Système</string>
     <string name="settings_orientation">Orientation</string>
     <!-- "Vert" would read as the colour green in French, so this one cannot be left as it is. -->

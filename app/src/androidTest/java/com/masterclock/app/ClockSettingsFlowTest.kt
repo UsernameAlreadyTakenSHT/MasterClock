@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModelProvider
+import com.masterclock.app.logic.AppColors
 import com.masterclock.app.logic.AppFont
 import com.masterclock.app.logic.ChessTimerViewModel
 import com.masterclock.app.logic.ClockOrientation
@@ -198,6 +199,16 @@ class ClockSettingsFlowTest {
         change { it.copy(appFont = AppFont.NOTO_SANS_MONO) }
 
         rule.waitUntil(TIMEOUT_MS) { settings.appFont == AppFont.NOTO_SANS_MONO && !picture(2).sameAs(system) }
+    }
+
+    @Test
+    fun theColoursChosenInDisplayReachTheSettings() {
+        assertEquals(AppColors.BLUE, settings.appColors)
+
+        openSettingsOn(R.string.settings_tab_display)
+        rule.onNode(hasText(say(R.string.colors_violet)) and hasClickAction()).performScrollTo().performClick()
+
+        rule.waitUntil(TIMEOUT_MS) { settings.appColors == AppColors.VIOLET }
     }
 
     // --- Audio ---

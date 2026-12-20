@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.masterclock.app.R
+import com.masterclock.app.logic.AppColors
 import com.masterclock.app.logic.AppFont
 import com.masterclock.app.logic.AppThemeMode
 import com.masterclock.app.logic.ClockAnnouncement
@@ -94,6 +95,13 @@ fun AppFont.label(): String = when (this) {
     // Names, the same in every language.
     AppFont.NOTO_SANS -> "Noto Sans"
     AppFont.NOTO_SANS_MONO -> "Noto Sans Mono"
+}
+
+@Composable
+fun AppColors.label(): String = when (this) {
+    AppColors.BLUE -> stringResource(R.string.colors_blue)
+    AppColors.VIOLET -> stringResource(R.string.colors_violet)
+    AppColors.DYNAMIC -> stringResource(R.string.colors_dynamic)
 }
 
 @Composable
