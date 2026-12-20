@@ -1,5 +1,10 @@
 package com.masterclock.app.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
@@ -62,6 +67,11 @@ enum class SettingsCategory(@StringRes val labelRes: Int, val icon: ImageVector)
     }
 }
 
+// The page going leaves before the one coming shows: two pages of switches laid over each other
+// are a blur, however briefly. 150 ms in all, a fifth of what it was.
+private const val PAGE_FADE_OUT_MS = 50
+private const val PAGE_FADE_IN_MS = 100
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -120,8 +130,16 @@ fun SettingsScreen(
             }
         }
     ) { innerPadding ->
-        Column(modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp)) {
-            when (category) {
+        // A short fade from one page to the next, and of the page alone: the bars stay where they
+        // are. Without one the page changed in a single frame, which reads as a jump; navigation's
+        // own, when each tab was a screen, took 700 ms and faded the bars into themselves.
+        AnimatedContent(
+            targetState = category,
+            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
+            transitionSpec = { fadeIn(tween(PAGE_FADE_IN_MS, delayMillis = PAGE_FADE_OUT_MS)) togetherWith fadeOut(tween(PAGE_FADE_OUT_MS)) },
+            label = "settings page",
+        ) { page ->
+            when (page) {
                 SettingsCategory.MODES -> ModesSettingsPage(
                     currentSettings = currentSettings, 
                     onSettingsChanged = onSettingsChanged,
