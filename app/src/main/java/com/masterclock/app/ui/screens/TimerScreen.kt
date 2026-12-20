@@ -724,7 +724,10 @@ fun PlayerButton(modifier: Modifier = Modifier, state: ChessClockState, playerIn
                     // Inside the turn, so it is a margin across the face whichever way it faces. The
                     // clock is shrunk to fit the width it is given, and given the whole box it ran
                     // edge to edge: two players side by side read as one number, "01:30:3001:30:30".
-                    .padding(horizontal = 12.dp)
+                    // Wider where there is room: at 96sp a reading with hours or tenths fills the
+                    // face, and at 12dp it stood against the edge of the screen. Three and four
+                    // players keep 12dp, a quarter of the width being little enough already.
+                    .padding(horizontal = if (crowded) 12.dp else FACE_MARGIN)
                     .padding(top = if (highUp) 100.dp else 0.dp)
             ) {
                 Box(modifier = Modifier.height(48.dp), contentAlignment = Alignment.Center) {
@@ -1117,6 +1120,9 @@ private fun ScaleToFitWidth(modifier: Modifier = Modifier, content: @Composable 
  * shrunk to fit by [ScaleToFitWidth], as it always was.
  */
 private val TWO_PLAYER_DIGITS = 96.sp
+
+/** Between a reading and the sides of its face, for one or two players. */
+private val FACE_MARGIN = 24.dp
 
 @Composable
 fun TimerDisplay(timeMs: Long, style: TextStyle, settings: ChessClockSettings, isNegative: Boolean = false) {
