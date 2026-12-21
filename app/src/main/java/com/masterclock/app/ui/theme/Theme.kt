@@ -31,6 +31,10 @@ private object NoIndication : IndicationNodeFactory {
 /** Whether this phone has wallpaper colours to give: Android 12 and later. */
 val hasDynamicColors: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
+/** The scrim under the navigation bar's buttons where it is not see-through, as enableEdgeToEdge has them. */
+internal fun navigationBarScrim(lightBars: Boolean): Int =
+    if (lightBars) android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF) else android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+
 @Composable
 fun MasterClockTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -94,6 +98,16 @@ fun MasterClockTheme(
         WindowCompat.getInsetsController(window, view).apply {
             isAppearanceLightStatusBars = lightBars
             isAppearanceLightNavigationBars = lightBars
+        }
+        // On Android 8.0 to 9 the navigation bar is not see-through: enableEdgeToEdge gives it a
+        // scrim, light or dark by the system's theme, once as the activity starts. With the app Dark
+        // or Black on a light system the buttons above turned white on a bar left nearly white. The
+        // scrim follows the app's theme too; they are enableEdgeToEdge's own two. Android 10 and
+        // later draw the bar see-through and need nothing, and before 8.0 the buttons are always
+        // white, on a scrim that is always dark.
+        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.O..Build.VERSION_CODES.P) {
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = navigationBarScrim(lightBars)
         }
     }
 
