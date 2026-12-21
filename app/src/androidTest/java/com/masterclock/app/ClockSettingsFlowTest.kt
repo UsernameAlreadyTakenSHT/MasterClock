@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.masterclock.app.logic.AppColors
 import com.masterclock.app.logic.AppFont
@@ -286,6 +287,23 @@ class ClockSettingsFlowTest {
         Thread.sleep(1_800)
         rule.waitForIdle()
         assertEquals(listOf("tick"), heard.toList())
+    }
+
+    @Test
+    fun theTickTockPreviewDoesNotTockOnceTheAppIsLeft() {
+        openSettingsOn(R.string.settings_tab_audio)
+        heard.clear()
+        tickTockPreview().performScrollTo().performClick()
+        rule.waitUntil(TIMEOUT_MS) { heard.contains("tick") }
+
+        // Home: the page stays where it is, stopped and out of sight.
+        rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        try {
+            Thread.sleep(1_800)
+            assertEquals(listOf("tick"), heard.toList())
+        } finally {
+            rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        }
     }
 
     @Test

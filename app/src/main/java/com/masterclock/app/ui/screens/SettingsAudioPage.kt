@@ -17,6 +17,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -65,6 +67,9 @@ fun AudioSettingsPage(
     // whatever screen came next.
     val stopTickTockPreview by rememberUpdatedState(onStopTickTockPreview)
     DisposableEffect(Unit) { onDispose { stopTickTockPreview() } }
+    // Or on no screen of the app's at all. Home pressed within the second leaves this page where it
+    // is, composed and out of sight, and the tock sounded over the launcher.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { stopTickTockPreview() }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Spacer(Modifier.height(8.dp))
