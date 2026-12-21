@@ -672,8 +672,12 @@ class MainActivity : ComponentActivity() {
                                     // already happening there; a Toast would have thrown outright,
                                     // since it needs a prepared Looper.
                                     scope.launch {
+                                        // Only from a scanner still on show: Back pressed as the code
+                                        // was read had closed it, and this closed the screen behind it
+                                        // too. A scan left that way is one the user walked away from,
+                                        // and neither its dialog nor its error follows them out.
+                                        if (!navigator.close<Route.QRReceive>()) return@launch
                                         pendingScan = parsed.getOrNull()
-                                        navigator.goBack()
                                         if (parsed.isFailure) {
                                             Toast.makeText(context, importFailedText, Toast.LENGTH_SHORT).show()
                                         }

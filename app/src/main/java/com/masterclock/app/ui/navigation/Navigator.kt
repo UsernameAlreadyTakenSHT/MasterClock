@@ -14,6 +14,17 @@ class Navigator(val state: NavigationState) {
         }
     }
 
+    /** The screen on show, on top of the tab in use. */
+    val top: NavKey? get() = state.backStacks[state.topLevelRoute]?.lastOrNull()
+
+    /**
+     * Back, for a screen that closes itself once its work is done, and only while it is still the one
+     * on show. Its result can arrive after Back has already closed it -- the scanner's comes from the
+     * camera's thread, a frame after the press -- and a second step back then closed the screen it
+     * had been opened from as well. Returns whether it was there to close.
+     */
+    inline fun <reified T : NavKey> close(): Boolean = top is T && goBack()
+
     fun goBack(): Boolean {
         val currentStack = state.backStacks[state.topLevelRoute] ?: return false
         val currentRoute = currentStack.lastOrNull() ?: return false
