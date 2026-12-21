@@ -726,7 +726,11 @@ fun PlayerButton(modifier: Modifier = Modifier, state: ChessClockState, playerIn
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally, 
                 modifier = Modifier
-                    .then(if (crowded || (largeScreen && sideways)) Modifier.fittedForTurn(contentRotation) else Modifier)
+                    // Turned a quarter on a phone too, and not on a large screen alone: the reading was
+                    // sized for the width of the screen and then laid along half its height. At 96sp
+                    // that was enough either way; at Large or Fit it ran under the control bar at one
+                    // end and off the screen at the other, on any screen under twice as tall as wide.
+                    .then(if (crowded || sideways) Modifier.fittedForTurn(contentRotation) else Modifier)
                     .graphicsLayer { rotationZ = contentRotation }
                     // Inside the turn, so it is a margin across the face whichever way it faces. The
                     // clock is shrunk to fit the width it is given, and given the whole box it ran
@@ -734,7 +738,9 @@ fun PlayerButton(modifier: Modifier = Modifier, state: ChessClockState, playerIn
                     // Wider where there is room: at 96sp a reading with hours or tenths fills the
                     // face, and at 12dp it stood against the edge of the screen. Three and four
                     // players keep 12dp, a quarter of the width being little enough already.
-                    .padding(horizontal = if (crowded) 12.dp else FACE_MARGIN)
+                    // Turned, one of those margins is where the control bar lies over the face and the
+                    // other where the system's bars do, so they are deeper.
+                    .padding(horizontal = if (crowded) 12.dp else if (sideways && !isGlobal) TURNED_FACE_MARGIN else FACE_MARGIN)
                     .padding(top = if (highUp) 100.dp else 0.dp)
             ) {
                 Box(modifier = Modifier.height(48.dp), contentAlignment = Alignment.Center) {
@@ -1132,6 +1138,13 @@ private const val FIT_HEIGHT_SHARE = 0.4f
 
 /** Between a reading and the sides of its face, for one or two players. */
 private val FACE_MARGIN = 24.dp
+
+/**
+ * The same for a reading turned a quarter, which runs from the control bar to the end of the screen:
+ * half the bar's 76dp lies over each face, and a status or navigation bar takes up to 48dp of the
+ * other end. One margin for both ends, so the reading stays in the middle of its face.
+ */
+private val TURNED_FACE_MARGIN = 56.dp
 
 @Composable
 fun TimerDisplay(timeMs: Long, style: TextStyle, settings: ChessClockSettings, isNegative: Boolean = false, fillUpTo: Dp = Dp.Unspecified) {

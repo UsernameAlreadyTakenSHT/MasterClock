@@ -194,6 +194,34 @@ class ClockSettingsFlowTest {
         rule.waitUntil(TIMEOUT_MS) { ink(2).let { (tw, th) -> th > tw } }
     }
 
+    /**
+     * Fit, the longest reading there is, turned a quarter: it ends short of the control bar above it
+     * and of the foot of the screen. It was sized for the screen's width and laid along half its
+     * height, so this says the most on a 16:9 screen (`wm size 1080x1920`), where that half is the
+     * shorter of the two.
+     */
+    @Test
+    fun aReadingTurnedOnItsSideStaysOnItsFace() {
+        change { it.copy(clockOrientation = ClockOrientation.HORIZONTAL_LEFT, digitSize = DigitSize.FIT) }
+        rule.waitUntil(TIMEOUT_MS) { ink(2).let { (w, h) -> h > w } }
+        rule.waitForIdle()
+
+        val p = picture(2)
+        val dp = rule.activity.resources.displayMetrics.density
+        val bg = p.getPixel(p.width / 10, p.height / 2)
+        // From under the control bar, which lies 38dp over the head of this face, to the foot.
+        val from = (44 * dp).toInt()
+        var top = p.height; var bottom = -1
+        for (y in from until p.height) for (x in p.width / 4 until p.width * 3 / 4 step 2) {
+            val c = p.getPixel(x, y)
+            if (Color.alpha(c) > 200 && abs(Color.red(c) - Color.red(bg)) + abs(Color.green(c) - Color.green(bg)) + abs(Color.blue(c) - Color.blue(bg)) > 120) {
+                if (y < top) top = y; if (y > bottom) bottom = y
+            }
+        }
+        assertTrue("the reading starts at $top of ${p.height}, under the control bar", top >= from + (4 * dp).toInt())
+        assertTrue("the reading ends at $bottom of ${p.height}, at the foot of the screen", bottom <= p.height - (40 * dp).toInt())
+    }
+
     @Test
     fun theDigitSizeChosenIsTheSizeDrawn() {
         // Large by default; Small is narrower, and Fit fills the face from one margin to the other.
