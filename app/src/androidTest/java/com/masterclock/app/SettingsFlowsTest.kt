@@ -94,6 +94,32 @@ class SettingsFlowsTest {
         assertEquals(null, viewModel.uiState.value.activePlayer)
     }
 
+    /**
+     * The system's theme changing, a window resized: the activity is made again under the question,
+     * and the question is still there, with the change it was about. It was closed with nothing said
+     * and nothing applied.
+     */
+    @Test
+    fun theQuestionBeforeEndingAGameOutlivesARecreation() {
+        tap(R.string.timer_start)
+        rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.activePlayer != null }
+        rule.runOnUiThread { viewModel.pause() }
+        rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.isPaused }
+
+        tap(R.string.timer_settings)
+        await(hasText("Bonus"))
+        rule.onNode(hasText("Bonus") and hasClickAction()).performClick()
+        await(hasText(say(R.string.preset_end_game_title)))
+
+        rule.activityRule.scenario.recreate()
+        rule.waitUntil(TIMEOUT_MS) { viewModel.isReady.value }
+        await(hasText(say(R.string.preset_end_game_title)))
+        assertEquals(TimerMode.SUDDEN_DEATH, viewModel.settings.value.main.mode)
+
+        rule.onNode(hasText(say(R.string.preset_end_game_confirm)) and hasClickAction()).performClick()
+        rule.waitUntil(TIMEOUT_MS) { viewModel.settings.value.main.mode == TimerMode.FISCHER }
+    }
+
     @Test
     fun aModeChosenWithAGameInPlayAsksBeforeEndingIt() {
         tap(R.string.timer_start)

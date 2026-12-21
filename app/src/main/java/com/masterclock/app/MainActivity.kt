@@ -73,6 +73,23 @@ internal class PendingFileImport(val pkg: SharePackage, val archive: (() -> Inpu
 internal class PendingImports : androidx.lifecycle.ViewModel() {
     var scan by mutableStateOf<SharePackage?>(null)
     var file by mutableStateOf<PendingFileImport?>(null)
+    var gameChange by mutableStateOf<PendingGameChange?>(null)
+}
+
+/**
+ * What would end the game on the clock, waiting for the yes Reset asks for. Named, where it was a
+ * block of code remembered by the composition: that went with the activity, so the system's theme
+ * changing or a window resized while "End the current game?" stood closed the question with
+ * nothing applied. And not the block itself kept longer: it held the navigator and the context of
+ * the activity it was written in, which a recreation replaces.
+ */
+internal sealed interface PendingGameChange {
+    /** A launcher shortcut's preset. */
+    data class Shortcut(val id: String) : PendingGameChange
+    /** Settings changed in a way that ends the game. */
+    data class Settings(val settings: ChessClockSettings) : PendingGameChange
+    /** A tile of the presets screen. */
+    data class Preset(val set: ChessClockSettings, val states: List<PlayerStateProxy>?, val builtIn: ClockPreset?) : PendingGameChange
 }
 
 class MainActivity : ComponentActivity() {
@@ -238,7 +255,7 @@ class MainActivity : ComponentActivity() {
             // way back; only the QR code asked first.
             var pendingFileImport by pendingImports::file
             // A preset picked during a game, waiting for the same confirmation Reset asks for.
-            var pendingPreset by remember { mutableStateOf<(() -> Unit)?>(null) }
+            var pendingPreset by pendingImports::gameChange
 
             val scope = rememberCoroutineScope()
 
@@ -478,6 +495,30 @@ class MainActivity : ComponentActivity() {
                 topLevelRoutes = setOf(Route.Timer),
             )
             val navigator = remember { Navigator(navigationState) }
+            // With the navigator and the context of this composition, whichever one asked.
+            val applyGameChange: (PendingGameChange) -> Unit = { change ->
+                when (change) {
+                    is PendingGameChange.Shortcut -> {
+                        timerViewModel.applyShortcut(change.id)
+                        PresetShortcuts.reportUsed(context, change.id)
+                        while (navigator.goBack()) Unit
+                    }
+                    is PendingGameChange.Settings -> timerViewModel.updateSettings(change.settings)
+                    is PendingGameChange.Preset -> {
+                        timerViewModel.updateSettings(
+                            applyPresetTimeControl(
+                                timerViewModel.settings.value, change.set,
+                                keepFlagBehavior = change.builtIn != null && builtInKeepsFlagBehavior(change.builtIn.setsFlagBehavior),
+                                keepFirstMoveBonus = change.builtIn != null,
+                                keepTable = change.builtIn != null,
+                            ),
+                            change.states,
+                            newGame = true,
+                        )
+                        navigator.goBack()
+                    }
+                }
+            }
 
             // A shortcut tapped with the app open. It starts a new game, so with one in play it asks
             // what a preset asks; and it shows the clock, wherever the app had been left.
@@ -485,13 +526,8 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(shortcutAsked) {
                 val id = shortcutAsked ?: return@LaunchedEffect
                 laterShortcut.value = null
-                val apply: () -> Unit = {
-                    timerViewModel.applyShortcut(id)
-                    PresetShortcuts.reportUsed(context, id)
-                    while (navigator.goBack()) Unit
-                }
-                if (timerViewModel.settings.value.confirmReset && timerViewModel.uiState.value.activePlayer != null) pendingPreset = apply
-                else apply()
+                if (timerViewModel.settings.value.confirmReset && timerViewModel.uiState.value.activePlayer != null) pendingPreset = PendingGameChange.Shortcut(id)
+                else applyGameChange(PendingGameChange.Shortcut(id))
             }
 
             // Back on the clock -- the root, where there is nothing to go back to -- leaves the app on
@@ -563,7 +599,7 @@ class MainActivity : ComponentActivity() {
                                 onSettingsChanged = { new ->
                                     val current = timerViewModel.settings.value
                                     if (current.confirmReset && timerViewModel.hasGameAtStake() && settingsEndTheGame(current, new)) {
-                                        pendingPreset = { timerViewModel.updateSettings(new) }
+                                        pendingPreset = PendingGameChange.Settings(new)
                                     } else timerViewModel.updateSettings(new)
                                 },
                                 onClearLogs = { timerViewModel.clearAllLogs() },
@@ -701,26 +737,14 @@ class MainActivity : ComponentActivity() {
                                 // and first-move bonus; see applyPresetTimeControl. Every preset
                                 // starts a game, even one matching the clock's.
                                 onPresetSelected = { set, states, builtIn ->
-                                    val apply: () -> Unit = {
-                                        timerViewModel.updateSettings(
-                                            applyPresetTimeControl(
-                                                timerViewModel.settings.value, set,
-                                                keepFlagBehavior = builtIn != null && builtInKeepsFlagBehavior(builtIn.setsFlagBehavior),
-                                                keepFirstMoveBonus = builtIn != null,
-                                                keepTable = builtIn != null,
-                                            ),
-                                            states,
-                                            newGame = true,
-                                        )
-                                        navigator.goBack()
-                                    }
+                                    val change = PendingGameChange.Preset(set, states, builtIn)
                                     // A preset ends the game on the clock, as Reset does, and asks
                                     // first when Reset would: one brush of a tile in the grid ended
                                     // a paused game and its autosave, with no way back. And when a
                                     // game waits behind Resume, as a settings change asks: a tile
                                     // was the one way left to delete that game with nothing said.
-                                    if (timerViewModel.settings.value.confirmReset && timerViewModel.hasGameAtStake()) pendingPreset = apply
-                                    else apply()
+                                    if (timerViewModel.settings.value.confirmReset && timerViewModel.hasGameAtStake()) pendingPreset = change
+                                    else applyGameChange(change)
                                 },
                                 onSavePreset = { timerViewModel.saveCurrentAsPreset(it) },
                                 onRenamePreset = { id, name -> timerViewModel.renamePreset(id, name) },
@@ -792,7 +816,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    pendingPreset?.let { apply ->
+                    pendingPreset?.let { change ->
                         val noGameOnTheClock = timerViewModel.uiState.collectAsState().value.activePlayer == null
                         AlertDialog(
                             onDismissRequest = { pendingPreset = null },
@@ -802,7 +826,7 @@ class MainActivity : ComponentActivity() {
                             title = { Text(stringResource(if (noGameOnTheClock) R.string.preset_end_waiting_game_title else R.string.preset_end_game_title)) },
                             text = { Text(stringResource(if (noGameOnTheClock) R.string.preset_end_waiting_game_message else R.string.timer_reset_message)) },
                             confirmButton = {
-                                TextButton(onClick = { pendingPreset = null; apply() }) { Text(stringResource(R.string.preset_end_game_confirm)) }
+                                TextButton(onClick = { pendingPreset = null; applyGameChange(change) }) { Text(stringResource(R.string.preset_end_game_confirm)) }
                             },
                             dismissButton = {
                                 TextButton(onClick = { pendingPreset = null }) { Text(stringResource(R.string.common_cancel)) }
