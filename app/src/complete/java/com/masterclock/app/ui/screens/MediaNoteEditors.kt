@@ -19,8 +19,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -346,7 +348,20 @@ private fun MediaNoteScreen(screenTitle: Int, title: MutableState<String>, onBac
     ToolScaffold(title = stringResource(screenTitle), onBack = onBack) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().padding(spacing), verticalArrangement = Arrangement.spacedBy(spacing), horizontalAlignment = Alignment.CenterHorizontally) {
             OutlinedTextField(value = title.value, onValueChange = { title.value = it.take(MAX_NOTE_TITLE_CHARS) }, label = { Text(stringResource(R.string.tools_title)) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), singleLine = true)
-            content()
+            // Under the title, a column as tall as what is left at least, and scrolled once its
+            // content is taller. It was the screen's own column, which gave each note what height
+            // it had and no more: on a screen 640dp tall the keyboard left a voice note's caption
+            // none at all, flattened a photo's buttons and put Delete out of reach. What a note
+            // weights -- the photo, the springs around a microphone -- still takes the room there
+            // is, and gives it all up before anything else is touched.
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+                    verticalArrangement = Arrangement.spacedBy(spacing),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    content = content,
+                )
+            }
         }
     }
 }

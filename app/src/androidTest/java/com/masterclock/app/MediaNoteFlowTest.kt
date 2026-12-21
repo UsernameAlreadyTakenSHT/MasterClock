@@ -6,6 +6,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -15,11 +16,14 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
 import com.masterclock.app.logic.ChessTimerViewModel
 import com.masterclock.app.logic.FlavorConfig
 import com.masterclock.app.logic.NotebookNote
 import com.masterclock.app.logic.NotebookNoteType
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -100,8 +104,9 @@ class MediaNoteFlowTest {
     }
 
     /** Deletes the note's media through its button and the question it asks. */
+    /** Scrolled to: on a short screen, or with the keyboard still open, the button lies below the fold. */
     private fun deleteTheMedia(label: String) {
-        rule.onNode(hasText(complete(label)) and hasClickAction()).performClick()
+        rule.onNode(hasText(complete(label)) and hasClickAction()).performScrollTo().performClick()
         await(hasText(say(R.string.common_delete)))
         rule.onNode(hasText(say(R.string.common_delete)) and hasClickAction()).performClick()
     }
@@ -170,6 +175,41 @@ class MediaNoteFlowTest {
         await(hasText(complete("tools_record")))
         rule.waitUntil(TIMEOUT_MS) { !recording.exists() }
     }
+
+    /**
+     * On a screen 640dp tall the keyboard left a voice note's caption no height at all, nor Record
+     * under it, and flattened a photo's and a film's button. A taller screen holds all of it either
+     * way, so these say something at 360x640dp only (`wm size 1080x1920`, `wm density 480`).
+     */
+    private fun theCaptionAndItsButtonOutliveTheKeyboard(type: NotebookNoteType, button: String) {
+        open(NotebookNote(title = "Analysis", type = type))
+        val caption = hasSetTextAction() and hasText(complete("tools_caption"))
+        await(caption)
+        val whole = rule.onNode(hasText(complete(button)) and hasClickAction()).fetchSemanticsNode().size.height
+        // In view with the keyboard shut, on a screen as short as that.
+        rule.onNode(caption).performClick()
+        fun keyboardOpen() = ViewCompat.getRootWindowInsets(rule.activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+        assumeTrue("no keyboard came up on this device", runCatching { rule.waitUntil(TIMEOUT_MS) { keyboardOpen() } }.isSuccess)
+        rule.waitForIdle()
+        rule.onNode(caption).assertIsDisplayed()
+        rule.onNode(caption).performTextReplacement("The plan after 12...Nf6")
+        waitForTheNote("the caption") { it.content == "The plan after 12...Nf6" }
+        // And what it is a caption to can still be reached, at its full height.
+        val reached = rule.onNode(hasText(complete(button)) and hasClickAction())
+        // Scrolled to where there is something to scroll: said of the button, not of the column.
+        runCatching { reached.performScrollTo() }
+        reached.assertIsDisplayed()
+        assertEquals("the button was flattened", whole, reached.fetchSemanticsNode().size.height)
+    }
+
+    @Test
+    fun aVoiceNotesCaptionIsStillThereOnceItsKeyboardIsOpen() = theCaptionAndItsButtonOutliveTheKeyboard(NotebookNoteType.VOICE, "tools_record")
+
+    @Test
+    fun aPhotoNotesButtonKeepsItsHeightOnceTheKeyboardIsOpen() = theCaptionAndItsButtonOutliveTheKeyboard(NotebookNoteType.IMAGE, "tools_take_photo")
+
+    @Test
+    fun aVideoNotesButtonKeepsItsHeightOnceTheKeyboardIsOpen() = theCaptionAndItsButtonOutliveTheKeyboard(NotebookNoteType.VIDEO, "tools_record_video")
 
     /**
      * A take recorded through the emulator's microphone: what the recorder and the player went
