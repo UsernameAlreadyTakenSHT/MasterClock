@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -38,23 +35,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import kotlin.math.ceil
 
-/** The check mark of the chosen button and the gap after it, which every button is sized for. */
-private val CheckSize = 18.dp
-private val CheckGap = 6.dp
 private val ButtonPadding = 10.dp
 private val ButtonMinHeight = 40.dp
 /** Between two buttons of a group, across and down. */
 private val ButtonGap = 2.dp
 /** A button's corners where it meets a neighbour. At an end of its line, or chosen, it is round. */
 private val InnerRadius = 8.dp
-private const val CHOSEN = "chosen"
 
 /** The ends of its line a button stands at, as its [ChoiceRow] last laid it out. */
 private const val AT_START = 1
 private const val AT_END = 2
-
-/** A button's identity in its row's layout, and whether it is the chosen one. */
-private data class ButtonId(val key: Any, val chosen: Boolean)
 
 /**
  * Where each button of a row stands. Written by the row as it lays them out and read by each button
@@ -77,13 +67,10 @@ private val LocalButtonPlaces = staticCompositionLocalOf<ButtonPlaces?> { null }
  * as many per line as can all have it, in lines of equal length, and every button is as tall as
  * the tallest.
  *
- * Which button is chosen never changes the arrangement: a row that fitted or broke by where the
- * check mark was would move under the finger that chose. One line holds while the bare labels fit,
- * and the chosen button shows its check mark only if its share has room for it; its fill tells the
- * choice either way. Broken into lines, every button is sized for the mark.
- *
  * Drawn as Material 3 Expressive's connected button group: separate buttons [ButtonGap] apart, round
  * at the two ends of each line and nearly square between, the chosen one filled and round all over.
+ * Its fill and its shape are what tell the choice, as in that group: the check mark a segmented
+ * row put before the chosen label is gone, and with it the room every button kept for one.
  * Material's own group takes each button's shape from its place in a single line; this row can be a
  * grid, so it tells each button its place as it lays them out ([ButtonPlaces]).
  */
@@ -95,18 +82,12 @@ fun ChoiceRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
             if (measurables.isEmpty()) return@Layout layout(constraints.minWidth, constraints.minHeight) {}
             val count = measurables.size
             val gap = ButtonGap.roundToPx()
-            val checkRoom = (CheckSize + CheckGap).roundToPx()
-            fun chosen(i: Int) = (measurables[i].layoutId as? ButtonId)?.chosen == true
-            // The chosen button's own width counts its mark; the bare label is what is left.
-            val bare = measurables.indices.maxOf { i ->
-                measurables[i].maxIntrinsicWidth(Constraints.Infinity) - if (chosen(i)) checkRoom else 0
-            }
-            val wanted = bare + checkRoom
+            val wanted = measurables.maxOf { it.maxIntrinsicWidth(Constraints.Infinity) }
             val bounded = constraints.hasBoundedWidth
             fun share(perLine: Int) = (constraints.maxWidth - gap * (perLine - 1)) / perLine
             // Lines of equal length: 4 goes to 2 and 2, never 3 and 1.
             var perLine = count
-            if (bounded && bare > share(count)) {
+            if (bounded && wanted > share(count)) {
                 for (lines in 2..count) {
                     perLine = ceil(count / lines.toFloat()).toInt()
                     if (wanted <= share(perLine)) break
@@ -125,7 +106,7 @@ fun ChoiceRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
                 else if (column == n - 1) width - (cell + gap) * column else cell
             }
             for (i in 0 until count) {
-                val key = (measurables[i].layoutId as? ButtonId)?.key ?: continue
+                val key = measurables[i].layoutId ?: continue
                 val column = i % perLine
                 val place = (if (column == 0) AT_START else 0) or (if (column == inLine(i) - 1) AT_END else 0)
                 if (places.map[key] != place) places.map[key] = place
@@ -186,7 +167,7 @@ fun ChoiceSegment(
     val content = (if (selected) colors.onPrimary else colors.onSurface).copy(alpha = alpha)
     Box(
         modifier = modifier
-            .layoutId(ButtonId(key, selected))
+            .layoutId(key)
             .graphicsLayer {
                 // this.shape: the layer's, not the parameter of the same name.
                 this.shape = ConnectedShape(places?.map?.get(key) ?: (AT_START or AT_END), round, InnerRadius.toPx())
@@ -200,34 +181,8 @@ fun ChoiceSegment(
     ) {
         CompositionLocalProvider(LocalContentColor provides content) {
             ProvideTextStyle(MaterialTheme.typography.labelLarge) {
-                MarkedLabel(selected, label)
+                label()
             }
-        }
-    }
-}
-
-/**
- * The label, with the check mark before it when chosen and when there is room for both: asked its
- * width, it answers with the mark; given less, it drops the mark sooner than break the label.
- */
-@Composable
-private fun MarkedLabel(selected: Boolean, label: @Composable () -> Unit) {
-    Layout(content = {
-        if (selected) Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.layoutId(CHOSEN))
-        Box { label() }
-    }) { measurables, constraints ->
-        val mark = measurables.firstOrNull { it.layoutId == CHOSEN }
-        val text = measurables.first { it.layoutId != CHOSEN }
-        val markSize = CheckSize.roundToPx()
-        val markRoom = markSize + CheckGap.roundToPx()
-        val marked = mark != null && (!constraints.hasBoundedWidth || constraints.maxWidth >= markRoom + text.maxIntrinsicWidth(Constraints.Infinity))
-        val lead = if (marked) markRoom else 0
-        val textPlaceable = text.measure(Constraints(maxWidth = if (constraints.hasBoundedWidth) (constraints.maxWidth - lead).coerceAtLeast(0) else Constraints.Infinity))
-        val markPlaceable = if (marked) mark!!.measure(Constraints.fixed(markSize, markSize)) else null
-        val height = maxOf(textPlaceable.height, markPlaceable?.height ?: 0)
-        layout(lead + textPlaceable.width, height) {
-            markPlaceable?.placeRelative(0, (height - markSize) / 2)
-            textPlaceable.placeRelative(lead, (height - textPlaceable.height) / 2)
         }
     }
 }
