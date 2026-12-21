@@ -42,7 +42,7 @@ fun RulesScreen(onBack: () -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Hoisted: shown from a click handler, not composable scope.
     val noBrowserText = stringResource(R.string.toast_no_browser)
-    // The copy runs off the main thread: the largest rulebook is over four megabytes, and copying it
+    // The copy runs off the main thread: the largest rulebook is over two megabytes, and copying it
     // there froze the screen on the first tap.
     //
     // One at a time: a second tap during the copy wrote the same temporary file, and whichever finished
