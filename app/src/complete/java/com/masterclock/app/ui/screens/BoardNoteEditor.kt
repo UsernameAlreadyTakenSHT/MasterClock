@@ -29,6 +29,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -261,6 +262,12 @@ fun BoardNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> Unit
         }
         drag = null
     }
+    // The board's own drag is detected by a block that starts once per variant and lives on: it kept
+    // the square size, and the finishDrag, of the composition it started in. The title's keyboard
+    // opening or closing resizes the board without changing the variant, and from then on a drag
+    // picked up the piece of another square and set it down on a third.
+    val currentSquarePx by rememberUpdatedState(squarePx)
+    val currentFinishDrag by rememberUpdatedState(finishDrag)
 
     val context = LocalContext.current
     val imageLoader = remember {
@@ -332,12 +339,13 @@ fun BoardNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> Unit
                     Modifier
                         .padding(8.dp)
                         .onGloballyPositioned { boardBounds = it.boundsInRoot() }
+                        .testTag("board_grid")
                         // The whole grid handles the drag, not each square: a square that has just
                         // been left cannot report where the finger went next.
                         .pointerInput(variant) {
                             detectDragGestures(
                                 onDragStart = { offset ->
-                                    val from = squareAt(offset, squarePx, variant.side)
+                                    val from = squareAt(offset, currentSquarePx, variant.side)
                                     val piece = from?.let { currentBoard[it] }.orEmpty()
                                     if (piece.isNotEmpty()) {
                                         val origin = boardBounds?.topLeft ?: Offset.Zero
@@ -348,7 +356,7 @@ fun BoardNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> Unit
                                     change.consume()
                                     drag = drag?.let { it.copy(position = it.position + amount) }
                                 },
-                                onDragEnd = { finishDrag() },
+                                onDragEnd = { currentFinishDrag() },
                                 onDragCancel = { drag = null },
                             )
                         }
