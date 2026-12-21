@@ -20,6 +20,7 @@ import com.masterclock.app.data.SettingsRepository
 import com.masterclock.app.logic.ChessTimerViewModel
 import com.masterclock.app.logic.FlavorConfig
 import com.masterclock.app.logic.OmniSettings
+import com.masterclock.app.logic.TransitionType
 import com.masterclock.app.logic.OmniTimerViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -142,6 +143,29 @@ class OmniSessionFlowTest {
         assertEquals(left.turnCounterInRound, back.turnCounterInRound)
         assertEquals(left.currentRoundIndex, back.currentRoundIndex)
         assertTrue("Launch offers no session to resume", fresh.hasSessionToResume())
+    }
+
+    @Test
+    fun aPauseEndedByHandIsEndedInTheStoreToo() {
+        rule.runOnUiThread {
+            omni.updateOmniSettings(OmniSettings(numberOfPlayers = 2, interTurnPauseMs = 1_000, transitionType = TransitionType.MANUAL_READY, launchCountdownMs = 0))
+        }
+        launchASession()
+        control(R.string.omni_next).performClick()
+        val ready = hasText(say(R.string.omni_i_am_ready)) and hasClickAction()
+        await(ready)
+        // The pause is what the store holds, written as the turn ended.
+        waitFor("the pause was not stored") { runBlocking { SettingsRepository(context).omniSessionFlow.first() }?.isInTransition == true }
+
+        rule.onNode(ready).performClick()
+        rule.waitUntil(TIMEOUT_MS) { !omni.omniState.value.isInTransition }
+
+        // At once, and not at the save the clock makes by itself every fifteen seconds: three are
+        // given, for the write to land.
+        val until = System.currentTimeMillis() + 3_000
+        fun stored() = runBlocking { SettingsRepository(context).omniSessionFlow.first() }
+        while (stored()?.isInTransition != false && System.currentTimeMillis() < until) Thread.sleep(100)
+        assertEquals("the store still holds the pause", false, stored()?.isInTransition)
     }
 
     @Test

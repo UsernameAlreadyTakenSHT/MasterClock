@@ -897,6 +897,9 @@ class OmniTimerViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun confirmOmniReady() {
         _omniState.update { it.copy(isInTransition = false, transitionTimeRemainingMs = 0) }
+        // Saved as every other press is. The store kept the pause this ended, so a session Android
+        // closed before the next save came back waiting for a hand that had already been given.
+        saveSession()
     }
 
     private fun tickOmni(delta: Long) {
