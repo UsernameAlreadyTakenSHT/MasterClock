@@ -2644,6 +2644,20 @@ fun warnsOfLowBattery(startingClockMs: Long, batteryPercent: Int, pluggedIn: Boo
     !pluggedIn && batteryPercent in 0..LOW_BATTERY_PERCENT && startingClockMs >= LONG_GAME_START_MS
 
 /**
+ * What a game starting from [state] has on its clocks, for [warnsOfLowBattery]: every player's time
+ * together, or the table's where the table has one clock. That was the players' sum whatever the
+ * mode, and in a table's Chrono or in Phases their own fields are not the game's time: a three-hour
+ * Chrono counted as whatever those fields happened to hold. Phases are all of them end to end. A
+ * Chrono counting up has no length to judge by, and is not warned of.
+ */
+internal fun startingClockMs(state: ChessClockState, settings: ChessClockSettings): Long = when (settings.playerSettings(1).mode) {
+    TimerMode.PHASES -> settings.playerSettings(1).phases.sumOf { it.timeMs.coerceAtLeast(0) }
+    TimerMode.CHRONO_COUNTDOWN -> state.globalTimeMs.coerceAtLeast(0)
+    TimerMode.CHRONO_COUNTUP -> 0L
+    else -> state.players.take(settings.numberOfPlayers.coerceAtLeast(1)).sumOf { it.timeRemainingMs.coerceAtLeast(0) }
+}
+
+/**
  * Who moves after [current]: the next seat round the table, whatever the flag behaviour.
  *
  * Under FLAG a player who has flagged keeps their seat, as at a chess clock: the others press to
@@ -4552,12 +4566,18 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     fun startOrSwitch(playerIndex: Int, boardNotation: String? = null): Boolean {
         val before = _uiState.value
         press(playerIndex, boardNotation)
-        // Nobody was on the move and now someone is: a new game has just started (a paused one keeps
-        // its player). Its clocks as they stood are what the game has to last.
-        if (before.activePlayer == null && _uiState.value.activePlayer != null) {
-            warnOfLowBattery(before.players.take(settings.value.numberOfPlayers.coerceAtLeast(1)).sumOf { it.timeRemainingMs.coerceAtLeast(0) })
-        }
+        warnOfLowBatteryIfStarted(before)
         return pressTook(before, _uiState.value)
+    }
+
+    /**
+     * Nobody was on the move in [before] and now someone is: a new game has just started (a paused
+     * one keeps its player). Its clocks as they stood are what the game has to last. Asked after a
+     * press and after Play alike: it was after a press alone, and a game started by the Play button
+     * -- the only way a Chrono for everyone starts -- was never warned of.
+     */
+    private fun warnOfLowBatteryIfStarted(before: ChessClockState) {
+        if (before.activePlayer == null && _uiState.value.activePlayer != null) warnOfLowBattery(startingClockMs(before, settings.value))
     }
 
     private fun warnOfLowBattery(startingClockMs: Long) {
@@ -4604,7 +4624,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         // one that matters, and it starts the game as in every other mode: the player across the
         // table moves first. It went to resume(), which always started player 1.
         if (s.mode == TimerMode.GONG && currentState.activePlayer != null) {
-            if (currentState.isPaused) resume()
+            if (currentState.isPaused) resumeClock()
             return
         }
 
@@ -4613,7 +4633,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
             // Over -- finished, or flagged by its phase. A tap used to resume a flagged game, and the
             // next one to flag it again.
             if (p1.isOutOfTime) return
-            if (currentState.isPaused) { resume(); return }
+            if (currentState.isPaused) { resumeClock(); return }
             // The tick settleRunningClock ran just now ended the pause or the phase this tap was
             // meant for. Acting on it as well skipped the phase that had only just begun.
             val beforeTap = _uiState.value
@@ -4633,7 +4653,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         if (s.mode.name.startsWith("CHRONO") && settings.value.isOneForAll) return
         if (currentState.activePlayer != null && currentState.activePlayer != playerIndex) return
 
-        if (currentState.isPaused && currentState.activePlayer != null) { resume(); return }
+        if (currentState.isPaused && currentState.activePlayer != null) { resumeClock(); return }
         
         val nextPlayer = nextPlayerInTurn(playerIndex, currentState.players, playerCount, settings.value.flagBehavior)
         
@@ -5192,7 +5212,14 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
             saveClockForLater()
         }
     }
+    /** Play. A press that resumes goes to [resumeClock] itself, and is answered in [startOrSwitch]. */
     fun resume() {
+        val before = _uiState.value
+        resumeClock()
+        warnOfLowBatteryIfStarted(before)
+    }
+
+    private fun resumeClock() {
         val starting = _uiState.value
         // Not under the arbiter's panel, which is for a stopped clock: started behind it -- TalkBack
         // reached Play through it -- the clock ran with the panel open, Close and Back doing nothing

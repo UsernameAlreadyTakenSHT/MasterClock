@@ -1,5 +1,6 @@
 package com.masterclock.app.logic
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,5 +36,33 @@ class LowBatteryTest {
     @Test
     fun `a charge the phone does not report is not low`() {
         assertFalse(warnsOfLowBattery(startingClockMs = 3 * hour, batteryPercent = Int.MIN_VALUE, pluggedIn = false))
+    }
+
+    @Test
+    fun `a game's clocks are its players' together, however many are seated`() {
+        val four = ChessClockState(List(4) { PlayerState(90 * 60_000L) })
+        assertEquals(2 * 90 * 60_000L, startingClockMs(four, ChessClockSettings(numberOfPlayers = 2)))
+        assertEquals(4 * 90 * 60_000L, startingClockMs(four, ChessClockSettings(numberOfPlayers = 4)))
+    }
+
+    @Test
+    fun `a table's Chrono is as long as the table's clock, not its players' fields`() {
+        // The fields a Chrono never moves: five minutes each, under a three-hour clock.
+        val state = ChessClockState(List(2) { PlayerState(5 * 60_000L) }, globalTimeMs = 3 * hour)
+        val chrono = ChessClockSettings(main = PlayerSettings(mode = TimerMode.CHRONO_COUNTDOWN))
+        assertEquals(3 * hour, startingClockMs(state, chrono))
+        assertTrue(warnsOfLowBattery(startingClockMs(state, chrono), batteryPercent = 10, pluggedIn = false))
+    }
+
+    @Test
+    fun `Phases last all their phases end to end`() {
+        val phases = ChessClockSettings(main = PlayerSettings(mode = TimerMode.PHASES, phases = List(3) { GamePhase(timeMs = 30 * 60_000L) }))
+        assertEquals(90 * 60_000L, startingClockMs(ChessClockState(List(2) { PlayerState(0) }, globalTimeMs = 30 * 60_000L), phases))
+    }
+
+    @Test
+    fun `a Chrono counting up has no length to warn by`() {
+        val up = ChessClockSettings(main = PlayerSettings(mode = TimerMode.CHRONO_COUNTUP))
+        assertEquals(0L, startingClockMs(ChessClockState(List(2) { PlayerState(3 * hour) }), up))
     }
 }
