@@ -310,6 +310,11 @@ class ClockSettingsFlowTest {
         rule.waitUntil(TIMEOUT_MS) { heard.contains("tick") }
 
         backToTheClock()
+        // The page fades out over the clock for most of a second and is the preview's until it has
+        // gone. On an emulator late in a long series the tock, due a second after the tick, fell
+        // within that fade: from the page still, and this counted it as heard on the clock.
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(hasText(say(R.string.settings_ticking_clock))).fetchSemanticsNodes().isEmpty() }
+        assumeTrue("the tock fell before the page had gone: too slow a device to tell", heard.toList() == listOf("tick"))
 
         // Past the second at which the tock was due.
         Thread.sleep(1_800)
@@ -327,6 +332,11 @@ class ClockSettingsFlowTest {
         // Home: the page stays where it is, stopped and out of sight.
         rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         try {
+            // The tock is due a second after the tick, and an emulator twenty minutes into a series
+            // can take longer than that to leave the app: the tock then fell before it was left,
+            // which is the preview doing what it should, and this counted it as heard after.
+            val heardOnLeaving = heard.toList()
+            assumeTrue("the tock fell before the app was left: too slow a device to tell", heardOnLeaving == listOf("tick"))
             Thread.sleep(1_800)
             assertEquals(listOf("tick"), heard.toList())
         } finally {
