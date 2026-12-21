@@ -30,6 +30,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 
 /**
  * The Omni combinations a table is most likely to set up and no test played: the Snake order, a
@@ -42,7 +43,17 @@ import org.junit.Test
  */
 class OmniCombinationsFlowTest {
 
-    @get:Rule
+    /**
+     * A limit to each test, outside everything else. A session left running redraws its clock every
+     * 10 ms through its last ten seconds, and a wait for an idle screen then waits for one that does
+     * not come: on a saturated emulator on 2026-12-21 one test that had failed twice held the whole
+     * series for more than ten minutes, until the app was stopped by hand. The longest test here
+     * runs for two minutes; past four it has failed, and says so.
+     */
+    @get:Rule(order = 0)
+    val limit: Timeout = Timeout.seconds(TEST_LIMIT_S)
+
+    @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
 
     private val viewModel get() = ViewModelProvider(rule.activity)[ChessTimerViewModel::class.java]
@@ -267,7 +278,8 @@ class OmniCombinationsFlowTest {
 
         // Past those forty seconds, still player 2's turn, on the reserve, the clock still running.
         Thread.sleep(42_000)
-        rule.waitForIdle()
+        // No wait for an idle screen here, nor below: the reserve may be in its last ten seconds by
+        // now, where the screen is never idle. shownPlayer waits for what it reads.
         assertEquals(2, shownPlayer(2))
         assertEquals(0, state.currentTurnTimeMs)
         val pool = com.masterclock.app.logic.omniSharedPoolMs(state, omni.omniSettings.value)
@@ -279,7 +291,6 @@ class OmniCombinationsFlowTest {
         // clock to reach player 1 past it, then read the screen. shownPlayer inside the wait threw at
         // that pause instead of waiting, which a run caught at 411dp on 2026-12-12.
         rule.waitUntil(60_000) { !state.isInTransition && state.currentPlayerIndex == 0 }
-        rule.waitForIdle()
         assertEquals(1, shownPlayer(2))
     }
 
@@ -352,6 +363,7 @@ class OmniCombinationsFlowTest {
 
     private companion object {
         const val TIMEOUT_MS = 10_000L
+        const val TEST_LIMIT_S = 240L
         const val MAX_WIZARD_STEPS = 12
     }
 }
