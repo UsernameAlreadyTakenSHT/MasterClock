@@ -97,6 +97,21 @@ class ImportSanitizationTest {
     }
 
     @Test
+    fun `a player count below two is brought up to two, and above four down to four`() {
+        assertEquals(listOf(2, 2, 2, 2, 3, 4, 4), listOf(-3, 0, 1, 2, 3, 4, 9).map(::playerCountKept))
+    }
+
+    @Test
+    fun `a log's player states are matched against the count its settings are kept with`() {
+        // One state under one player matched, and the settings were then kept with two: a clock of
+        // one player's state for a game of two.
+        val one = log(emptyList(), listOf(PlayerStateProxy(600_000))).copy(settings = ChessClockSettings(numberOfPlayers = 1))
+        assertTrue(sanitizeImportedLog(one).initialPlayerStates.isEmpty())
+        val two = log(emptyList(), List(2) { PlayerStateProxy(600_000) }).copy(settings = ChessClockSettings(numberOfPlayers = 2))
+        assertEquals(2, sanitizeImportedLog(two).initialPlayerStates.size)
+    }
+
+    @Test
     fun `phase and period indices are held to the game's lists`() {
         val phases = ChessClockSettings(main = PlayerSettings(mode = TimerMode.PHASES, phases = listOf(GamePhase(), GamePhase())))
         val states = List(2) { PlayerStateProxy(600_000, currentPhaseIndex = -3, currentPeriodIndex = 99) }

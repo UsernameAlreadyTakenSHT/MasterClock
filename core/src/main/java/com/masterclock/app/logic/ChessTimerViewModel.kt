@@ -1693,6 +1693,13 @@ private fun sanitizeImportedSettings(
 private fun sanitizeStoredSettings(context: android.content.Context, settings: ChessClockSettings): ChessClockSettings =
     sanitizeSettings(context, settings, freshNoteIds = false)
 
+/**
+ * The number of players settings from outside the app are kept with: two to four, which is all the
+ * clock offers. It was one to four, and a file edited by hand to 0 or 1 gave a game for one player
+ * under the two faces the screen draws whatever the count.
+ */
+internal fun playerCountKept(numberOfPlayers: Int): Int = numberOfPlayers.coerceIn(2, 4)
+
 private fun sanitizeSettings(
     context: android.content.Context,
     settings: ChessClockSettings,
@@ -1700,7 +1707,7 @@ private fun sanitizeSettings(
     grants: Set<String> = persistedReadGrants(context),
 ): ChessClockSettings {
     val sanitizedNotes = settings.notebookNotes.take(MAX_IMPORTED_NOTES).map { sanitizeNote(context.filesDir, it, freshNoteIds) }
-    val sanitizedNumberOfPlayers = settings.numberOfPlayers.coerceIn(1, 4)
+    val sanitizedNumberOfPlayers = playerCountKept(settings.numberOfPlayers)
     return sanitizeSettingsRest(context, settings, sanitizedNotes, sanitizedNumberOfPlayers, grants)
 }
 
@@ -2136,7 +2143,7 @@ internal fun sanitizeImportedLog(log: GameLog): GameLog = log.copy(
     // each index into the game's phases or periods is held to them, since a phase or period change
     // indexed past the list and closed the app.
     initialPlayerStates = log.initialPlayerStates.take(4)
-        .takeIf { it.size == log.settings.numberOfPlayers.coerceIn(1, 4) }.orEmpty()
+        .takeIf { it.size == playerCountKept(log.settings.numberOfPlayers) }.orEmpty()
         .mapIndexed { idx, state ->
             val own = log.settings.playerSettings(idx + 1)
             state.copy(
