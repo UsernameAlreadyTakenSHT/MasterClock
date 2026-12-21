@@ -709,7 +709,6 @@ class BluetoothBoardManager(private val context: Context) {
         // Tapping a second board without leaving the first used to overwrite activeGatt and lose
         // the old client for good. Nothing here is a no-op when there is nothing to close.
         disconnect()
-        stopScan()
         _connectionState.value = ConnectionState.Connecting
         _onMoveReceivedCallback = onMoveReceived
         // By name for now; the services found on connecting can still overrule it.
@@ -769,6 +768,10 @@ class BluetoothBoardManager(private val context: Context) {
     }
 
     fun disconnect() {
+        // The search goes with the board. Letting go of Bluetooth is how the screen makes room for a
+        // board on another transport -- USB, a paired serial one -- and the scan it had started on
+        // opening ran on behind that board, the radio busy for up to half a minute for nothing.
+        stopScan()
         val gatt = activeGatt
         activeGatt = null
         if (gatt != null) {
