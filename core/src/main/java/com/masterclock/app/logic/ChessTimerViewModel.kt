@@ -2743,6 +2743,26 @@ internal fun cueSound(before: PlayerState, after: PlayerState, settings: ChessCl
 internal const val TICK_TOCK_STOPS_AT_SECONDS = 10L
 
 /**
+ * The time whose last seconds silence the tick-tock, or null where it has none to fall silent for.
+ *
+ * The time the beeps and the voice count down, [countdownTimeMs], since it is to them that those
+ * seconds are left. It was the player's own field: 0:00 in Overtime for the whole of the reserve,
+ * which was played in silence; a field that never moves in Phases and in a table's Chrono, which
+ * ticked through their last seconds over the beeps; and the move clock in Global, with the total
+ * about to run out behind it.
+ *
+ * Null in Hidden, where a tick-tock that stops says the ten seconds the screen withholds, as a beep
+ * would; in a Chrono counting up, which has no end; and between two phases, a pause the countdown
+ * does not cover either. A move count runs no clock, and stays silent as it was.
+ */
+internal fun tickTockClockMs(state: ChessClockState, active: PlayerState, mode: TimerMode): Long? = when {
+    mode == TimerMode.MOVE_COUNTS_UP || mode == TimerMode.MOVE_COUNTS_DOWN -> 0L
+    mode == TimerMode.HIDDEN || mode == TimerMode.CHRONO_COUNTUP -> null
+    mode == TimerMode.PHASES && active.isInInterPhasePause -> null
+    else -> countdownTimeMs(state, active, mode)
+}
+
+/**
  * What the tick-tock's preview plays, [TICK_TOCK_PREVIEW_GAP_MS] apart: one of each, in the order
  * and at the pace of a game, whose beats fall on its seconds. A tick alone would be half of the
  * sound, and both at once neither.
@@ -2755,16 +2775,24 @@ internal const val TICK_TOCK_PREVIEW_GAP_MS = 1_000L
  * to [runningAfterMs] -- every second either clock has run, added up from the first press, standing
  * still in a pause -- a tick on an odd second and a tock on an even one, as a mechanical clock
  * alternates them. Silent once [active], the clock on the move, has run out or is in its last
- * [TICK_TOCK_STOPS_AT_SECONDS] seconds.
+ * [TICK_TOCK_STOPS_AT_SECONDS] seconds, by [tickTockClockMs].
  *
  * The game's time and not the clocks' own. Each clock turns its seconds at its own moment, so a
  * tick-tock that followed the clock on the move broke its rhythm at every move: the gap across a move
  * was anything from nothing to a second, a tick often landing on the switch sound. Heard on a phone,
  * and measured: every gap within one clock was a second, and every gap across a move was not.
  */
-internal fun metronomeSound(runningBeforeMs: Long, runningAfterMs: Long, active: PlayerState, settings: ChessClockSettings): ClockSound? {
+internal fun metronomeSound(
+    runningBeforeMs: Long,
+    runningAfterMs: Long,
+    state: ChessClockState,
+    active: PlayerState,
+    mode: TimerMode,
+    settings: ChessClockSettings,
+): ClockSound? {
     if (!settings.tickTock || active.isOutOfTime) return null
-    if (active.timeRemainingMs / 1000 <= TICK_TOCK_STOPS_AT_SECONDS) return null
+    val left = tickTockClockMs(state, active, mode)
+    if (left != null && left / 1000 <= TICK_TOCK_STOPS_AT_SECONDS) return null
     val second = runningAfterMs / 1000
     if (second == runningBeforeMs / 1000) return null
     return if (second % 2 == 1L) ClockSound.TICK else ClockSound.TOCK
@@ -4839,7 +4867,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
             if (state.isPaused) return@let
             val was = metronomeMs
             metronomeMs += delta
-            play(metronomeSound(was, metronomeMs, state.players[active - 1], _settings.value))
+            play(metronomeSound(was, metronomeMs, state, state.players[active - 1], getPlayerSettings(active).mode, _settings.value))
         }
         // Saved so a game survives the app being killed: here every ten seconds, and at each move,
         // each pause and each correction where they happen. Between saves the alive mark says how
