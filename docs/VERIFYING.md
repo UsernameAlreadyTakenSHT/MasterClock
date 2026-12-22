@@ -78,7 +78,7 @@ only builds carrying this key are the real thing.
 All four flavours and the E-Ink build share this key, so the fingerprint is the same for every APK
 in a release.
 
-Signatures use APK Signature Scheme v2. v1 is absent by design — it is only needed below API 24 and
+Signatures use APK Signature Scheme v2 and v3. v1 is absent by design — it is only needed below API 24 and
 `minSdk` is 24.
 
 ## Building it yourself
