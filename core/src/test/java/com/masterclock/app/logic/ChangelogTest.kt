@@ -69,4 +69,19 @@ class ChangelogTest {
         assertFalse(miniNotes.any { "Link board" in it || it.startsWith("Omni") })
         assertTrue(AppInfo.changelogFor(AppFlavor.COMPLETE).flatMap { it.notes }.any { "Link board" in it })
     }
+
+    @Test
+    fun `the ticking clock is credited where it is heard, and only there`() {
+        // The sound shipped in 0.8.51 with its credit in the README and none in the app.
+        val before = FlavorConfig.currentFlavor
+        try {
+            for (flavor in AppFlavor.entries) {
+                FlavorConfig.currentFlavor = flavor
+                val credited = AppInfo.credits().any { "Tick-tock" in it.title }
+                assertEquals(flavor.name, flavor == AppFlavor.COMPLETE || flavor == AppFlavor.STANDARD, credited)
+            }
+        } finally {
+            FlavorConfig.currentFlavor = before
+        }
+    }
 }

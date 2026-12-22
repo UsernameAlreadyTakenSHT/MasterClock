@@ -680,6 +680,8 @@ object AppInfo {
         val url: String? = null,
         val completeOnly: Boolean = false,
         val eInkOnly: Boolean = false,
+        /** For what only the builds with an Audio tab ship: Complete and Standard. */
+        val audioTabOnly: Boolean = false,
     )
 
     val CREDITS = listOf(
@@ -726,6 +728,15 @@ object AppInfo {
             title = "Audio — Switch",
             detail = "Light Switch, RutgerMuller (Freesound, on Pixabay)",
             url = "https://pixabay.com/sound-effects/film-special-effects-light-switch-82388/",
+        ),
+        CreditEntry(
+            // The README credited it from the release that added the sound, and this list did not:
+            // the one place a player can read whose work they are hearing.
+            title = "Audio — Tick-tock",
+            detail = "Clock Tick (Tik Tak), KaosMakinesi (Freesound, on Pixabay), cut into its tick and its tock",
+            url = "https://pixabay.com/sound-effects/household-clock-tick-tik-tak-76043/",
+            // The two files are packaged where the ticking clock's switch is, and nowhere else.
+            audioTabOnly = true,
         ),
         CreditEntry(
             title = "E-Ink interface",
@@ -931,6 +942,7 @@ object AppInfo {
         when {
             entry.completeOnly -> FlavorConfig.currentFlavor == AppFlavor.COMPLETE
             entry.eInkOnly -> FlavorConfig.isEInk()
+            entry.audioTabOnly -> FlavorConfig.hasFullSettingsTabs()
             else -> true
         }
     }
