@@ -8,8 +8,8 @@ How the clock looks. In Complete and Standard.
 
 | Setting | Default | |
 |---|---|---|
-| **Always show hours** | off | On, the hours are shown even when they are zero: `0:09:58`. Off, they appear only from one hour up. |
-| **Always show minutes** | on | On, the minutes are shown even under a minute: `0:42`. Off, the last minute shows seconds alone: `42`. |
+| **Always show hours** | off | On, the hours are shown even when they are zero: `00:09:58`. Off, they appear only from one hour up. |
+| **Always show minutes** | on | On, the minutes are shown even under a minute: `00:42`. Off, the last minute shows seconds alone: `42`. |
 | **Leading zeros** | `01:09:08` | How each unit is written. `01:09:08` pads every unit to two digits. `1:09:08` leaves the first one as it is. `1:9:8` pads nothing. |
 | **Show tenths of seconds** | on, under 10 s | Tenths appear below a threshold: the last **10s**, **20s**, **30s**, **60s**, or **All** the time. |
 | **Show hundredths** | off | Available with tenths on. Hundredths instead of tenths, either wherever tenths would show (**Like tenths**) or only in the last ten seconds (**Under 10s**). |
