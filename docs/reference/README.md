@@ -39,4 +39,5 @@ settings page for Lite, Mini and E-Ink.
 - **Bold names** are written as the app shows them in English. Mode names stay in English in every
   language, as they are the names printed on tournament clocks.
 - *Default* is what a fresh install has.
-- Times are written `h:mm:ss` or `m:ss`.
+- Times are written `h:mm:ss` or `m:ss`. A time is typed as hours, minutes and seconds, 23:59:59 at
+  most; a count of moves or periods holds four digits, 9999 at most.

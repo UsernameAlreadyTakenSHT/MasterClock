@@ -85,12 +85,13 @@ A list of ready-made time controls, on three tabs.
   app asks whether to end it.
 - **My Presets** — your own. **Save current time control** stores the clock as it is set now, under
   a name. Long-press one to rename or delete it.
-- **Last Games** — the time controls of the games most recently played, with their date. In Complete, **View
+- **Last Games** — the time controls of the ten games most recently played, with their date. In Complete, **View
   statistics** opens the statistics of the whole history.
 
 Applying a preset changes the time control and the rules that belong to it. Appearance, sounds and
-the notebook are left as they are. A built-in preset keeps your flag behavior, except Scrabble 25',
-which sets its own; one of your own, or a game from Last Games, brings back the flag behavior,
+the notebook are left as they are. In Complete and Standard a built-in preset keeps your flag behavior, except Scrabble 25',
+which sets its own; in Lite, which has no Behavior tab, every built-in sets it, to Freeze, or to
+Reverse for Scrabble 25'. One of your own, or a game from Last Games, brings back the flag behavior,
 first-move bonus and table it was saved with.
 
 | Preset | Time control |
@@ -111,7 +112,8 @@ first-move bonus and table it was saved with.
 | Random (1/10) | Random, 1 to 10 min, rounded |
 
 A long press on the app's icon offers up to four shortcuts: the time controls of the two most recent
-games first, then your own presets, then a few built-in blitz controls. One opens the app on that time control.
+games first, then your own presets, then, in what room is left, two built-in
+controls, 3 + 2 and 15 + 10. One opens the app on that time control.
 
 ## The arbiter's panel
 
