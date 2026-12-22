@@ -39,9 +39,8 @@ for Complete.
 
 **Add** to `Builds:`, never overwrite it. In fdroiddata that list is an accumulating history, one
 entry per release, and it is what lets a user on an older Android install a version their device can
-run. Rewriting a published entry is also rejected in review. The entries currently hold a single
-build because the first submission has not been made yet and F-Droid asks a new app for its latest
-version only — from the release after that one, this row means appending.
+run. Rewriting a published entry is also rejected in review. The entries have held more than one build
+since 0.8.51, so this row means appending: `--fdroid append`.
 
 ## 2. The changelog, in all seven places
 

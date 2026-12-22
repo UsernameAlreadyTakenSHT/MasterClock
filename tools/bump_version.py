@@ -9,10 +9,10 @@ places the notes go -- a section in CHANGELOG.md, an entry in AppInfo.kt, five f
 each holding nothing but a marker. The notes themselves differ from build to build and are still written
 by hand; what this removes is the release that looks fine and reports the wrong version somewhere.
 
---fdroid has no default on purpose. Until the first submission to fdroiddata the entries hold one
-build, rewritten in place ("replace"); from the release after it, Builds: is a history and a
-published entry must never be rewritten ("append"). Only the maintainer knows which side of that
-line a release is on, and guessing wrong is rejected in review.
+--fdroid has no default on purpose. Before the first submission to fdroiddata the entries held one
+build, rewritten in place ("replace"); since then Builds: is a history and a published entry must
+never be rewritten ("append"), which is what every release from 0.8.52 on wants. "replace" is kept
+for an entry that was never published, and guessing wrong is rejected in review.
 
 Nothing is written unless every file matched what was expected of it: a file whose shape has
 changed stops the run before the first write, rather than leaving a version bump half applied --
