@@ -62,7 +62,10 @@ The same notes have to be written seven times, in three different shapes.
   exist for its `versionCode`.
 - **`fastlane*/metadata/android/en-US/changelogs/<versionCode>.txt`** — five files, one per
   listing: `fastlane/` (complete), `fastlane-standard/`, `fastlane-lite/`, `fastlane-mini/`,
-  `fastlane-paper/`. Plain text, one note per line, no Markdown.
+  `fastlane-paper/`. Plain text, one note per line, each starting with `- `, and no other
+  Markdown. F-Droid shows the file as it is, and lines with nothing before them ran together into
+  one block. From 0.8.52 on: the older files are left as they were, since a listing only ever shows
+  the notes of its current version. The dashes count towards the 500 characters.
 
 If the release changes stored data in a way users will notice — a renamed serialized enum resets
 settings, a schema bump wipes history — say so in the notes rather than letting them find out.
