@@ -9,7 +9,7 @@ Mini has three modes and no such line. This page follows the order of the grid.
 
 - [Before the modes: presses, players, and what happens at zero](#before-the-modes)
 - [Sudden Death](#sudden-death) · [Bonus](#bonus) · [FIDE Periods](#fide-periods) · [Byoyomi](#byoyomi) · [Move Timer](#move-timer) · [Hourglass](#hourglass)
-- [Move Counts](#move-counts) · [Gong](#gong) · [Chronos](#chronos) · [Phases](#phases) · [Fast Move](#fast-move) · [Staircase](#staircase) · [Random](#random) · [Hidden](#hidden)
+- [Chronos](#chronos) · [Move Counts](#move-counts) · [Fast Move](#fast-move) · [Staircase](#staircase) · [Random](#random) · [Hidden](#hidden) · [Gong](#gong) · [Phases](#phases)
 - [Omni-Timer](#omni-timer): [the seven steps](#step-1--players--order) · [the Omni clock](#the-omni-clock) · [at zero](#what-happens-at-zero) · [leaving and coming back](#leaving-and-coming-back)
 
 ## Before the modes
@@ -165,28 +165,6 @@ With two players the time moves across exactly, so the total on the table never 
 or four, the active player's loss is shared out among the others. A player who is out gives and
 receives nothing more. Under Negative and Reverse, time received pays a player's overrun off first.
 
-## Move Counts
-
-A count of moves instead of a time. **Move Counts Type**:
-
-- **Count Up** — shows how many moves the player has made.
-- **Count Down (Max)** — starts at **Max Moves** (default 20) and counts down. The game ends once
-  every player has played their moves, under every Flag Behavior: a player at zero waits for the
-  others' last moves.
-
-## Gong
-
-Forced moves at a fixed rhythm: a time to think, then a short time to move, announced by a gong.
-
-| Parameter | Default | |
-|---|---|---|
-| **Reflection Time** | 0:10 | Thinking time. The face shows `REFLECT`. |
-| **Time to Move** | 0:02 | The window in which the move must be played. |
-| **Simultaneous Play** | off | Off: players take turns, each going through reflection then move. On: every player goes through both at the same moment. |
-
-Nobody presses: the phases follow each other by themselves. A phase set to nothing still lasts one
-second. The gong is the mode itself, so it sounds whatever the sound settings say.
-
 ## Chronos
 
 One clock for the table, not one per player. **Chronos Type**:
@@ -198,31 +176,14 @@ One clock for the table, not one per player. **Chronos Type**:
 **One for All (no clicks)**, on by default: nobody is on the move and presses do nothing. Off, a
 press still passes the turn and counts a move, while the one clock keeps running.
 
-## Phases
+## Move Counts
 
-A sequence of timers for the whole table, each with its own length: preparation 5 minutes, game 20
-minutes, and so on. One clock, shown to everyone.
+A count of moves instead of a time. **Move Counts Type**:
 
-Each phase has:
-
-| Parameter | Default | |
-|---|---|---|
-| **Phase Name** | empty | Shown on the face. |
-| **Duration** | 5:00 | |
-| **Wait for a tap at the end** | off | The phase stops at 0:00 and waits for a tap instead of moving on by itself. |
-| **Flag on end (Defeat)** | off | The phase ending is a flag rather than a step to the next. |
-
-And for the sequence:
-
-| Parameter | Default | |
-|---|---|---|
-| **Repeat Phases (Loop)** | off | After the last phase, start again at the first. |
-| **Pause between phases** | 0:00 | A countdown between two phases. |
-| **Pause between phases until a tap** | off | The pause lasts until someone taps, for a break whose length nobody knows beforehand. |
-| **Allow manual skip (tap to advance early)** | off | A tap ends the current phase early. |
-
-Running through the last phase finishes the game without a flag. What a tick ran past the end of a
-phase comes off the next, so a sequence keeps its total length.
+- **Count Up** — shows how many moves the player has made.
+- **Count Down (Max)** — starts at **Max Moves** (default 20) and counts down. The game ends once
+  every player has played their moves, under every Flag Behavior: a player at zero waits for the
+  others' last moves.
 
 ## Fast Move
 
@@ -301,6 +262,45 @@ Random, with the time kept from the players: the face shows `??:??`.
 
 The low-time flash is off in this mode, since it would give the time away. Once a player is out the
 face shows the time again. The arbiter's panel keeps it hidden too.
+
+## Gong
+
+Forced moves at a fixed rhythm: a time to think, then a short time to move, announced by a gong.
+
+| Parameter | Default | |
+|---|---|---|
+| **Reflection Time** | 0:10 | Thinking time. The face shows `REFLECT`. |
+| **Time to Move** | 0:02 | The window in which the move must be played. |
+| **Simultaneous Play** | off | Off: players take turns, each going through reflection then move. On: every player goes through both at the same moment. |
+
+Nobody presses: the phases follow each other by themselves. A phase set to nothing still lasts one
+second. The gong is the mode itself, so it sounds whatever the sound settings say.
+
+## Phases
+
+A sequence of timers for the whole table, each with its own length: preparation 5 minutes, game 20
+minutes, and so on. One clock, shown to everyone.
+
+Each phase has:
+
+| Parameter | Default | |
+|---|---|---|
+| **Phase Name** | empty | Shown on the face. |
+| **Duration** | 5:00 | |
+| **Wait for a tap at the end** | off | The phase stops at 0:00 and waits for a tap instead of moving on by itself. |
+| **Flag on end (Defeat)** | off | The phase ending is a flag rather than a step to the next. |
+
+And for the sequence:
+
+| Parameter | Default | |
+|---|---|---|
+| **Repeat Phases (Loop)** | off | After the last phase, start again at the first. |
+| **Pause between phases** | 0:00 | A countdown between two phases. |
+| **Pause between phases until a tap** | off | The pause lasts until someone taps, for a break whose length nobody knows beforehand. |
+| **Allow manual skip (tap to advance early)** | off | A tap ends the current phase early. |
+
+Running through the last phase finishes the game without a flag. What a tick ran past the end of a
+phase comes off the next, so a sequence keeps its total length.
 
 ## Omni-Timer
 
@@ -403,17 +403,18 @@ the phases of a turn exceed it. A turn with no phases is one phase as long as th
 |---|---|---|
 | **Pause deducts Global**, **Game**, **Round** | off | The session, game or round clock keeps running during the pauses. Off, pauses cost nothing. Only clocks that are on are touched. |
 | **Time Bank** | Off | What becomes of the time a turn did not use; see below. |
-| **Clear Bank at end of:** | Round | How long banked time lasts. |
+| **Saved time lasts:** | Round | How long banked time lasts: a **Turn**, a **Round**, a **Game** or the **Session**. |
 
 **Time Bank.** When a turn ends with time left, that time is banked, and added to a later turn.
 
 - **Off** — nothing is kept; every turn starts with its own time.
 - **Per-player** — each player has their own bank, drawn on their next turn.
-- **Shared pool** — one bank for the table, drawn by whoever plays next.
+- **Shared pool** — the time nobody used goes into one reserve for the table. It is handed to
+  nobody: a player runs on it only once their own turn time is out, for as long as it lasts.
 
 The clock shows banked time as **+0:20 in reserve**. A phase ending banks nothing: the turn goes on
 with the time it has. The bank is emptied at the end of the level chosen — turn, round, game — or
-kept for the whole session. Banked for a turn, the shared pool lasts exactly one: the next turn draws it or it
+kept for the whole session. Banked for a turn, the shared pool lasts exactly one: the next turn runs on it or it
 is gone. A player's own bank waits through the other players' turns for its owner's next one, and is
 dropped only if that player ends a turn without having drawn it. With per-player banks, in a round where nobody plays twice, the bank is carried into the next
 round even when it is cleared by round, since a player's next turn is always there.
