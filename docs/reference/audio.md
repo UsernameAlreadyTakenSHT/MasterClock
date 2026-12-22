@@ -10,6 +10,7 @@ vibration is off on a fresh install: the clock is silent until it is asked not t
 | Setting | Default | |
 |---|---|---|
 | **Play sound on player switch** | off | A click each time a move ends and the turn passes. |
+| **Ticking clock** | off | A tick and a tock a second while a clock runs, on one steady beat across moves. Silent in the last ten seconds of the time the beeps count down, which are left to them and to the voice. In Complete and Standard. |
 | **Voice announcements** | off | The clock speaks, in the app's language, with the device's text-to-speech voice. |
 | **Spoken byoyomi** | off | A Japanese byoyomi period is read aloud as a shogi timekeeper reads it. A switch of its own: it speaks with the announcements off, and then also says "Entering byoyomi" and "Periods left: 2". |
 | **In Japanese (soon)** | — | A place kept for reading that byoyomi in Japanese whatever the app's language. Greyed out: it does nothing yet. |
@@ -72,8 +73,9 @@ In Overtime it follows the move's clock, then the reserve once the move's time i
 
 ## Sound Previews
 
-Five buttons that play each sound as it is set now: **Switch**, **Beep**, **Gong**, **Final**, and
-**Voice Announcement**, which says "Testing voice volume".
+Six buttons that play each sound as it is set now: **Switch**, **Beep**, **Gong**, **Final**,
+**Ticking clock**, which plays a tick and then a tock, and **Voice Announcement**, which says
+"Testing voice volume".
 
 ## Custom Sounds
 
