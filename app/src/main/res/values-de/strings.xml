@@ -232,6 +232,7 @@
     <string name="order_random">Zufällig</string>
 
     <!-- Settings: Display -->
+    <string name="settings_appearance">Erscheinungsbild</string>
     <string name="settings_theme">Design</string>
     <string name="settings_digit_size">Zifferngröße</string>
     <string name="digit_size_small">Klein</string>

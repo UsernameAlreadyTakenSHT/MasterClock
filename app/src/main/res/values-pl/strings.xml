@@ -247,6 +247,7 @@
     <string name="order_random">Losowa</string>
 
     <!-- Settings: Display -->
+    <string name="settings_appearance">Wygląd</string>
     <string name="settings_theme">Motyw</string>
     <string name="settings_digit_size">Rozmiar cyfr</string>
     <string name="digit_size_small">Mały</string>

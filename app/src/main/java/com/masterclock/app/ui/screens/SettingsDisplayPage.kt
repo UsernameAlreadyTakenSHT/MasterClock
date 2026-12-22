@@ -181,26 +181,43 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
             }
         }
 
-        SettingsSection(stringResource(R.string.settings_theme)) {
-            ChoiceRow(Modifier.fillMaxWidth()) {
-                AppThemeMode.entries.forEachIndexed { i, t ->
-                    ChoiceSegment(
-                        selected = currentSettings.themeMode == t,
-                        onClick = { onSettingsChanged(currentSettings.withThemeMode(t)) },
-                        shape = SegmentedButtonDefaults.itemShape(i, AppThemeMode.entries.size),
-                        label = { Text(t.label()) }
-                    )
+        // How the interface looks, as one group of blocks drawn as Layout & Scale draws its own:
+        // light or dark, in which colours, in which face. Theme and Font were two sections, and the
+        // colours two bare rows of buttons under the theme's, which read as one choice of seven.
+        // Each block is named; Lite and Mini, with one page, keep them as sections.
+        SettingsSection(stringResource(R.string.settings_appearance)) {
+            val noto = currentSettings.appFont != AppFont.SYSTEM
+            val block = Modifier.fillMaxWidth()
+            // The buttons 8dp from the block's edge and their title 16dp, where the rows' own titles
+            // stand: at 16dp the buttons had 32dp less than on the bare page, and at 360dp the
+            // Russian colours broke into two and one.
+            val inside = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)
+            val title = Modifier.padding(start = 8.dp, bottom = 8.dp)
+            Column {
+                Column(block.segment(first = true, last = false).then(inside)) {
+                    Text(stringResource(R.string.settings_theme), modifier = title, style = settingsRowTitle(), fontWeight = FontWeight.Bold)
+                    ChoiceRow(Modifier.fillMaxWidth()) {
+                        AppThemeMode.entries.forEachIndexed { i, t ->
+                            ChoiceSegment(
+                                selected = currentSettings.themeMode == t,
+                                onClick = { onSettingsChanged(currentSettings.withThemeMode(t)) },
+                                shape = SegmentedButtonDefaults.itemShape(i, AppThemeMode.entries.size),
+                                label = { Text(t.label()) }
+                            )
+                        }
+                    }
                 }
+                Column(block.segment(first = false, last = false).then(inside)) {
+                    Text(stringResource(R.string.settings_colors), modifier = title, style = settingsRowTitle(), fontWeight = FontWeight.Bold)
+                    ColorsChoice(currentSettings, onSettingsChanged)
+                }
+                Column(block.segment(first = false, last = !noto).then(inside)) {
+                    Text(stringResource(R.string.settings_font), modifier = title, style = settingsRowTitle(), fontWeight = FontWeight.Bold)
+                    FontFaces(currentSettings, onSettingsChanged)
+                }
+                if (noto) FontMonoSwitch(currentSettings, onSettingsChanged, topRounded = false)
             }
-            // Under the theme and in its section: light or dark, then in which colours. Named, as
-            // Lite and Mini name its section: two rows of buttons with nothing between them read as
-            // one choice of seven.
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.settings_colors), modifier = Modifier.padding(bottom = 8.dp), style = settingsRowTitle(), fontWeight = FontWeight.Bold)
-            ColorsChoice(currentSettings, onSettingsChanged)
         }
-
-        FontChoice(currentSettings, onSettingsChanged)
 
         SettingsSection(stringResource(R.string.settings_primary_colors)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -236,6 +236,7 @@
     <string name="order_random">Rastgele</string>
 
     <!-- Settings: Display -->
+    <string name="settings_appearance">Arayüz</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_digit_size">Rakam boyutu</string>
     <string name="digit_size_small">Küçük</string>

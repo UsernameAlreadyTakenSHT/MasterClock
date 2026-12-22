@@ -2,7 +2,7 @@
 
 How the clock looks. In Complete and Standard.
 
-- [Time Format](#time-format) · [Information](#information) · [Layout & Scale](#layout--scale) · [Theme](#theme) · [Font](#font) · [Colours](#colours)
+- [Time Format](#time-format) · [Information](#information) · [Layout & Scale](#layout--scale) · [Appearance](#appearance) · [Colours](#colours)
 
 ## Time Format
 
@@ -35,7 +35,11 @@ The clock updates as often as the smallest digit on show needs, and no more ofte
 | **Force full brightness** | off | The screen is at full brightness while the app is open, whatever the system setting. |
 | **Fullscreen** | off | Hides the status bar and the navigation bar. |
 
-## Theme
+## Appearance
+
+How the interface is drawn, in three blocks: the **Theme**, the **Colors** and the **Font**.
+
+### Theme
 
 **Light**, **Dark**, **Black** or **Auto**, which follows the system into Light or Dark. *Auto* by
 default. It colours the settings and the dialogs; the clock's own colours are below.
@@ -44,12 +48,14 @@ default. It colours the settings and the dialogs; the clock's own colours are be
 also turns the waiting player's side black if that side still had its default grey, and gives the
 grey back when the theme is left; a colour chosen there is left alone.
 
-Under the theme, a second row sets the colours the interface is drawn in: **Blue**, the app's own
+### Colors
+
+The colours the interface is drawn in: **Blue**, the app's own
 and the same on every phone; **Violet**, Material's; or **Dynamic**, taken from the wallpaper.
 *Blue* by default. *Dynamic* is offered on Android 12 and later only. The two sides of the clock
 are not among them: those are the colours below.
 
-## Font
+### Font
 
 **System** or **Noto Sans**, and under Noto Sans a **Noto Sans Mono** switch. *System* by default.
 It sets the face of every text in the app, the clock's digits included, and takes effect at once;
@@ -57,8 +63,8 @@ each of the two buttons is written in its own face. *System* is the phone's own 
 before the setting existed. The two Noto fonts ship with the app, so the clock looks the same on
 every phone. Noto Sans Mono gives every letter the same width, the digits' as much as any other.
 
-Lite and Mini have the same choice near the foot of their settings page, followed there by the
-Blue, Violet or Dynamic colours under a **Colors** heading. The E-Ink app has the font at the end of
+Lite and Mini have the font near the foot of their settings page, as a section of its own, followed
+there by the Blue, Violet or Dynamic colours under a **Colors** heading. The E-Ink app has the font at the end of
 its own page, as three cards, where *System* is the app's usual face.
 
 ## Colours

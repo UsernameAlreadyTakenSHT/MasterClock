@@ -244,6 +244,7 @@
     <string name="order_random">Aleatorio</string>
 
     <!-- Settings: Display -->
+    <string name="settings_appearance">Apariencia</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_digit_size">Tamaño de los dígitos</string>
     <string name="digit_size_small">Pequeño</string>

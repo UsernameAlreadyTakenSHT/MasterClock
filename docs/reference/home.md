@@ -173,7 +173,7 @@ tabs would have held:
 | **Haptic feedback** | off | A vibration at each move. |
 
 These four come under **System behavior**. After them, the [Font](display.md#font), then **Colors**:
-Blue, Violet or Dynamic, as under [Theme](display.md#theme) in the larger builds. The version and its
+Blue, Violet or Dynamic, as under [Appearance](display.md#colors) in the larger builds. The version and its
 date close the page; a tap on them opens the list of changes.
 
 ## The E-Ink app

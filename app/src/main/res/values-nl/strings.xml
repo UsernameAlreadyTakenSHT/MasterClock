@@ -231,6 +231,7 @@
     <string name="order_random">Willekeurig</string>
 
     <!-- Settings: Display -->
+    <string name="settings_appearance">Uiterlijk</string>
     <string name="settings_theme">Thema</string>
     <string name="settings_digit_size">Cijfergrootte</string>
     <string name="digit_size_small">Klein</string>

@@ -238,6 +238,7 @@
     <string name="order_random">Casuale</string>
 
     <!-- Settings: Display -->
+    <string name="settings_appearance">Aspetto</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_digit_size">Dimensione delle cifre</string>
     <string name="digit_size_small">Piccola</string>

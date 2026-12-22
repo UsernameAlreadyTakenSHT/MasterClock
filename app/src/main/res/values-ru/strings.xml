@@ -244,6 +244,7 @@
     <string name="order_random">Случайный</string>
 
     <!-- Settings: Display -->
+    <string name="settings_appearance">Оформление</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_digit_size">Размер цифр</string>
     <string name="digit_size_small">Мелкий</string>
