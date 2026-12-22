@@ -68,8 +68,10 @@ The icon is the same in every build, a knight in a clock's ring across the clock
 its colour tells the build as a medal would: gold, silver, bronze, iron. The E-Ink build has it in
 black, in the frame the icons of Mudita's own apps have.
 
-The font is chosen in Display on Complete and Standard, and at the foot of the settings on Lite, Mini
-and E-Ink. "System" is the device's own font on the phone, and Lato on E-Ink.
+The font is chosen in Display on Complete and Standard, and on the settings page of Lite, Mini and
+E-Ink. "System" is the device's own font on the phone, and Lato on E-Ink. Lite and Mini, which have
+no Behavior, Display or Audio tab, keep four switches of them on that page -- screen awake,
+fullscreen, sound, haptic feedback -- and the choice of the interface's colours.
 
 ## Translations
 

@@ -4,7 +4,7 @@ The screen the app opens on. Two faces, one per player, and a control bar betwee
 
 - [The faces](#the-faces) · [The control bar](#the-control-bar) · [A game from start to end](#a-game-from-start-to-end)
 - [Presets](#presets) · [The arbiter's panel](#the-arbiters-panel)
-- [In the background](#in-the-background) · [Three and four players](#three-and-four-players) · [The E-Ink app](#the-e-ink-app)
+- [In the background](#in-the-background) · [Three and four players](#three-and-four-players) · [Lite and Mini](#lite-and-mini) · [The E-Ink app](#the-e-ink-app)
 
 ## The faces
 
@@ -63,6 +63,10 @@ Back, pressed once, says **Press Back again to exit**; the second press leaves t
 4. The game ends when a clock runs out, as [Flag Behavior](modes.md#when-a-clock-reaches-zero-flag-behavior)
    decides, or when the mode itself ends it. The face says `FLAGGED` or `FINISHED`.
 5. **Reset** clears the game and records it.
+
+A game of an hour or more on its clocks, started with the phone unplugged at 20 % of battery or
+less, says so as it starts and asks for a charger. The message passes by itself and the game is
+already running.
 
 The phone app saves the game in progress at each move, at each pause, and every ten seconds while
 a clock runs; in between it notes, five times a second, that the clock is still running, and a game
@@ -153,6 +157,22 @@ seats be changed.
 
 Turns go round the table. Under the Flag behavior the first player out is flagged and keeps their
 turn, with a clock that no longer runs; the game goes on until every clock has run out.
+
+## Lite and Mini
+
+Lite and Mini have one settings page, Modes. Under the mode and its times it carries what the other
+tabs would have held:
+
+| Setting | Default | |
+|---|---|---|
+| **Keep screen awake** | on | The screen does not turn off while the app is open. |
+| **Fullscreen** | off | Hides the status bar and the navigation bar. |
+| **Sound** | off | The click at each move and the three beeps when a time is up, together. |
+| **Haptic feedback** | off | A vibration at each move. |
+
+These four come under **System behavior**. After them, the [Font](display.md#font), then **Colors**:
+Blue, Violet or Dynamic, as under [Theme](display.md#theme) in the larger builds. The version and its
+date close the page; a tap on them opens the list of changes.
 
 ## The E-Ink app
 
