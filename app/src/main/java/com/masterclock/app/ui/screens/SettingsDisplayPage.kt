@@ -192,8 +192,11 @@ fun DisplaySettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: 
                     )
                 }
             }
-            // Under the theme and in its section: light or dark, then in which colours.
-            Spacer(Modifier.height(8.dp))
+            // Under the theme and in its section: light or dark, then in which colours. Named, as
+            // Lite and Mini name its section: two rows of buttons with nothing between them read as
+            // one choice of seven.
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.settings_colors), modifier = Modifier.padding(bottom = 8.dp), style = settingsRowTitle(), fontWeight = FontWeight.Bold)
             ColorsChoice(currentSettings, onSettingsChanged)
         }
 
