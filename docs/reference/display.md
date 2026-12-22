@@ -28,6 +28,7 @@ The clock updates as often as the smallest digit on show needs, and no more ofte
 | Setting | Default | |
 |---|---|---|
 | **Active side bigger** | off | The face of the player on the move takes more of the screen than the other. |
+| **Digit size** | Large | How large a one- or two-player clock's digits are. **Small** is the size they always had. **Large** is half as large again. **Fit** grows each reading until it fills its face: the largest of the three, and the one whose size changes as a reading gains or loses a unit, at the hour and when the tenths come in. Three and four players, the shared clock and Phases keep their own sizes. |
 | **Orientation** | Vert | **Vert**: the two faces one above the other, the top one upside down, for players across the phone. **Left** and **Right**: the clock turned a quarter turn, for a phone lying on its side, the control bar with it. |
 | **Flash on low time (<10s)** | off | The active face flashes in its last ten seconds. Never in Hidden, where it would give the time away, nor on a count-up. |
 | **Keep screen awake** | on | The screen does not turn off while the app is open. |
@@ -36,19 +37,29 @@ The clock updates as often as the smallest digit on show needs, and no more ofte
 
 ## Theme
 
-**Light**, **Dark**, or **Auto**, which follows the system. *Auto* by default. It colours the
-settings and the dialogs; the clock's own colours are below.
+**Light**, **Dark**, **Black** or **Auto**, which follows the system into Light or Dark. *Auto* by
+default. It colours the settings and the dialogs; the clock's own colours are below.
+
+*Black* is the dark theme on a true black, which an OLED screen shows with its pixels off. It
+also turns the waiting player's side black if that side still had its default grey, and gives the
+grey back when the theme is left; a colour chosen there is left alone.
+
+Under the theme, a second row sets the colours the interface is drawn in: **Blue**, the app's own
+and the same on every phone; **Violet**, Material's; or **Dynamic**, taken from the wallpaper.
+*Blue* by default. *Dynamic* is offered on Android 12 and later only. The two sides of the clock
+are not among them: those are the colours below.
 
 ## Font
 
-**System**, **Noto Sans** or **Noto Sans Mono**. *System* by default. It sets the face of every
-text in the app, the clock's digits included, and takes effect at once; each choice is written in
-its own face. *System* is the phone's own font, with the clock's digits in its monospace face, as
+**System** or **Noto Sans**, and under Noto Sans a **Noto Sans Mono** switch. *System* by default.
+It sets the face of every text in the app, the clock's digits included, and takes effect at once;
+each of the two buttons is written in its own face. *System* is the phone's own font, with the clock's digits in its monospace face, as
 before the setting existed. The two Noto fonts ship with the app, so the clock looks the same on
 every phone. Noto Sans Mono gives every letter the same width, the digits' as much as any other.
 
-Lite and Mini have the same choice at the foot of their settings page, and the E-Ink app at the
-end of its own, where *System* is the app's usual face.
+Lite and Mini have the same choice near the foot of their settings page, followed there by the
+Blue, Violet or Dynamic colours under a **Colors** heading. The E-Ink app has the font at the end of
+its own page, as three cards, where *System* is the app's usual face.
 
 ## Colours
 
