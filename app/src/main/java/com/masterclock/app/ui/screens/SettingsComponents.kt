@@ -1072,7 +1072,7 @@ fun ModeSelectionPanel(p: PlayerSettings, isOneForAll: Boolean, onUpdateP: (Play
             if (FlavorConfig.currentFlavor != AppFlavor.MINI && moreModes) {
                 // The folded modes go by what they are for, the plainest first: a stopwatch and a move
                 // counter; then the clocks that tighten as the game goes; then the ones for fun; and
-                // last the two that are built by hand, Phases beside Omni. They were in the order they
+                // last the two that are built by hand, Phases and then Omni, on a row of its own. They were in the order they
                 // had been added in, Gong beside Move Counts and Phases beside Chronos.
                 ModeCardRow(6.dp) {
                     ModeCard("Chronos", mainMode == 5, Modifier.weight(1f)) { if (mainMode != 5) onUpdateP(p.copy(mode = TimerMode.CHRONO_COUNTDOWN)) }

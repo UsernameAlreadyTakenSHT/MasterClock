@@ -56,7 +56,7 @@ object AppInfo {
                 Note("Black, a fourth theme beside Light, Dark and Auto: a true-black background for OLED screens. The waiting player's half turns black too while it is still the default grey.", BEHAVIOUR_TAB),
                 Note("Ticking clock, in Audio: a tick and a tock a second while a clock runs, on one steady beat across moves. Off by default, and silent in a clock's last ten seconds.", BEHAVIOUR_TAB),
                 Note("A new game of an hour or more, started with the phone unplugged at 20% battery or less, says so and asks for a charger.", PHONE),
-                Note("More modes go by what they are for: Chronos and Move Counts first, Phases beside Omni last. The six modes in sight do not move.", FULL_MODES),
+                Note("More modes go by what they are for: Chronos and Move Counts first, Phases and Omni last. The six modes in sight do not move.", FULL_MODES),
                 Note("Nothing changes in this build: this release is about the phone builds.", E_INK_ONLY),
             ),
         ),
@@ -65,7 +65,9 @@ object AppInfo {
             date = "2026-11-29",
             notes = listOf(
                 Note("The version number is the bare 0.8.50, without \"-complete\": F-Droid follows each release by it. A shared copy of the app is named MasterClock-complete-0.8.50.apk.", COMPLETE_ONLY),
-                Note("A shared copy of the app is named with the build first, then the version. Nothing else changes in this build: this release is about Complete's version number, for F-Droid.", setOf(AppFlavor.STANDARD, AppFlavor.LITE, AppFlavor.MINI)),
+                // The three were told how a shared copy is named, and none of them can share the app: that is
+                // on the More page, which Complete alone has.
+                Note("Nothing changes in this build: this release is about Complete's version number, for F-Droid.", setOf(AppFlavor.STANDARD, AppFlavor.LITE, AppFlavor.MINI)),
                 Note("Nothing changes in this build. This release is about Complete's version number, for F-Droid.", E_INK_ONLY),
             ),
         ),
@@ -278,7 +280,8 @@ object AppInfo {
                 Note("FIDE periods: the arbiter can correct a player's move count, and a count typed per period is understood.", FULL_MODES),
                 Note("Backups hold any history, and restore it in full on a new phone. To restore a large one on another phone, update the app there first.", COMPLETE_ONLY),
                 Note("Picking a preset during a game asks first. Phases, Omni, the shared modes and the notebook had many fixes.", FULL_MODES),
-                Note("Sharing the app offers an APK or a ZIP. Every language was checked and corrected."),
+                Note("Sharing the app offers an APK or a ZIP.", COMPLETE_ONLY),
+                Note("Every language was checked and corrected."),
             ),
         ),
         ChangelogEntry(

@@ -9,7 +9,7 @@ The first release F-Droid is to pick up by itself, from the tag.
 - **Low battery** (Complete, Standard, Lite, Mini): a new game of an hour or more, started with the phone unplugged at 20% or less, says so and asks for a charger. Nothing stands between the players and the clock: it is a passing message, which TalkBack reads. Plugged in, nothing is said.
 
 ### Changed
-- **More modes** (Complete, Standard, Lite): the folded modes go by what they are for -- Chronos and Move Counts first, then Fast Move and Staircase, then Random and Hidden, and last Phases beside Omni, after Gong. The six modes in sight do not move.
+- **More modes** (Complete, Standard, Lite): the folded modes go by what they are for -- Chronos and Move Counts first, then Fast Move and Staircase, then Random and Hidden, then Gong beside Phases, and Omni last. The six modes in sight do not move.
 - **Dependencies**: Gradle 9.9.4, Android Gradle Plugin 9.5.3, Lifecycle 2.11.1, Navigation3 1.2.2, KSP 2.3.14, kotlinx-serialization 1.13.0, CameraX 1.7.0.
 
 ### Fixed
@@ -22,7 +22,7 @@ each release by itself.
 
 ### Changed
 - **Complete's version number** is the bare `0.8.50`, where it was `0.8.49-complete`. F-Droid's automatic updates find the tag and the release's APK from the version number, and the suffix named neither. Standard, Lite and Mini keep theirs (`0.8.50-lite`…), and so does the E-Ink app.
-- **Sharing the app** (Complete, Standard, Lite, Mini): the file is named `MasterClock-complete-0.8.50.apk`, the build first, then the version.
+- **Sharing the app** (Complete): the file is named `MasterClock-complete-0.8.50.apk`, the build first, then the version.
 
 ## v0.8.49 — 2026-11-28
 
