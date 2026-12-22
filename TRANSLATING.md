@@ -211,9 +211,9 @@ Two things to get right, both of which fail silently:
 
 ### English has one too
 
-The English source in `values/` is **American**: Colors, Behavior, Licenses, Center, Gray.
-`values-en-rGB` beside it holds the twenty-odd strings British English spells differently, and
-nothing else. It sits beside three of the four sources; `core` has none, because none of the
+The English source in `values/` is **American**: Colors, Behavior, Licenses, Center, Gray, and
+Checkers for the game. `values-en-rGB` beside it holds the thirty-odd strings British English
+writes differently, and nothing else. It sits beside three of the four sources; `core` has none, because none of the
 sentences the clock says aloud differs. Android gives that folder to a phone in en-GB and to every
 English whose parent is "world English", `en-001` — Australia, India, Ireland, New Zealand, South
 Africa and the rest — and gives `values/` to en-US and to every language the app has no
@@ -226,8 +226,10 @@ English string cannot:
   change.** Forgetting it is silent: British screens show the American spelling for that one string.
 - **A line there must differ from `values/`.** A copy does nothing today and hides the next change
   to the source from British phones.
-- **Draughts is not one of them.** It is "Draughts" in both, deliberately: the federations' word,
-  and the name on the rulebooks the app bundles.
+- **Draughts is one of them.** The game is "Checkers" in `values/` and "Draughts" in the British
+  folder, so a new string naming it needs both. The credits keep "Draughts" everywhere: those are
+  the federations' names and the titles of the rulebooks the app bundles. So does an exported PDN
+  file, which is read by other programs.
 
 ## Sending it in
 

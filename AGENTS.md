@@ -258,9 +258,9 @@ English and in translation, a `values-XX` folder beside each source — see
 [TRANSLATING.md](TRANSLATING.md).
 
 The source in `values/` is **American** English. `values-en-rGB`, in `app/src/main`,
-`app/src/complete` and `paper`, holds only the strings British spells differently (colour,
-behaviour, licence, centre, grey), so a string written or reworded with one of those words needs
-its line there in the same commit, and a string removed loses it — `TranslationsTest` fails on the
+`app/src/complete` and `paper`, holds only the strings British writes differently (colour,
+behaviour, licence, centre, grey, and draughts for checkers), so a string written or reworded with
+one of those words needs its line there in the same commit, and a string removed loses it — `TranslationsTest` fails on the
 second, nothing on the first. Comments, identifiers and the changelog's prose are not held to
 either spelling.
 

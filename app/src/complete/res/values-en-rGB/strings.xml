@@ -5,7 +5,8 @@
   An override, not a translation, as values-pt-rBR is to values-pt. The default values/ is American
   English, and Android gives this file to en-GB and to every English locale whose parent is en-001
   (Australia, India, Ireland, New Zealand, South Africa and the rest), string by string, so it holds
-  only the strings the two spell differently: colour, behaviour, licence, centre, grey.
+  only the strings the two write differently: colour, behaviour, licence, centre, grey, and draughts
+  for checkers.
 
   Every name here must exist in values/strings.xml, and no line may repeat what values/ says. A new
   string with one of those words in it needs its line here too, or British screens show the
@@ -23,5 +24,14 @@
          there. Delete either line to leave that string as values/ has it. -->
     <string name="guide_random_desc">Base time and increments are randomised within a set range.</string>
     <string name="guide_section_specialty">Speciality Engines</string>
+
+    <!-- Vocabulary: the game is Checkers in values/, and Draughts here. -->
+    <string name="rules_group_draughts">Draughts (official doc)</string>
+    <string name="tools_piece_white_man">white draughts man</string>
+    <string name="tools_piece_white_dame">white draughts king</string>
+    <string name="tools_piece_black_man">black draughts man</string>
+    <string name="tools_piece_black_dame">black draughts king</string>
+    <string name="tools_board_variant_draughts_10">Draughts 10×10</string>
+    <string name="tools_board_variant_draughts_8">Draughts 8×8</string>
 
 </resources>

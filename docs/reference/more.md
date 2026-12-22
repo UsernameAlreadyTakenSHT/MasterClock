@@ -35,7 +35,7 @@ device.
 | Section | Documents |
 |---|---|
 | **Chess (official doc)** | FIDE Laws |
-| **Draughts (official doc)** | FMJD Annexes, IDF Rules |
+| **Checkers (official doc)** | FMJD Annexes, IDF Rules |
 | **Shogi (official doc)** | FESA Rules |
 | **More Games** | Morris, Tafl |
 | **More Resources** | A link to a wiki of strategy games, opened in the browser. |
@@ -106,7 +106,7 @@ passes when it first comes to rest, and the record names the square it ended on.
 | Setting | Default | |
 |---|---|---|
 | **Auto switch turn on move** | off | A move made on the linked board presses the clock, so that nobody has to. Not in the modes where nobody presses. |
-| **Game** | Chess | **Chess** or **Draughts**: the game the board and the move records are read as. |
+| **Game** | Chess | **Chess** or **Checkers**: the game the board and the move records are read as. |
 
 ## Game Data
 

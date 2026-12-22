@@ -16,7 +16,7 @@
     <string name="rules_title">Some rules</string>
     <string name="rules_intro">Reference documents, readable offline.</string>
     <string name="rules_group_chess">Chess (official doc)</string>
-    <string name="rules_group_draughts">Draughts (official doc)</string>
+    <string name="rules_group_draughts">Checkers (official doc)</string>
     <string name="rules_group_shogi">Shogi (official doc)</string>
     <string name="rules_group_more_games">More Games</string>
     <string name="rules_group_more_resources">More Resources</string>
@@ -202,10 +202,10 @@
     <string name="tools_piece_black_bishop">black bishop</string>
     <string name="tools_piece_black_knight">black knight</string>
     <string name="tools_piece_black_pawn">black pawn</string>
-    <string name="tools_piece_white_man">white draughts man</string>
-    <string name="tools_piece_white_dame">white draughts king</string>
-    <string name="tools_piece_black_man">black draughts man</string>
-    <string name="tools_piece_black_dame">black draughts king</string>
+    <string name="tools_piece_white_man">white checkers man</string>
+    <string name="tools_piece_white_dame">white checkers king</string>
+    <string name="tools_piece_black_man">black checkers man</string>
+    <string name="tools_piece_black_dame">black checkers king</string>
     <string name="tools_emoji_game">For a game</string>
     <string name="tools_emoji_smileys">Smileys &amp; emotions</string>
     <string name="tools_emoji_people">People &amp; body</string>
@@ -306,8 +306,8 @@
     <string name="tools_score">Score: %d</string>
     <string name="tools_select_piece">Select Piece</string>
     <string name="tools_board_eraser_hint">No piece selected — tap a square to clear it</string>
-    <string name="tools_board_variant_draughts_10">Draughts 10×10</string>
-    <string name="tools_board_variant_draughts_8">Draughts 8×8</string>
+    <string name="tools_board_variant_draughts_10">Checkers 10×10</string>
+    <string name="tools_board_variant_draughts_8">Checkers 8×8</string>
     <string name="tools_board_deselect">Deselect the piece</string>
     <string name="tools_select_text_color">Select Text Color</string>
     <string name="tools_share_log">Share Log</string>
