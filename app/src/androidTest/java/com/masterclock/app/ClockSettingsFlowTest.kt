@@ -195,21 +195,17 @@ class ClockSettingsFlowTest {
     }
 
     /**
-     * Fit, the longest reading there is, turned a quarter: it ends short of the control bar above it
-     * and of the foot of the screen. It was sized for the screen's width and laid along half its
-     * height, so this says the most on a 16:9 screen (`wm size 1080x1920`), where that half is the
-     * shorter of the two.
+     * Where player 2's reading lies between the head and the foot of its face, turned a quarter: it
+     * starts under the control bar, which lies 38dp over the head of this face, and ends short of the
+     * foot of the screen.
      */
-    @Test
-    fun aReadingTurnedOnItsSideStaysOnItsFace() {
-        change { it.copy(clockOrientation = ClockOrientation.HORIZONTAL_LEFT, digitSize = DigitSize.FIT) }
+    private fun assertTheReadingIsOnItsFace(what: String) {
         rule.waitUntil(TIMEOUT_MS) { ink(2).let { (w, h) -> h > w } }
         rule.waitForIdle()
 
         val p = picture(2)
         val dp = rule.activity.resources.displayMetrics.density
         val bg = p.getPixel(p.width / 10, p.height / 2)
-        // From under the control bar, which lies 38dp over the head of this face, to the foot.
         val from = (44 * dp).toInt()
         var top = p.height; var bottom = -1
         for (y in from until p.height) for (x in p.width / 4 until p.width * 3 / 4 step 2) {
@@ -218,8 +214,49 @@ class ClockSettingsFlowTest {
                 if (y < top) top = y; if (y > bottom) bottom = y
             }
         }
-        assertTrue("the reading starts at $top of ${p.height}, under the control bar", top >= from + (4 * dp).toInt())
-        assertTrue("the reading ends at $bottom of ${p.height}, at the foot of the screen", bottom <= p.height - (40 * dp).toInt())
+        assertTrue("$what: the reading starts at $top of ${p.height}, under the control bar", top >= from + (4 * dp).toInt())
+        assertTrue("$what: the reading ends at $bottom of ${p.height}, at the foot of the screen", bottom <= p.height - (40 * dp).toInt())
+    }
+
+    /**
+     * Fit, the longest reading there is, turned a quarter: it ends short of the control bar above it
+     * and of the foot of the screen. It was sized for the screen's width and laid along half its
+     * height, so this says the most on a 16:9 screen (`wm size 1080x1920`), where that half is the
+     * shorter of the two.
+     */
+    @Test
+    fun aReadingTurnedOnItsSideStaysOnItsFace() {
+        change { it.copy(clockOrientation = ClockOrientation.HORIZONTAL_LEFT, digitSize = DigitSize.FIT) }
+        assertTheReadingIsOnItsFace("Left, Fit")
+    }
+
+    /** The same of every size, turned either way: Fit turned to the left was the one case looked at. */
+    @Test
+    fun aReadingOfAnySizeTurnedEitherWayStaysOnItsFace() {
+        for (orientation in listOf(ClockOrientation.HORIZONTAL_LEFT, ClockOrientation.HORIZONTAL_RIGHT)) {
+            for (size in DigitSize.entries) {
+                change { it.copy(clockOrientation = orientation, digitSize = size) }
+                rule.waitUntil(TIMEOUT_MS) { settings.clockOrientation == orientation && settings.digitSize == size }
+                assertTheReadingIsOnItsFace("$orientation, $size")
+            }
+        }
+    }
+
+    /**
+     * And on the smaller of two faces: with Active side bigger the player waiting has two fifths of
+     * the screen, a shorter half still than the one the reading was fitted to.
+     */
+    @Test
+    fun aReadingTurnedOnItsSideStaysOnTheSmallerFace() {
+        for (size in DigitSize.entries) {
+            change { it.copy(clockOrientation = ClockOrientation.HORIZONTAL_LEFT, digitSize = size, activePlayerSideBigger = true) }
+            start()
+            // Player 1 on the move: player 2's is the smaller face, once the spring has settled.
+            rule.waitUntil(TIMEOUT_MS) { height(1) > height(2) * 1.3f }
+            Thread.sleep(SPRING_MS)
+            assertTheReadingIsOnItsFace("the smaller face, $size")
+            clearTheClock()
+        }
     }
 
     @Test
@@ -428,6 +465,8 @@ class ClockSettingsFlowTest {
 
     private companion object {
         const val TIMEOUT_MS = 10_000L
+        /** For the spring that grows the side on the move to come to rest. */
+        const val SPRING_MS = 1_500L
         const val MAGENTA = 0xFFFF00FFL
         const val CYAN = 0xFF00FFFFL
     }
