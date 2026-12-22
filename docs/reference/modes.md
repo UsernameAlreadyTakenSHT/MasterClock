@@ -94,7 +94,7 @@ Each period has:
 | **Increment** or **Delay** | 0:30 | For Fischer and US Delay periods. |
 | **Total moves before period N**; on the last period, **Moves to unlock next (0 = Final)** | 40; 0 on the last | The move count that ends the period. 0 marks the last period, which has none; the one period a new setup starts with is the last. |
 
-**Add Period** adds one. Move counts are totals from the start of the game: 40, then 60, for
+**Add Period** adds one, up to five. Move counts are totals from the start of the game: 40, then 60, for
 "40 moves, then 20 more". A count typed per period instead -- 20 after 40 -- is understood as 60.
 
 A Fischer period's bonus for move 1 is on the clock from the start, and reaching the move count adds
@@ -197,7 +197,7 @@ One clock per player for the whole game; the longer a move takes, the faster the
 |---|---|---|
 | **Initial Time** | 10:00 | |
 | **Grace Period (Standard speed)** | 0:05 | At the start of each move the clock runs at normal speed. |
-| **Fast Acceleration Rate (+0.5 sec/sec)** | +0.5 sec/sec | After the grace period, each second costs this much more: 1.5 seconds per second. |
+| **Fast Acceleration Rate (+0.5 sec/sec)** | +0.5 sec/sec | After the grace period, each second costs this much more: 1.5 seconds per second. Either rate goes from 0.1 to 20. |
 | **Full Fast Period starts at** | 0:20 | Once the move has taken this much off the clock, the full rate applies. It is measured on the clock, which is already running fast by then, so it comes sooner than that in real time. Never before the grace period ends. |
 | **Full Fast Accel Rate** | +2.0 sec/sec | 3 seconds per second. |
 
@@ -281,11 +281,11 @@ second. The gong is the mode itself, so it sounds whatever the sound settings sa
 A sequence of timers for the whole table, each with its own length: preparation 5 minutes, game 20
 minutes, and so on. One clock, shown to everyone.
 
-Each phase has:
+Up to ten phases. Each phase has:
 
 | Parameter | Default | |
 |---|---|---|
-| **Phase Name** | empty | Shown on the face. |
+| **Phase 1 Name**, **Phase 2 Name**… | empty | Shown on the face. |
 | **Duration** | 5:00 | |
 | **Wait for a tap at the end** | off | The phase stops at 0:00 and waits for a tap instead of moving on by itself. |
 | **Flag on end (Defeat)** | off | The phase ending is a flag rather than a step to the next. |
@@ -323,12 +323,16 @@ last step launches the session.
 | A colour per player | | Each player's colour on the clock, from the same eight colours as Display, or a custom one. |
 | **Turn Order** | Linear | Who plays when; see below. |
 
-| Order | With three players, round by round | |
+| Order | With three players, pass by pass | |
 |---|---|---|
 | **Linear** | 123, 123, 123 | The same order every round. |
-| **Snake** | 123, 321, 123 | Every other round runs backwards. |
-| **Rotate** | 123, 231, 312 | The first player moves on by one each round. |
+| **Snake** | 123, 321, 123 | Every other pass round the table runs backwards. |
+| **Rotate** | 123, 231, 312 | The first player moves on by one at each pass. |
 | **Random** | 231, 312, 123 | Drawn. Two ways, below. |
+
+A pass is once round the table. One begins with each round, with a looping round starting over, with
+each new game, and each time round the table within a round of several turns a player: the order
+carries on from one to the next and does not go back to 123.
 
 Random has three options of its own:
 
