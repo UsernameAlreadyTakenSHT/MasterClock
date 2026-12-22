@@ -63,7 +63,7 @@ Notes kept with the app. **New Note** offers six kinds:
 | **Board** | A position set up by hand, on a chess board, a 10×10 draughts board or an 8×8 one. |
 
 Every note has a title and the date it was made. The bin beside a note deletes it, after asking. The
-notebook has a limit on its size; full, it asks for a note to be deleted before another is added.
+notebook holds 500 notes; full, it asks for a note to be deleted before another is added.
 
 ## More Tools
 
@@ -123,7 +123,7 @@ the modes played.
 
 | Setting | Default | |
 |---|---|---|
-| **Limit history by count** | on, 100 | Keeps the last **10**, **100**, **1k** or **10k** games. Off, every game is kept. |
+| **Limit history by count** | on, 100 | Keeps the last **10**, **100**, **1k** or **10k** games. Off, no game is deleted; the 10,000 most recent are shown, counted and exported. |
 | **Limit history by age** | off | Keeps the games of the last day, week, month, six months or year; a month when first turned on. |
 
 ## Data & Sharing
