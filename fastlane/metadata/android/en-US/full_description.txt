@@ -10,7 +10,7 @@ Classic time controls:
 
 Also included:
 * Notebook (text, drawing, audio, photo, video, and board notes)
-* Scoreboard and game history with PGN/PDN/KIF export
+* Scoreboard and game history with PGN/PDN export
 * Mini-games: coin toss, dice roll, short straw, blindfold trainer, and more
 
 MasterClock collects no data, contains no ads, no trackers, and needs no network connection to work.
