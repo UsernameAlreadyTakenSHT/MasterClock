@@ -1,7 +1,9 @@
 # Settings › Audio
 
-What the clock sounds and feels like. In Complete and Standard. Every sound, voice and
-vibration is off on a fresh install: the clock is silent until it is asked not to be.
+What the clock sounds and feels like. In Complete and Standard. Every setting on this page is off
+on a fresh install: the clock is silent until it is asked not to be. Two things sound regardless:
+the gong of Gong mode, which is the mode itself, and Omni's own
+[Audio Alerts](modes.md#step-6--advanced-rules), which are on by default.
 
 - [Sound](#sound) · [Timer Alerts](#timer-alerts) · [Haptics](#haptics) · [Output & Volume](#output--volume) · [Sound Previews](#sound-previews) · [Custom Sounds](#custom-sounds)
 
