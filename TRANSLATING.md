@@ -193,7 +193,7 @@ language.
 
 ### When it does matter: regional variants
 
-Portuguese is the one place where it did. `values-pt` holds the full European translation and
+Portuguese is the one translation where it did. `values-pt` holds the full European translation and
 `values-pt-rBR` holds **only the words Brazil says differently** — tela for ecrã, configurações for
 definições, compartilhar for partilhar, and so on. Android resolves a pt-BR device as
 `values-pt-rBR`, then `values-pt`, then English, string by string, so the override is some 250
@@ -208,6 +208,26 @@ Two things to get right, both of which fail silently:
   nothing.
 - **Every key in the override must already exist in the base file.** A typo in an override key is
   invisible on a European device and leaves that one string in English on a Brazilian one.
+
+### English has one too
+
+The English source in `values/` is **American**: Colors, Behavior, Licenses, Center, Gray.
+`values-en-rGB` beside it holds the twenty-odd strings British English spells differently, and
+nothing else. It sits beside three of the four sources; `core` has none, because none of the
+sentences the clock says aloud differs. Android gives that folder to a phone in en-GB and to every
+English whose parent is "world English", `en-001` — Australia, India, Ireland, New Zealand, South
+Africa and the rest — and gives `values/` to en-US and to every language the app has no
+translation for.
+
+So a translator still starts from `values/` and can ignore the British folder. Whoever changes an
+English string cannot:
+
+- **A new or reworded string containing one of those words needs its British line in the same
+  change.** Forgetting it is silent: British screens show the American spelling for that one string.
+- **A line there must differ from `values/`.** A copy does nothing today and hides the next change
+  to the source from British phones.
+- **Draughts is not one of them.** It is "Draughts" in both, deliberately: the federations' word,
+  and the name on the rulebooks the app bundles.
 
 ## Sending it in
 

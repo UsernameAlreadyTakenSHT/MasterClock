@@ -254,7 +254,15 @@ by nothing in it, nor by either CI, so a change there is checked with
 ## Language
 
 Code, comments, commit messages, and every user-facing string are **English**. The app ships in
-English with `values-XX` files staged for translation — see [TRANSLATING.md](TRANSLATING.md).
+English and in translation, a `values-XX` folder beside each source — see
+[TRANSLATING.md](TRANSLATING.md).
+
+The source in `values/` is **American** English. `values-en-rGB`, in `app/src/main`,
+`app/src/complete` and `paper`, holds only the strings British spells differently (colour,
+behaviour, licence, centre, grey), so a string written or reworded with one of those words needs
+its line there in the same commit, and a string removed loses it — `TranslationsTest` fails on the
+second, nothing on the first. Comments, identifiers and the changelog's prose are not held to
+either spelling.
 
 Comments explain *why*, not what. The codebase is dense with rationale for decisions that look
 arbitrary; match that, and prefer amending a stale comment to leaving it beside changed code.
