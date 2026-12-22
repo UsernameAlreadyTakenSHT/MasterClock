@@ -12,6 +12,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.masterclock.app.logic.AppColors
@@ -102,15 +104,26 @@ class ClockSettingsFlowTest {
         abs(Color.red(a) - Color.red(b)) + abs(Color.green(a) - Color.green(b)) + abs(Color.blue(a) - Color.blue(b)) < 30
 
     /**
+     * Where player 2's face ends for a reading: above the navigation bar. The face runs under the
+     * bar, and on Android 8.0 to 9 the bar is not see-through: its scrim is painted in the app's own
+     * window, a pale band across the whole foot of the capture, which read as ink as wide as the
+     * screen. Every reading there measured wider than tall, turned or not, and nothing was wrong on
+     * the screen.
+     */
+    private fun footOf(p: Bitmap): Int =
+        p.height - (ViewCompat.getRootWindowInsets(rule.activity.window.decorView)?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0)
+
+    /**
      * Width and height of what is drawn on player 2's background: its digits and labels. Read below
      * the top quarter, where the control bar lies over the side and is in the capture: a wide pale
-     * bar, counted as ink, made every reading wider than tall, turned or not.
+     * bar, counted as ink, made every reading wider than tall, turned or not. And above the
+     * navigation bar, for the same reason; see [footOf].
      */
     private fun ink(number: Int): Pair<Int, Int> {
         val p = picture(number)
         val bg = p.getPixel(p.width / 10, p.height / 2)
         var left = p.width; var right = -1; var top = p.height; var bottom = -1
-        for (y in p.height / 4 until p.height step 2) for (x in 0 until p.width step 2) {
+        for (y in p.height / 4 until footOf(p) step 2) for (x in 0 until p.width step 2) {
             val c = p.getPixel(x, y)
             if (Color.alpha(c) > 200 && !near(c, bg) &&
                 abs(Color.red(c) - Color.red(bg)) + abs(Color.green(c) - Color.green(bg)) + abs(Color.blue(c) - Color.blue(bg)) > 120) {
@@ -208,7 +221,7 @@ class ClockSettingsFlowTest {
         val bg = p.getPixel(p.width / 10, p.height / 2)
         val from = (44 * dp).toInt()
         var top = p.height; var bottom = -1
-        for (y in from until p.height) for (x in p.width / 4 until p.width * 3 / 4 step 2) {
+        for (y in from until footOf(p)) for (x in p.width / 4 until p.width * 3 / 4 step 2) {
             val c = p.getPixel(x, y)
             if (Color.alpha(c) > 200 && abs(Color.red(c) - Color.red(bg)) + abs(Color.green(c) - Color.green(bg)) + abs(Color.blue(c) - Color.blue(bg)) > 120) {
                 if (y < top) top = y; if (y > bottom) bottom = y
