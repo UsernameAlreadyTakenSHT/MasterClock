@@ -15,6 +15,7 @@ F-Droid discovers Fastlane metadata only at `fastlane/metadata/android/` inside 
 `subdir`. This repository keeps one directory per flavor at the root — `fastlane-lite/`,
 `fastlane-mini/` and so on — which is not a layout F-Droid knows how to find. The text therefore
 lives in `Summary` and `Description` here, and the two copies have to be kept in step by hand.
+Complete's entry is the exception: it is the file as fdroiddata has it, and carries neither.
 
 ## Two things that are easy to get wrong
 
