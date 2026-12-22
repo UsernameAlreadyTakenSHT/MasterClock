@@ -1,0 +1,4 @@
+- Material 3 Expressive: a new look, with its motion.
+- Colors: the app's own Blue, Material's Violet, or Dynamic, the wallpaper's.
+- The clock's digits are half as large again for one and two players.
+- Fixed: the question before a preset ends a game, Omni's pauses, the low-battery notice.

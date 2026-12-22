@@ -3,7 +3,7 @@ package com.masterclock.app.logic
 // Single source of truth for the version footer shown in Settings (More or Modes page,
 // depending on flavor). Update BUILD_DATE and append to CHANGELOG on every release.
 object AppInfo {
-    const val BUILD_DATE = "2026-12-14"
+    const val BUILD_DATE = "2026-12-22"
 
     /**
      * One release's notes. [notes] are every build's, unless [perFlavor] gives a build its own: the
@@ -49,6 +49,22 @@ object AppInfo {
     private val NOWHERE = emptySet<AppFlavor>()
 
     val CHANGELOG = listOf(
+        ChangelogEntry(
+            version = "0.8.52",
+            date = "2026-12-22",
+            notes = listOf(
+                Note("Material 3 Expressive: a new look, with its motion. A choice is a row of connected buttons, the chosen one filled, with no check mark.", PHONE),
+                Note("Colors: the app's own Blue, Material's Violet, or Dynamic, the wallpaper's, on Android 12 and later. Blue by default.", PHONE),
+                Note("Digit size, in Display: Small, Large or Fit. Large by default, half as large again as before.", BEHAVIOUR_TAB),
+                Note("The clock's digits are half as large again for one and two players.", setOf(AppFlavor.LITE, AppFlavor.MINI)),
+                Note("Ticking clock: a preview in Audio, a tick then a tock; silent in the last seconds the beeps count down; its sound is in the Credits.", BEHAVIOUR_TAB),
+                Note("Settings: one page fades into the next and comes back where it was scrolled. A clock on its side keeps its reading on its face.", BEHAVIOUR_TAB),
+                Note("Fixed: the low-battery notice for a game started by Play, and the navigation bar's colour on Android 8 and 9.", PHONE),
+                Note("Fixed: the question before a preset ends a game outlives a change of theme, and an Omni pause ended by hand is saved as ended.", FULL_MODES),
+                Note("Notebook: a voice, photo or video note scrolls under its title once the keyboard is open. A scan arriving after Back no longer closes a screen.", COMPLETE_ONLY),
+                Note("Nothing changes in this build: this release is about the phone builds.", E_INK_ONLY),
+            ),
+        ),
         ChangelogEntry(
             version = "0.8.51",
             date = "2026-12-14",

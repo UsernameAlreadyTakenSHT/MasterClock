@@ -1,3 +1,32 @@
+## v0.8.52 — 2026-12-22
+
+Material 3 Expressive, the app's own colours, and larger digits on the clock.
+
+### Added
+- **Colors** (Complete, Standard, Lite, Mini): the interface is drawn in **Blue**, the app's own and the same on every phone, in Material's **Violet**, or in **Dynamic**, the wallpaper's, on Android 12 and later. Blue by default: a phone on Android 12 or later, which had the wallpaper's colours without being asked, has Blue until Dynamic is chosen. Under Theme in Display; on Lite and Mini, at the foot of the settings page.
+- **Digit size** (Complete, Standard): **Small**, **Large** or **Fit**, in Display. Small is what a one- or two-player clock always had, Large half as large again, and Fit grows each reading until it fills its face. Large by default.
+- **Ticking clock, a preview** (Complete, Standard): a sixth button in Audio's Sound Previews plays a tick, then a tock.
+
+### Changed
+- **Material 3 Expressive** (Complete, Standard, Lite, Mini): its motion and its light palette; the settings' rows as a segmented list, with a full-size switch; a choice as a row of connected buttons, the chosen one told by its fill and its shape, with no check mark.
+- **The clock's digits** (Complete, Standard, Lite, Mini): 96sp for one and two players, up from 64sp, with 24dp between a reading and the sides of its face.
+- **Settings** (Complete, Standard): one page fades into the next, and a page comes back where it was scrolled.
+- **Dependencies**: Compose BOM 2026.12.00 (Material 3 1.5.0), compiled against Android 37.1, activity-compose 1.13.1, core-ktx 1.20.0, ZXing 3.6.0, Coil 3.7.0.
+- **The documentation** was read against the app and corrected: the reference's Display, Audio, Modes, Home and More pages, the listings of Standard, Lite and Mini, which said "arbitre mode", and Complete's, which promised a KIF export the app does not have.
+
+### Fixed
+- **Ticking clock** (Complete, Standard): silent in the last seconds of the clock the beeps count down, in Overtime, Phases and a table's Chrono as elsewhere; its preview stops when the app is left; and its sound is in the Credits, which did not name it.
+- **A clock on its side** (Complete, Standard): the reading is fitted to the half it lies along, where a large one ran under the control bar on a short screen.
+- **Low battery** (Complete, Standard, Lite, Mini): a game started by Play is warned of too, not only one started by a press on a face.
+- **Android 8 and 9** (Complete, Standard, Lite, Mini): the navigation bar follows the app's theme.
+- **Presets** (Complete, Standard, Lite): the question before ending a game in progress outlives a change of theme or language made while it stands.
+- **Omni** (Complete, Standard, Lite): a pause ended with I AM READY is ended in the saved session too, which came back still paused.
+- **Notebook** (Complete): under a voice, photo or video note's title, the page scrolls once the keyboard leaves it too little room, where the caption and the buttons went out of reach; on a board note, a piece is dragged to the right square after the keyboard has changed the board's size.
+- **QR** (Complete): a scan arriving just after Back no longer closes the screen behind the scanner.
+- **Import** (Complete): a file giving fewer than two players is read as two.
+- **Boards** (Complete): letting go of a board stops the search for one. Not tried on a board.
+- **In-app changelog**: Standard, Lite and Mini were told in 0.8.50 how a shared copy of the app is named, and only Complete can share it.
+
 ## v0.8.51 — 2026-12-14
 
 A black theme for OLED screens, a ticking clock, and a word before a long game on a low battery.

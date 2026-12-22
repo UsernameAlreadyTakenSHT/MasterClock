@@ -37,8 +37,8 @@ android {
         applicationId = "io.github.usernamealreadytakensht.masterclock.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 52
-        versionName = "0.8.51"
+        versionCode = 53
+        versionName = "0.8.52"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

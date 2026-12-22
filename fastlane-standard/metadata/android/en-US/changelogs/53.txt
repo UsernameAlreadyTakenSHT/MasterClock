@@ -1,0 +1,6 @@
+- Material 3 Expressive: a new look, with its motion.
+- Colors: the app's own Blue, Material's Violet, or Dynamic, the wallpaper's.
+- Digit size, in Display: Small, Large or Fit. Larger by default.
+- Ticking clock: a preview in Audio; silent while the beeps count down.
+- A clock on its side keeps its reading on its face.
+- Fixed: the question before a preset ends a game, Omni's pauses, the low-battery notice.

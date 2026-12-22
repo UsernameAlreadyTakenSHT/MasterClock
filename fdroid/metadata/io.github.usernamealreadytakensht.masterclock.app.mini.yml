@@ -47,7 +47,14 @@ Builds:
     gradle:
       - mini
 
+  - versionName: 0.8.52-mini
+    versionCode: 53
+    commit: v0.8.52
+    subdir: app
+    gradle:
+      - mini
+
 AutoUpdateMode: None
 UpdateCheckMode: Tags
-CurrentVersion: 0.8.51-mini
-CurrentVersionCode: 52
+CurrentVersion: 0.8.52-mini
+CurrentVersionCode: 53
