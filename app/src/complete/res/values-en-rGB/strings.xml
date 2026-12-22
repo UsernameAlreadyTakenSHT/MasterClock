@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MasterClock: en-GB (British English)
+
+  An override, not a translation, as values-pt-rBR is to values-pt. The default values/ is American
+  English, and Android gives this file to en-GB and to every English locale whose parent is en-001
+  (Australia, India, Ireland, New Zealand, South Africa and the rest), string by string, so it holds
+  only the strings the two spell differently: colour, behaviour, licence, centre, grey.
+
+  Every name here must exist in values/strings.xml, and no line may repeat what values/ says. A new
+  string with one of those words in it needs its line here too, or British screens show the
+  American spelling for that one string.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+
+    <string name="tools_color_default">Text colour</string>
+    <string name="tools_color">Colour</string>
+    <string name="tools_custom_colours">Your colours</string>
+    <string name="tools_center">Centre</string>
+    <string name="tools_select_text_color">Select Text Colour</string>
+
+    <!-- Debatable, both: -ize is British too (Oxford's spelling), and "specialty" is not unknown
+         there. Delete either line to leave that string as values/ has it. -->
+    <string name="guide_random_desc">Base time and increments are randomised within a set range.</string>
+    <string name="guide_section_specialty">Speciality Engines</string>
+
+</resources>
