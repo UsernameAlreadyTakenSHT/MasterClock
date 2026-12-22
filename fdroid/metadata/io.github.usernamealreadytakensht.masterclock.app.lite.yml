@@ -17,7 +17,7 @@ Summary: A simple chess clock with every timing mode, presets included
 Description: |-
   MasterClock Lite is a simplified chess clock for chess, wargames, and tabletop games.
 
-  This is the Lite build: every classic timing mode, ready-made presets, and arbitre mode
+  This is the Lite build: every classic timing mode, ready-made presets, and the arbiter's panel
   (manual time adjustment for a tournament director), with no extra settings screens to
   dig through. If you want behavior/display/audio customization or the full toolset
   (Notebook, Scoreboard, and so on), look for MasterClock Standard or MasterClock
@@ -33,7 +33,7 @@ Description: |-
   Also included:
 
   * A large library of ready-made presets: blitz, rapid, classical, and named tournament time controls
-  * Arbitre mode for manual time correction during a game
+  * Arbiter's panel for manual time correction during a game
 
   MasterClock collects no data, contains no ads, no trackers, and needs no network
   connection to work.
