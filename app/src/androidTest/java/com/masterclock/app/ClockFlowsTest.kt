@@ -20,11 +20,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
+import com.masterclock.app.logic.AppThemeMode
 import com.masterclock.app.logic.ChessTimerViewModel
 import com.masterclock.app.logic.FlavorConfig
 import com.masterclock.app.logic.LOW_BATTERY_PERCENT
 import com.masterclock.app.logic.PlayerSettings
 import com.masterclock.app.logic.TimerMode
+import com.masterclock.app.logic.withThemeMode
+import com.masterclock.app.ui.theme.navigationBarScrim
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -144,6 +147,21 @@ class ClockFlowsTest {
         val warning = say(R.string.toast_low_battery, percent)
         rule.waitUntil(TIMEOUT_MS) {
             toasts().let { rule.activity.packageName in it && (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || warning in it) }
+        }
+    }
+
+    /**
+     * On Android 8.0 to 9 the navigation bar is not see-through, and its scrim is the app's to set:
+     * it stayed light under a Dark or Black app on a light system, the buttons white on it.
+     */
+    @Test
+    fun onAndroid8And9TheNavigationBarFollowsTheAppsTheme() {
+        assumeTrue(Build.VERSION.SDK_INT in Build.VERSION_CODES.O..Build.VERSION_CODES.P)
+
+        for ((mode, light) in listOf(AppThemeMode.DARK to false, AppThemeMode.LIGHT to true, AppThemeMode.BLACK to false)) {
+            rule.runOnUiThread { viewModel.updateSettings(viewModel.settings.value.withThemeMode(mode)) }
+            @Suppress("DEPRECATION")
+            rule.waitUntil(TIMEOUT_MS) { rule.activity.window.navigationBarColor == navigationBarScrim(light) }
         }
     }
 
