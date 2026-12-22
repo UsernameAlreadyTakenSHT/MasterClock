@@ -52,7 +52,7 @@
     <string name="common_share">Partilhar</string>
 
     <!-- Mode guide: names stay English, descriptions are translated -->
-    <string name="guide_intro">Documentação dos modos de tempo do MasterClock e das suas variantes, pela ordem da interface.</string>
+    <string name="guide_intro">Documentação dos modos de tempo do MasterClock e das suas variantes.</string>
     <string name="guide_bonus_bronstein_desc">Devolve o tempo gasto no lance, sem nunca exceder o atraso configurado. Não é cumulativo.</string>
     <string name="guide_bonus_fischer_desc">Acrescenta um tempo fixo (incremento) DEPOIS de cada lance.</string>
     <string name="guide_bonus_us_delay_desc">Um atraso antes da contagem. O relógio espera a duração do atraso antes de começar a correr.</string>

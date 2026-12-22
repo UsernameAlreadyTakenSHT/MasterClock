@@ -70,7 +70,7 @@
     <string name="guide_gong_desc">Обязательные ходы через равные промежутки (одновременно или по очереди).</string>
     <string name="guide_hidden_desc">Выпадает случайное время, и оно скрыто. Если проценты включены, оно ненадолго появляется, когда проходит 50, 25, 10, 5, 2 и 1%.</string>
     <string name="guide_hourglass_desc">Время, которое теряет один игрок, прибавляется сопернику. Общее время постоянно.</string>
-    <string name="guide_intro">Описание режимов времени MasterClock и их вариантов, в порядке интерфейса.</string>
+    <string name="guide_intro">Описание режимов времени MasterClock и их вариантов.</string>
     <string name="guide_move_global_desc">Время на ход и общее время идут одновременно. Оба должны оставаться больше нуля.</string>
     <string name="guide_move_global_shared_desc">У всех игроков общий запас времени и при этом свой таймер хода.</string>
     <string name="guide_move_overtime_desc">Превышение времени на ход расходует дополнительный общий запас.</string>

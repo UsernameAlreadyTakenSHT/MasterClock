@@ -49,7 +49,7 @@
     <string name="common_share">Condividi</string>
 
     <!-- Mode guide: names stay English, descriptions are translated -->
-    <string name="guide_intro">Documentazione delle modalità di tempo di MasterClock e delle loro varianti, nell\'ordine dell\'interfaccia.</string>
+    <string name="guide_intro">Documentazione delle modalità di tempo di MasterClock e delle loro varianti.</string>
     <string name="guide_bonus_bronstein_desc">Restituisce il tempo speso nella mossa, senza mai superare il ritardo impostato. Non cumulativo.</string>
     <string name="guide_bonus_fischer_desc">Aggiunge un tempo fisso (incremento) DOPO ogni mossa.</string>
     <string name="guide_bonus_us_delay_desc">Un ritardo prima del conteggio. L\'orologio attende la durata del ritardo prima di iniziare a scorrere.</string>

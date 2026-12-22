@@ -49,7 +49,7 @@
     <string name="common_share">Teilen</string>
 
     <!-- Mode guide: names stay English, descriptions are translated -->
-    <string name="guide_intro">Dokumentation der Zeitmodi von MasterClock und ihrer Varianten, in der Reihenfolge der Oberfläche.</string>
+    <string name="guide_intro">Dokumentation der Zeitmodi von MasterClock und ihrer Varianten.</string>
     <string name="guide_bonus_bronstein_desc">Gibt die für den Zug verbrauchte Zeit zurück, aber nie mehr als die eingestellte Verzögerung. Nicht kumulativ.</string>
     <string name="guide_bonus_fischer_desc">Fügt NACH jedem Zug eine feste Zeit (Inkrement) hinzu.</string>
     <string name="guide_bonus_us_delay_desc">Eine Verzögerung vor dem Ablauf. Die Uhr wartet die Verzögerung ab, bevor sie zu laufen beginnt.</string>

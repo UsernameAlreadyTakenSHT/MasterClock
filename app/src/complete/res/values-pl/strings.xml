@@ -68,7 +68,7 @@
     <string name="guide_gong_desc">Wymuszone ruchy w stałych odstępach (równocześnie lub na zmianę).</string>
     <string name="guide_hidden_desc">Losowany jest czas, który pozostaje ukryty. Przy włączonych procentach pokazuje się na chwilę, gdy mija 50, 25, 10, 5, 2 i 1%.</string>
     <string name="guide_hourglass_desc">Czas tracony przez jednego gracza jest dodawany przeciwnikowi. Łączny czas jest stały.</string>
-    <string name="guide_intro">Dokumentacja trybów czasu MasterClock i ich wariantów, w kolejności z interfejsu.</string>
+    <string name="guide_intro">Dokumentacja trybów czasu MasterClock i ich wariantów.</string>
     <string name="guide_move_global_desc">Czas na ruch i czas globalny biegną jednocześnie. Oba muszą pozostać powyżej zera.</string>
     <string name="guide_move_global_shared_desc">Wszyscy gracze dzielą wspólną rezerwę globalną, a każdy ma własny zegar ruchu.</string>
     <string name="guide_move_overtime_desc">Przekroczenie czasu na ruch pobiera czas z dodatkowej rezerwy globalnej.</string>

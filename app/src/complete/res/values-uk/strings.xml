@@ -71,7 +71,7 @@
     <string name="guide_gong_desc">Обов’язкові ходи через рівні проміжки (одночасно або по черзі).</string>
     <string name="guide_hidden_desc">Випадає випадковий час, і його приховано. Якщо відсотки увімкнено, він ненадовго з’являється, коли минає 50, 25, 10, 5, 2 і 1%.</string>
     <string name="guide_hourglass_desc">Час, який втрачає один гравець, додається суперникові. Загальний час сталий.</string>
-    <string name="guide_intro">Опис режимів часу MasterClock та їхніх варіантів, у порядку інтерфейсу.</string>
+    <string name="guide_intro">Опис режимів часу MasterClock та їхніх варіантів.</string>
     <string name="guide_move_global_desc">Час на хід і загальний час ідуть одночасно. Обидва мають залишатися більшими за нуль.</string>
     <string name="guide_move_global_shared_desc">Усі гравці мають спільний запас часу і водночас власний таймер ходу.</string>
     <string name="guide_move_overtime_desc">Перевищення часу на хід витрачає додатковий загальний запас.</string>

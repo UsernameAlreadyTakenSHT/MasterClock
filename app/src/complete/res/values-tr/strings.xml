@@ -66,7 +66,7 @@
     <string name="guide_gong_desc">Sabit aralıklarla zorunlu hamleler (eşzamanlı ya da sırayla).</string>
     <string name="guide_hidden_desc">Rastgele bir süre çekilir ve gizli tutulur. Yüzdeler açıkken süre yüzde 50, 25, 10, 5, 2 ve 1 eşiklerini geçerken bir anlığına görünür.</string>
     <string name="guide_hourglass_desc">Bir oyuncunun kaybettiği süre rakibine eklenir. Toplam süre sabittir.</string>
-    <string name="guide_intro">MasterClock\'un süre modları ve varyantları, arayüzdeki sırayla.</string>
+    <string name="guide_intro">MasterClock\'un süre modları ve varyantları.</string>
     <string name="guide_move_global_desc">Hamle süresi ve genel süre aynı anda işler. İkisi de sıfırın üzerinde kalmalıdır.</string>
     <string name="guide_move_global_shared_desc">Tüm oyuncular ortak bir genel yedeği paylaşır, her birinin de kendi hamle saati vardır.</string>
     <string name="guide_move_overtime_desc">Hamle süresi aşılınca ikinci bir genel yedekten harcanır.</string>

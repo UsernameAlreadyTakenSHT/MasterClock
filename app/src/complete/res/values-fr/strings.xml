@@ -47,7 +47,7 @@
     <string name="common_share">Partager</string>
 
     <!-- Mode guide: names stay English, descriptions are translated -->
-    <string name="guide_intro">Documentation des modes de temps de MasterClock et de leurs variantes, dans l\'ordre de l\'interface.</string>
+    <string name="guide_intro">Documentation des modes de temps de MasterClock et de leurs variantes.</string>
     <string name="guide_bonus_bronstein_desc">Restitue le temps passé sur le coup, sans jamais dépasser le délai réglé. Non cumulatif.</string>
     <string name="guide_bonus_fischer_desc">Ajoute un temps fixe (incrément) APRÈS chaque coup.</string>
     <string name="guide_bonus_us_delay_desc">Un délai avant décompte. La pendule attend la durée du délai avant de commencer à tourner.</string>

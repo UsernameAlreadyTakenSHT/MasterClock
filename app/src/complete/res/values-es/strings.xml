@@ -49,7 +49,7 @@
     <string name="common_share">Compartir</string>
 
     <!-- Mode guide: names stay English, descriptions are translated -->
-    <string name="guide_intro">Documentación de los modos de tiempo de MasterClock y sus variantes, en el orden de la interfaz.</string>
+    <string name="guide_intro">Documentación de los modos de tiempo de MasterClock y sus variantes.</string>
     <string name="guide_bonus_bronstein_desc">Devuelve el tiempo empleado en la jugada, sin superar nunca el retardo configurado. No es acumulativo.</string>
     <string name="guide_bonus_fischer_desc">Añade una cantidad fija de tiempo (incremento) DESPUÉS de cada jugada.</string>
     <string name="guide_bonus_us_delay_desc">Un retardo previo al descuento. El reloj espera la duración del retardo antes de empezar a correr.</string>

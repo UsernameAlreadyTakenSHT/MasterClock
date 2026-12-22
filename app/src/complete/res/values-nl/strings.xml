@@ -49,7 +49,7 @@
     <string name="common_share">Delen</string>
 
     <!-- Mode guide: names stay English, descriptions are translated -->
-    <string name="guide_intro">Documentatie van de tijdmodi van MasterClock en hun varianten, in de volgorde van de interface.</string>
+    <string name="guide_intro">Documentatie van de tijdmodi van MasterClock en hun varianten.</string>
     <string name="guide_bonus_bronstein_desc">Geeft de tijd van de zet terug, maar nooit meer dan de ingestelde vertraging. Niet cumulatief.</string>
     <string name="guide_bonus_fischer_desc">Voegt NA elke zet een vaste tijd (increment) toe.</string>
     <string name="guide_bonus_us_delay_desc">Een vertraging vóór het aftellen. De klok wacht de vertraging af voordat hij begint te lopen.</string>
