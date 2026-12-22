@@ -1,5 +1,11 @@
 package com.masterclock.app
 
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import android.os.Build
+import android.os.ParcelFileDescriptor
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -13,8 +19,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModelProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import com.masterclock.app.logic.ChessTimerViewModel
 import com.masterclock.app.logic.FlavorConfig
+import com.masterclock.app.logic.LOW_BATTERY_PERCENT
+import com.masterclock.app.logic.PlayerSettings
 import com.masterclock.app.logic.TimerMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -94,6 +103,48 @@ class ClockFlowsTest {
         await(playerOnTheMove(2))
         await(announced(say(R.string.a11y_announce_to_move, 2)), merged = false)
         assertEquals(2, viewModel.uiState.value.activePlayer)
+    }
+
+    /**
+     * A long game on a low battery is warned of when Play starts it, as when a press does: the
+     * warning was asked for after a press alone. What is waited for is the Toast itself, in the
+     * system's own queue of them: nothing in the app's tree shows one, and a Toast the system draws
+     * is not announced to a test as an accessibility event. Its words are there from Android 11;
+     * before that the queue names the app alone, and the test settles for that.
+     *
+     * The battery is the device's, and `dumpsys battery` moves what the system broadcasts, not the
+     * charge the app reads. So this skips itself unless the battery is low and unplugged, and says
+     * how an emulator is put there.
+     */
+    @Test
+    fun aLongGameStartedByPlayOnALowBatteryIsWarnedOf() {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun shell(command: String) =
+            ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use { it.readBytes().decodeToString() }
+        fun toasts() = shell("dumpsys notification").substringAfter("Toast Queue:", "").substringBefore("Notification List:")
+        val percent = (rule.activity.getSystemService(Context.BATTERY_SERVICE) as BatteryManager)
+            .getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        val plugged = rule.activity.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            ?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        assumeTrue(
+            "needs a battery unplugged and at $LOW_BATTERY_PERCENT% or less, and reads $percent%, plugged $plugged: " +
+                "`adb emu power capacity 10` and `adb emu power ac off`",
+            !plugged && percent in 0..LOW_BATTERY_PERCENT,
+        )
+        rule.runOnUiThread {
+            viewModel.updateSettings(viewModel.settings.value.copy(main = PlayerSettings(initialTimeMs = 90 * 60_000L)))
+            viewModel.reset()
+        }
+        await(hasContentDescription(say(R.string.timer_start)))
+        assertFalse("a warning before the game has started", rule.activity.packageName in toasts())
+
+        control(R.string.timer_start).performClick()
+
+        await(playerOnTheMove(1))
+        val warning = say(R.string.toast_low_battery, percent)
+        rule.waitUntil(TIMEOUT_MS) {
+            toasts().let { rule.activity.packageName in it && (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || warning in it) }
+        }
     }
 
     @Test
