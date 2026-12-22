@@ -63,9 +63,11 @@ private val LocalButtonPlaces = staticCompositionLocalOf<ButtonPlaces?> { null }
  * Material's segmented row gives each button an equal share whatever its label needs. At a large
  * font, on a narrow screen, or with a long word -- "Negativ / e", "Linéair / e", "Umgeke / hrt" --
  * the label broke where its share ran out, in the middle of a word, and that button grew taller
- * than its neighbours. Here each button is asked the width its label takes unbroken; the row holds
- * as many per line as can all have it, in lines of equal length, and every button is as tall as
- * the tallest.
+ * than its neighbours. Here each button is asked the width its label takes unbroken. While equal
+ * shares give every label its width, the shares are equal; while the labels still fit one line each
+ * at its own width, the line is kept and the buttons are uneven; past that the row holds as many per
+ * line as can all have the widest's width, in lines of equal length. Every button is as tall as the
+ * tallest.
  *
  * Drawn as Material 3 Expressive's connected button group: separate buttons [ButtonGap] apart, round
  * at the two ends of each line and nearly square between, the chosen one filled and round all over.
@@ -82,23 +84,32 @@ fun ChoiceRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
             if (measurables.isEmpty()) return@Layout layout(constraints.minWidth, constraints.minHeight) {}
             val count = measurables.size
             val gap = ButtonGap.roundToPx()
-            val wanted = measurables.maxOf { it.maxIntrinsicWidth(Constraints.Infinity) }
+            val needs = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+            val wanted = needs.max()
             val bounded = constraints.hasBoundedWidth
             fun share(perLine: Int) = (constraints.maxWidth - gap * (perLine - 1)) / perLine
             // Lines of equal length: 4 goes to 2 and 2, never 3 and 1.
             var perLine = count
-            if (bounded && wanted > share(count)) {
+            // Before breaking: one long word among short ones asks every button for its width, and
+            // three times "Фиолетовый" did not fit where "Синий", "Фиолетовый" and "Обои" do. While
+            // the labels fit one line each at its own width, the line is kept and the buttons are
+            // uneven, what is left over shared out equally between them.
+            val uneven = bounded && wanted > share(count) && needs.sum() + gap * (count - 1) <= constraints.maxWidth
+            if (bounded && wanted > share(count) && !uneven) {
                 for (lines in 2..count) {
                     perLine = ceil(count / lines.toFloat()).toInt()
                     if (wanted <= share(perLine)) break
                 }
             }
             val natural = wanted * perLine + gap * (perLine - 1)
-            val width = if (bounded && perLine < count) constraints.maxWidth else natural.coerceIn(constraints.minWidth, constraints.maxWidth)
+            val width = if (bounded && (perLine < count || uneven)) constraints.maxWidth else natural.coerceIn(constraints.minWidth, constraints.maxWidth)
             val lines = ceil(count / perLine.toFloat()).toInt()
             fun inLine(i: Int) = if (i / perLine == lines - 1) count - perLine * (lines - 1) else perLine
             // The last line may be shorter; its buttons share the whole width all the same.
-            val widths = List(count) { i ->
+            val spare = if (uneven) width - gap * (count - 1) - needs.sum() else 0
+            val widths = if (uneven) List(count) { i ->
+                needs[i] + spare / count + if (i == count - 1) spare % count else 0
+            } else List(count) { i ->
                 val n = inLine(i)
                 val column = i % perLine
                 val cell = (width - gap * (n - 1)) / n
