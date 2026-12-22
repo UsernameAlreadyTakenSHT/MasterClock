@@ -124,7 +124,7 @@
     <string name="settings_one_for_all">One for All (no clicks)</string>
 
     <string name="settings_select_custom_color">Select Custom Color</string>
-    <string name="settings_pick_colour">Pick a custom colour</string>
+    <string name="settings_pick_colour">Pick a custom color</string>
     <string name="settings_sound_custom">Custom sound selected</string>
     <string name="settings_sound_default">Using default sound</string>
     <string name="settings_sound_clear">Clear custom sound</string>
@@ -738,7 +738,7 @@
     <string name="color_yellow">Yellow</string>
     <string name="color_orange">Orange</string>
     <string name="color_black">Black</string>
-    <string name="color_grey">Grey</string>
+    <string name="color_grey">Gray</string>
     <string name="color_white">White</string>
     <string name="timer_berserk" translatable="false">Berserk</string>
     <string name="timer_berserk_point" translatable="false">Berserk +1</string>
