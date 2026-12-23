@@ -69,7 +69,7 @@ The notebook's tests passed at 411 dp while, at 360, the keyboard slid a text no
 under the status bar and its first row of buttons off the screen. Four of them fail there, and
 that is how it was found.
 
-**And on a short screen**, for anything a keyboard opens over. The emulator's is 866 dp tall; a
+**And on a short screen**, for anything a keyboard opens over. The Pixel AVD is 923 dp tall; a
 16:9 phone is 731:
 
 ```sh
