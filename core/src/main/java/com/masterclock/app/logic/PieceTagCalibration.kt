@@ -29,6 +29,28 @@ class PieceTagCalibration {
 
     private val pieceByTag = mutableMapOf<String, Char>()
 
+    /** Whether the board stands the other way round from the players; see [turn]. */
+    private var turned = false
+
+    /**
+     * Takes the board as standing the other way round: White at the far side of its own numbering.
+     *
+     * The pieces set up look the same from either side to a board that reads only which squares
+     * are occupied, so the first learning is a guess, and White moving first is what tells. Each tag
+     * learned is given the piece on the square opposite -- the other side's, and a king for a queen,
+     * since those two face each other across the turn.
+     */
+    fun turn() {
+        turned = !turned
+        pieceByTag.replaceAll { _, piece ->
+            val other = when (piece.lowercaseChar()) { 'q' -> 'k'; 'k' -> 'q'; else -> piece.lowercaseChar() }
+            if (piece.isUpperCase()) other else other.uppercaseChar()
+        }
+    }
+
+    /** The square the players call what the board calls [square]. */
+    private fun asPlayed(square: Int): Int = if (turned) BoardPosition.SQUARE_COUNT - 1 - square else square
+
     val isCalibrated: Boolean get() = pieceByTag.isNotEmpty()
 
     /**
@@ -47,7 +69,7 @@ class PieceTagCalibration {
                 // A tag already known is re-learned freely -- that is the same set being set up
                 // again. Only a tag that would grow the map past the ceiling is refused.
                 if (tag != null && (pieceByTag.containsKey(tag) || pieceByTag.size < MAX_LEARNED_TAGS)) {
-                    pieceByTag[tag] = BoardPosition.STARTING[square]
+                    pieceByTag[tag] = BoardPosition.STARTING[asPlayed(square)]
                 }
             }
         }
@@ -58,7 +80,7 @@ class PieceTagCalibration {
             // A chip it has not learned is a piece on the board all the same: the spare queen of a
             // promotion, whose chip was never on the board. Refusing the whole frame stopped every
             // move for as long as she stood there.
-            squares[square] = if (tag == null) BoardPosition.EMPTY else pieceByTag[tag] ?: BoardPosition.UNKNOWN_PIECE
+            squares[asPlayed(square)] = if (tag == null) BoardPosition.EMPTY else pieceByTag[tag] ?: BoardPosition.UNKNOWN_PIECE
         }
         return BoardPosition(String(squares))
     }
@@ -76,6 +98,7 @@ class PieceTagCalibration {
         }
 
     fun reset() {
+        turned = false
         pieceByTag.clear()
     }
 }

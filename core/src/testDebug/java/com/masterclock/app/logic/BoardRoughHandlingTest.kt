@@ -316,6 +316,24 @@ class BoardRoughHandlingTest {
     // ---- Certabo, as its drivers read a line
 
     @Test
+    fun `a Certabo played from the other side is read the right way round, game after game`() {
+        // Every square on the far side: the same line with its sixty-four squares in reverse.
+        fun turnedLine(frame: ByteArray): ByteArray {
+            val numbers = String(frame, Charsets.US_ASCII).trim().split(" ")
+            return (numbers.chunked(5).reversed().flatten().joinToString(" ") + "\r\n").toByteArray(Charsets.US_ASCII)
+        }
+        val game = SimulatedBoard.framesOf(CertaboProtocol).map(::turnedLine)
+        val listener = BoardListener(CertaboProtocol)
+        fun play(frames: List<ByteArray>) = frames.flatMap { listener.hear(it) }
+
+        assertEquals(SimulatedBoard.DEMO_GAME, play(game))
+        // The pieces set up again on the board as it stands: still turned, and not turned back.
+        assertEquals(SimulatedBoard.DEMO_GAME, play(game))
+        // And the board put the right way round for the game after.
+        assertEquals(SimulatedBoard.DEMO_GAME, play(SimulatedBoard.framesOf(CertaboProtocol)))
+    }
+
+    @Test
     fun `a Certabo game is heard with a mark in front of each line`() {
         val lines = SimulatedBoard.framesOf(CertaboProtocol).map { ":".toByteArray() + it }
         assertEquals(SimulatedBoard.DEMO_GAME, heard(CertaboProtocol, lines.flatMap { SimulatedBoard.chunksOf(CertaboProtocol, it) }))

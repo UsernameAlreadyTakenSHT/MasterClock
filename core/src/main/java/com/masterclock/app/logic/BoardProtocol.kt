@@ -240,8 +240,20 @@ class BoardMoveTracker(
             seenMayBeTurned = report.mayBeTurned
             applyPosition(upright(report))
         }
-        is BoardReport.TaggedSquares ->
-            calibration.identify(report.tags)?.let { applyPosition(it) } ?: emptyList()
+        is BoardReport.TaggedSquares -> {
+            val position = calibration.identify(report.tags)
+            // The first move of a game read as Black's: the board stands the other way round, which
+            // the pieces set up could not show. Learned as it lay, a Certabo played from its far
+            // side had every piece for the other side's and every move named across the board --
+            // 1.e4 was d7d5.
+            val first = position?.takeIf { settled == BoardPosition.STARTING }?.let { BoardDiffer.moveBetween(BoardPosition.STARTING, it) }
+            if (first != null && first[1] >= '7') {
+                calibration.turn()
+                calibration.identify(report.tags)?.let { applyPosition(it) } ?: emptyList()
+            } else {
+                position?.let { applyPosition(it) } ?: emptyList()
+            }
+        }
         is BoardReport.SquareChanged -> {
             // Without a full dump first there is nothing to apply this to: a single square says
             // where one piece is, not where the other thirty-one are.
