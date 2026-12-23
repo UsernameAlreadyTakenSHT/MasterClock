@@ -21,6 +21,7 @@
     <string name="board_error_no_bluetooth">O Bluetooth não é suportado neste dispositivo</string>
     <string name="board_error_bluetooth_off">O Bluetooth está desligado. Ligue-o.</string>
     <string name="board_error_location_off">Ligue a localização: esta versão do Android precisa dela para encontrar tabuleiros Bluetooth</string>
+    <string name="board_error_scan_failed">Não foi possível procurar tabuleiros. Aguarde um momento e tente novamente.</string>
     <string name="board_error_not_paired">Este tabuleiro já não está emparelhado</string>
     <string name="board_error_usb_refused">Permissão USB recusada</string>
     <string name="board_error_unplugged">Este tabuleiro já não está ligado</string>

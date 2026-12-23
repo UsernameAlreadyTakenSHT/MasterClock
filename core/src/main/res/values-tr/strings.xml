@@ -30,6 +30,7 @@
     <string name="board_error_no_bluetooth">Bu cihaz Bluetooth\'u desteklemiyor</string>
     <string name="board_error_bluetooth_off">Bluetooth kapalı. Lütfen açın.</string>
     <string name="board_error_location_off">Konumu açın: bu Android sürümü Bluetooth tahtaları bulmak için konuma ihtiyaç duyuyor</string>
+    <string name="board_error_scan_failed">Tahta araması başlatılamadı. Biraz bekleyip yeniden deneyin.</string>
     <string name="board_error_not_paired">Bu tahtanın eşlemesi kaldırılmış</string>
     <string name="board_error_usb_refused">USB izni reddedildi</string>
     <string name="board_error_unplugged">Bu tahta artık takılı değil</string>

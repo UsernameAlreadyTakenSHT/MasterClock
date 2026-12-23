@@ -33,6 +33,7 @@
     <string name="board_error_no_bluetooth">To urządzenie nie obsługuje Bluetooth</string>
     <string name="board_error_bluetooth_off">Bluetooth jest wyłączony. Włącz go.</string>
     <string name="board_error_location_off">Włącz lokalizację: ta wersja Androida potrzebuje jej, aby znaleźć szachownice Bluetooth</string>
+    <string name="board_error_scan_failed">Nie udało się wyszukać szachownic. Odczekaj chwilę i spróbuj ponownie.</string>
     <string name="board_error_not_paired">Ta szachownica nie jest już sparowana</string>
     <string name="board_error_usb_refused">Odmówiono uprawnienia USB</string>
     <string name="board_error_unplugged">Ta szachownica nie jest już podłączona</string>

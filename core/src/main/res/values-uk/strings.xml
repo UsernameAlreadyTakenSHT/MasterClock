@@ -35,6 +35,7 @@
     <string name="board_error_no_bluetooth">Bluetooth не підтримується на цьому пристрої</string>
     <string name="board_error_bluetooth_off">Bluetooth вимкнено. Увімкніть його.</string>
     <string name="board_error_location_off">Увімкніть геолокацію: цій версії Android вона потрібна, щоб знаходити дошки Bluetooth</string>
+    <string name="board_error_scan_failed">Не вдалося почати пошук дощок. Зачекайте трохи й спробуйте ще раз.</string>
     <string name="board_error_not_paired">Ця дошка вже не сполучена</string>
     <string name="board_error_usb_refused">Доступ до USB відхилено</string>
     <string name="board_error_unplugged">Ця дошка вже не підключена</string>

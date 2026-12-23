@@ -21,6 +21,7 @@
     <string name="board_error_no_bluetooth">Bluetooth non supportato su questo dispositivo</string>
     <string name="board_error_bluetooth_off">Il Bluetooth è spento. Attivalo.</string>
     <string name="board_error_location_off">Attiva la posizione: questa versione di Android ne ha bisogno per trovare le scacchiere Bluetooth</string>
+    <string name="board_error_scan_failed">Impossibile cercare le scacchiere. Attendi un momento e riprova.</string>
     <string name="board_error_not_paired">Questa scacchiera non è più associata</string>
     <string name="board_error_usb_refused">Autorizzazione USB negata</string>
     <string name="board_error_unplugged">Questa scacchiera non è più collegata</string>

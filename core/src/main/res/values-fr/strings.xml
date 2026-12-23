@@ -21,6 +21,7 @@
     <string name="board_error_no_bluetooth">Bluetooth non pris en charge sur cet appareil</string>
     <string name="board_error_bluetooth_off">Le Bluetooth est désactivé. Activez-le.</string>
     <string name="board_error_location_off">Activez la localisation\u00A0: cette version d\'Android en a besoin pour trouver les échiquiers Bluetooth</string>
+    <string name="board_error_scan_failed">Recherche d\'échiquiers impossible. Patientez un instant puis réessayez.</string>
     <string name="board_error_not_paired">Cet échiquier n\'est plus appairé</string>
     <string name="board_error_usb_refused">Autorisation USB refusée</string>
     <string name="board_error_unplugged">Cet échiquier n\'est plus branché</string>

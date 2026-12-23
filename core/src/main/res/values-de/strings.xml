@@ -21,6 +21,7 @@
     <string name="board_error_no_bluetooth">Bluetooth wird auf diesem Gerät nicht unterstützt</string>
     <string name="board_error_bluetooth_off">Bluetooth ist aus. Bitte schalte es ein.</string>
     <string name="board_error_location_off">Schalte den Standort ein: Diese Android-Version braucht ihn, um Bluetooth-Bretter zu finden</string>
+    <string name="board_error_scan_failed">Die Suche nach Brettern konnte nicht starten. Bitte kurz warten und erneut versuchen.</string>
     <string name="board_error_not_paired">Dieses Brett ist nicht mehr gekoppelt</string>
     <string name="board_error_usb_refused">USB-Berechtigung verweigert</string>
     <string name="board_error_unplugged">Dieses Brett ist nicht mehr angeschlossen</string>

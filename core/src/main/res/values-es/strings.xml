@@ -21,6 +21,7 @@
     <string name="board_error_no_bluetooth">Este dispositivo no admite Bluetooth</string>
     <string name="board_error_bluetooth_off">El Bluetooth está desactivado. Actívalo.</string>
     <string name="board_error_location_off">Activa la ubicación: esta versión de Android la necesita para encontrar tableros Bluetooth</string>
+    <string name="board_error_scan_failed">No se pudo buscar tableros. Espera un momento e inténtalo de nuevo.</string>
     <string name="board_error_not_paired">Este tablero ya no está emparejado</string>
     <string name="board_error_usb_refused">Permiso USB denegado</string>
     <string name="board_error_unplugged">Este tablero ya no está conectado</string>

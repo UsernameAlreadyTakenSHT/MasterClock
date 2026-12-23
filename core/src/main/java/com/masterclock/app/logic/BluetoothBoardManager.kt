@@ -49,6 +49,7 @@ enum class BoardError(@StringRes val text: Int) {
     NO_BLUETOOTH(CoreR.string.board_error_no_bluetooth),
     BLUETOOTH_OFF(CoreR.string.board_error_bluetooth_off),
     LOCATION_OFF(CoreR.string.board_error_location_off),
+    SCAN_FAILED(CoreR.string.board_error_scan_failed),
     NOT_PAIRED(CoreR.string.board_error_not_paired),
     USB_REFUSED(CoreR.string.board_error_usb_refused),
     UNPLUGGED(CoreR.string.board_error_unplugged),
@@ -284,6 +285,22 @@ class BluetoothBoardManager(private val context: Context) {
                             if (it.device.address == device.address) it.copy(rssi = result.rssi) else it
                         }
                     }
+                }
+            }
+        }
+
+        // A scan Android refuses says so here and nowhere else: startScan returns nothing. The
+        // usual refusal is its limit of five starts in thirty seconds, reached by pressing Refresh
+        // a few times. Unheard, it left "Scanning" turning for the full half minute, then "none
+        // found" beside a board in range.
+        override fun onScanFailed(errorCode: Int) {
+            Log.w("BluetoothBoardManager", "BLE scan failed: $errorCode")
+            // A scan already running with this callback is a scan running: nothing to report.
+            if (errorCode == SCAN_FAILED_ALREADY_STARTED) return
+            mainHandler.post {
+                mainHandler.removeCallbacks(scanTimeout)
+                if (_connectionState.value is ConnectionState.Scanning) {
+                    _connectionState.value = ConnectionState.Error(BoardError.SCAN_FAILED)
                 }
             }
         }
@@ -672,7 +689,14 @@ class BluetoothBoardManager(private val context: Context) {
         // that with a SecurityException rather than a return value. Setting Scanning only once the
         // scan is actually running keeps the screen from waiting forever on one that never started.
         val scanner = adapter.bluetoothLeScanner
-        val started = runCatching { scanner?.startScan(scanCallback) }
+        if (scanner == null) {
+            // No scanner is what the adapter gives while Bluetooth is turning off or on.
+            _connectionState.value = ConnectionState.Error(BoardError.BLUETOOTH_OFF)
+            return
+        }
+        // The one before, if it is still running: a second start with the same callback is refused.
+        runCatching { scanner.stopScan(scanCallback) }
+        val started = runCatching { scanner.startScan(scanCallback) }
         if (started.isFailure) {
             Log.w("BluetoothBoardManager", "Could not start the BLE scan", started.exceptionOrNull())
             _connectionState.value = ConnectionState.Error(BoardError.SCAN_PERMISSION)

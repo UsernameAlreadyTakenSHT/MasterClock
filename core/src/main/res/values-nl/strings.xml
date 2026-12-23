@@ -21,6 +21,7 @@
     <string name="board_error_no_bluetooth">Bluetooth wordt niet ondersteund op dit apparaat</string>
     <string name="board_error_bluetooth_off">Bluetooth staat uit. Zet het aan.</string>
     <string name="board_error_location_off">Zet locatie aan: deze Android-versie heeft die nodig om Bluetooth-borden te vinden</string>
+    <string name="board_error_scan_failed">Kan niet naar borden zoeken. Wacht even en probeer het opnieuw.</string>
     <string name="board_error_not_paired">Dit bord is niet meer gekoppeld</string>
     <string name="board_error_usb_refused">USB-toestemming geweigerd</string>
     <string name="board_error_unplugged">Dit bord is niet meer aangesloten</string>
