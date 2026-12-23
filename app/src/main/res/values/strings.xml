@@ -317,7 +317,7 @@
     <string name="settings_in_japanese_soon">In Japanese (soon)</string>
     <string name="settings_timer_alerts">Timer Alerts</string>
     <string name="settings_countdown_beep">Countdown beep</string>
-    <string name="settings_triple_beep">Triple beep when times up</string>
+    <string name="settings_triple_beep">Triple beep when time\'s up</string>
     <string name="settings_play_switch_sound">Play sound on player switch</string>
     <string name="settings_ticking_clock">Ticking clock</string>
     <string name="settings_haptics">Haptics</string>

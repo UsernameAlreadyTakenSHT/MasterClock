@@ -53,7 +53,7 @@ installed in the device's settings, and the app finds it without being restarted
 | Setting | Default | |
 |---|---|---|
 | **Countdown beep** | off | A beep each second at the end of the clock, over the last **3s** or **10s**. |
-| **Triple beep when times up** | off | Three beeps when a clock reaches zero, and once more when an overrun reaches its [Flag Cap](behavior.md). |
+| **Triple beep when time's up** | off | Three beeps when a clock reaches zero, and once more when an overrun reaches its [Flag Cap](behavior.md). |
 
 In Global and Global Shared, which run two clocks, the countdown follows whichever runs out first.
 In Overtime it follows the move's clock, then the reserve once the move's time is spent.
