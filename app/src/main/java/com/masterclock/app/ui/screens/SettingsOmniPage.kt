@@ -864,13 +864,17 @@ fun StepAdvancedRules(settings: OmniSettings, onSettingsChanged: (OmniSettings) 
 
     SettingsSection(stringResource(R.string.omni_cfg_transitions)) {
         Column {
-            val pausesEnabled = settings.interTurnPauseMs > 0 || settings.interRoundPauseMs > 0 || settings.interGamePauseMs > 0
+            // Kept, not read off the durations alone: with one pause in use, emptying its field to
+            // type another length made all three zero, and the section closed under the keyboard.
+            var pausesOpened by rememberSaveable { mutableStateOf(false) }
+            val pausesEnabled = pausesOpened || settings.interTurnPauseMs > 0 || settings.interRoundPauseMs > 0 || settings.interGamePauseMs > 0
             BehaviorSwitch(
                 label = stringResource(R.string.omni_cfg_enable_pauses),
                 checked = pausesEnabled,
                 topRounded = true,
                 bottomRounded = !pausesEnabled
             ) { enabled ->
+                pausesOpened = enabled
                 if (enabled) {
                     onSettingsChanged(settings.copy(
                         interTurnPauseMs = 5_000L,
