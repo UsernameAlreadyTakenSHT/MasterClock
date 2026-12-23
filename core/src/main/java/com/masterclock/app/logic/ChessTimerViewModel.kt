@@ -3543,6 +3543,11 @@ internal fun phaseTap(state: ChessClockState, tapped: PlayerState, settings: Che
  * with the game left running comes back with one long tick: ten minutes of thirty-second turns
  * passed one turn, the rest of the time went nowhere, and the table found the wrong player on the
  * move and the wrong cycle. Stepped to each edge, every turn that went by is passed and counted.
+ * PHASES the same: a tick ends one phase or one pause, and what it ran past that is taken off
+ * the next and held at zero there, so ten minutes asleep over two-minute phases ended one, emptied
+ * the pause after it, and the rest -- some nine minutes -- went nowhere, the table left several
+ * phases behind. Stepped to the end of each phase and of each timed pause, every one is gone
+ * through. Nothing runs while it waits for a tap, and that takes whatever is left.
  * Any other clock takes [delta] whole: one player's time is one subtraction, however long.
  */
 internal fun catchUpStepMs(state: ChessClockState, delta: Long, settings: ChessClockSettings): Long {
@@ -3554,6 +3559,13 @@ internal fun catchUpStepMs(state: ChessClockState, delta: Long, settings: ChessC
             val together = settings.playerSettings(1).gongSimultaneous
             val running = if (together) state.players.take(settings.numberOfPlayers.coerceIn(1, 4)) else listOfNotNull(state.players.getOrNull(active - 1))
             running.minOfOrNull { it.timeRemainingMs }
+        }
+        TimerMode.PHASES -> state.players.firstOrNull()?.let { p1 ->
+            when {
+                p1.isInInterPhasePause -> p1.pauseTimeRemainingMs.takeUnless { settings.pauseUntilTap }
+                p1.isPhaseAwaitingTap || p1.isOutOfTime || state.phasesFinished -> null
+                else -> state.globalTimeMs
+            }
         }
         else -> null
     } ?: return delta

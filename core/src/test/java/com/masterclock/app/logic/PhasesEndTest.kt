@@ -14,6 +14,38 @@ class PhasesEndTest {
     )
 
     @Test
+    fun `a long sleep goes through every phase and pause it lasted`() {
+        // Two-minute phases with ten seconds between them, a minute into the first. One tick of
+        // 400 s ended that phase, emptied the pause, and started the second phase whole.
+        val settings = ChessClockSettings(
+            main = PlayerSettings(mode = TimerMode.PHASES, phases = List(5) { GamePhase("P$it", 120_000) }),
+            pauseBetweenPhasesMs = 10_000,
+        )
+        val running = initialClockState(settings, 0L to 0L).copy(activePlayer = 1, isPaused = false, globalTimeMs = 60_000)
+
+        // 60 s of the first phase, then 10 + 120 three times over is 330 s: 70 s into the fourth.
+        val back = advanceClock(running, 400_000, settings)
+        assertEquals(3, back.players[0].currentPhaseIndex)
+        assertFalse(back.players[0].isInInterPhasePause)
+        assertEquals(50_000, back.globalTimeMs)
+
+        // Inside a pause: 60 + 10 + 120 + 4.
+        val paused = advanceClock(running, 194_000, settings)
+        assertEquals(1, paused.players[0].currentPhaseIndex)
+        assertTrue(paused.players[0].isInInterPhasePause)
+        assertEquals(6_000, paused.players[0].pauseTimeRemainingMs)
+
+        // Past the last phase the game is finished, as it would have been at the table.
+        assertTrue(advanceClock(running, 3_600_000, settings).phasesFinished)
+
+        // A pause that waits for a tap is where the sleep stops, however long it was.
+        val untilTap = settings.copy(pauseUntilTap = true)
+        val waiting = advanceClock(initialClockState(untilTap, 0L to 0L).copy(activePlayer = 1, isPaused = false, globalTimeMs = 60_000), 400_000, untilTap)
+        assertTrue(waiting.players[0].isInInterPhasePause)
+        assertEquals(0, waiting.players[0].currentPhaseIndex)
+    }
+
+    @Test
     fun `running out of phases finishes the game without a flag`() {
         val end = nextPhaseState(stateAt(1), 1, phases, loop = false)
 
