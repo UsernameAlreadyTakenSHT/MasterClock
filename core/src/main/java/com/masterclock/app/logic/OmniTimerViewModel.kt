@@ -702,6 +702,58 @@ internal fun computeOmniTick(state: OmniState, delta: Long, settings: OmniSettin
     return OmniTick(newState, sounds)
 }
 
+/** More turns than any sleep is worth following one by one; past it the rest is taken at once. */
+private const val MAX_OMNI_CATCH_UP_STEPS = 500
+
+/**
+ * How much of [delta] one [computeOmniTick] may take: up to the next thing that ends -- the launch
+ * countdown, the pause, or the first of the clocks in use to reach zero.
+ *
+ * A tick applies one cutoff, whatever its length, and holds each clock at zero. The app frozen in
+ * the background with a session left running -- Lite has no service to keep it awake -- came back
+ * with one long tick: ten minutes of one-minute turns passed a single turn, the next began whole,
+ * and the game and session clocks, ten minutes down, no longer agreed with the turns played.
+ */
+internal fun omniCatchUpStepMs(state: OmniState, delta: Long, settings: OmniSettings): Long {
+    val ends = when {
+        state.isLaunching -> listOf(state.launchTimeRemainingMs)
+        state.isInTransition -> omniPauseClocks(settings, state.transitionLabel).let { pause ->
+            listOfNotNull(
+                state.transitionTimeRemainingMs,
+                state.currentGlobalTimeMs.takeIf { pause.global },
+                state.currentGameTimeMs.takeIf { pause.game },
+                state.currentRoundTimeMs.takeIf { pause.round },
+            )
+        }
+        else -> listOfNotNull(
+            state.currentGlobalTimeMs.takeIf { settings.useGlobalClock },
+            state.currentGameTimeMs.takeIf { settings.useGameClock },
+            state.currentRoundTimeMs.takeIf { settings.useRoundClock },
+            omniTurnLeftMs(state, settings).takeIf { settings.useTurnClock },
+            state.currentPhaseTimeMs.takeIf { settings.usePhaseClock },
+        )
+    }
+    val next = ends.filter { it > 0 }.minOrNull() ?: return delta
+    return minOf(delta, next)
+}
+
+/** [delta] of a running session, in the steps [omniCatchUpStepMs] cuts it into, its sounds each once. */
+internal fun computeOmniTicks(state: OmniState, delta: Long, settings: OmniSettings): OmniTick {
+    var current = state
+    var left = delta
+    var steps = 0
+    val sounds = LinkedHashSet<OmniSound>()
+    while (true) {
+        val step = if (steps++ < MAX_OMNI_CATCH_UP_STEPS) omniCatchUpStepMs(current, left, settings) else left
+        val tick = computeOmniTick(current, step, settings)
+        sounds += tick.sounds
+        current = tick.state
+        left -= step
+        if (left <= 0 || !current.isRunning) break
+    }
+    return OmniTick(current, sounds.toList())
+}
+
 /**
  * Whether a clock on show is in its last ten seconds, where it counts in hundredths. Neither clock
  * counts when it is switched off: a turn clock left off stands at the length its turn was given,
@@ -913,7 +965,7 @@ class OmniTimerViewModel(application: Application) : AndroidViewModel(applicatio
         var moved = false
         _omniState.update { state ->
             if (!state.isRunning) return@update state
-            val tick = computeOmniTick(state, delta, _omniSettings.value)
+            val tick = computeOmniTicks(state, delta, _omniSettings.value)
             tick.sounds.forEach { sound ->
                 when (sound) {
                     OmniSound.GAME_END -> soundManager.playTripleBeep()

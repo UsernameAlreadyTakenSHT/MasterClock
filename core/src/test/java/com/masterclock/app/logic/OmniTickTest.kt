@@ -64,6 +64,31 @@ class OmniTickTest {
     }
 
     @Test
+    fun `one long tick leaves the session where the ticker would have`() {
+        // Ten minutes of one-minute turns cut off by their clock, as a phone asleep hands them over.
+        fun asTheTickerWould(s: OmniSettings, ms: Long): OmniState {
+            var state = running(s)
+            repeat((ms / 100).toInt()) { if (state.isRunning) state = computeOmniTick(state, 100, s).state }
+            return state
+        }
+        for (s in listOf(
+            settings(turnMs = minute, turnCutoff = true) { copy(games = games.map { g -> g.copy(rounds = g.rounds.map { it.copy(roundEndBehavior = RoundEndBehavior.LOOP) }) }) },
+            settings(turnMs = minute, turnCutoff = true),
+            settings(turnMs = minute, turnCutoff = true) { copy(transitionType = TransitionType.AUTOMATIC) },
+        )) {
+            val expected = asTheTickerWould(s, 10 * minute)
+            val atOnce = computeOmniTicks(running(s), 10 * minute, s).state
+            assertEquals(expected, atOnce)
+        }
+        // And it is not what a single tick of that length gives: one turn passed, the rest lost.
+        val looping = settings(turnMs = minute, turnCutoff = true)
+        assertNotEquals(
+            computeOmniTick(running(looping), 3 * minute, looping).state.currentGlobalTimeMs to computeOmniTick(running(looping), 3 * minute, looping).state.turnCounterInRound,
+            computeOmniTicks(running(looping), 3 * minute, looping).state.let { it.currentGlobalTimeMs to it.turnCounterInRound },
+        )
+    }
+
+    @Test
     fun `a turn cutoff moves on to the next turn`() {
         val s = settings(turnMs = 1_000, turnCutoff = true)
         assertEquals(1, computeOmniTick(running(s), 1_000, s).state.turnCounterInRound)
