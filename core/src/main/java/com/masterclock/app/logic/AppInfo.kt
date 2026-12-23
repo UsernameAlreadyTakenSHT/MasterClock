@@ -780,7 +780,9 @@ object AppInfo {
             eInkOnly = true,
         ),
         CreditEntry(
-            title = "License",
+            // The licence by its name, which is spelt one way everywhere: the noun alone is
+            // "Licence" to the phones whose tab above this entry says "Licences".
+            title = "MIT License",
             detail = "Project licensed under the MIT License.",
         ),
     )
