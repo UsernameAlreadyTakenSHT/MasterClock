@@ -101,7 +101,28 @@ class VoiceManager(private val context: Context, private val onNoVoice: () -> Un
             return
         }
         val engine = tts ?: return
+        if (chooseLanguage(engine)) {
+            isAvailable = true
+            waiting?.invoke()
+            waiting = null
+            return
+        }
+        Log.w(TAG, "Speech engine has no usable voice")
+        noVoice()
+    }
+
+    /** The language the voice was last chosen for: the app's, as it stood then. */
+    private var chosenFor: Locale? = null
+
+    /**
+     * Gives the engine its language and takes the sentences in the same one. Again whenever the
+     * app's language has changed: chosen once, as the engine started, the voice went on in the
+     * language the app had been opened in until the app was closed -- French sentences read out
+     * under an interface switched to English.
+     */
+    private fun chooseLanguage(engine: TextToSpeech): Boolean {
         val device = context.resources.configuration.locales[0]
+        chosenFor = device
         // The device's language, then English, then whatever the engine has. An engine other than
         // Google's -- the one GrapheneOS ships, or one from F-Droid -- need not offer either of the
         // first two, and the app then had no voice at all with a working engine on the phone.
@@ -113,14 +134,10 @@ class VoiceManager(private val context: Context, private val onNoVoice: () -> Un
             // LANG_AVAILABLE and better are non-negative; MISSING_DATA and NOT_SUPPORTED are not.
             if (engine.setLanguage(locale) >= TextToSpeech.LANG_AVAILABLE) {
                 speechResources = resourcesFor(locale)
-                isAvailable = true
-                waiting?.invoke()
-                waiting = null
-                return
+                return true
             }
         }
-        Log.w(TAG, "Speech engine has no usable voice")
-        noVoice()
+        return false
     }
 
     private fun noVoice() {
@@ -138,7 +155,13 @@ class VoiceManager(private val context: Context, private val onNoVoice: () -> Un
     private fun whenReady(say: () -> Unit) {
         start()
         when {
-            isAvailable -> say()
+            isAvailable -> {
+                // Kept as it was if the engine has nothing for the new language: a voice in the
+                // old one says more than none.
+                val engine = tts
+                if (engine != null && context.resources.configuration.locales[0] != chosenFor) chooseLanguage(engine)
+                say()
+            }
             !hasNoVoice -> waiting = say
         }
     }
