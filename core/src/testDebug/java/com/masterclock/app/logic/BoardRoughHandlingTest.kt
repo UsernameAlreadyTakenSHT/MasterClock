@@ -233,6 +233,29 @@ class BoardRoughHandlingTest {
     }
 
     @Test
+    fun `a DGT that lost a square is asked for its position, and its answer puts the game right`() {
+        val listener = BoardListener(DgtProtocol)
+        fun hear(vararg messages: ByteArray) = messages.flatMap { listener.hear(it) }
+
+        // A game played cleanly asks for nothing.
+        assertEquals(listOf("e2e4"), hear(dump, u("e2."), u("e4P")))
+        assertTrue(listener.asked.isEmpty())
+        // Black's lift lost: a pawn on e7 and on e5. The put-down names no move, and the board is asked.
+        assertEquals(emptyList<String>(), hear(u("e5p")))
+        assertEquals(1, listener.asked.size)
+        assertTrue(DgtProtocol.positionRequest.contentEquals(listener.asked.single()))
+        // What it answers is the board as it stands, and the move is heard, as the next one is.
+        assertEquals(listOf("e7e5"), hear(SimulatedBoard.frameOf(DgtProtocol, e4e5)))
+        assertEquals(listOf("g1f3"), hear(u("g1."), u("f3N")))
+        assertEquals(1, listener.asked.size)
+        // A make that sends its whole board each time has nothing to be asked.
+        val whole = BoardListener(ChessnutProtocol)
+        listOf(start, start.with("g1."), start.with("g1.", "e2."), start.with("g1.", "e2.", "e4P"))
+            .forEach { whole.hear(SimulatedBoard.frameOf(ChessnutProtocol, it)) }
+        assertTrue(whole.asked.isEmpty())
+    }
+
+    @Test
     fun `a DGT played from the other side is read the right way round`() {
         // Every square on the far side: the dump is the starting position turned, and each change
         // after it names a square in the board's numbering, not the players'.

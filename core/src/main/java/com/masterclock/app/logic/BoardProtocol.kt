@@ -113,6 +113,13 @@ interface BoardProtocol {
      * it acknowledges every move, and a board that gets no answer stops sending.
      */
     fun replyTo(payload: ByteArray): ByteArray? = null
+
+    /**
+     * What to write for the board to say again where every piece stands, for a make that otherwise
+     * names one square at a time. Null for the makes that send the whole board at each change:
+     * their next report is that already.
+     */
+    val positionRequest: ByteArray? get() = null
 }
 
 /** What one payload from a board turned out to be. */
@@ -209,6 +216,19 @@ class BoardMoveTracker(
     /** The position before [previousMove], for a piece that goes on from where that move ended. */
     private var beforePrevious: BoardPosition? = null
 
+    private var lostTrack = false
+
+    /**
+     * Whether the board should be asked where its pieces are, once per time it comes true.
+     *
+     * A make that names one square at a time never restates the others, so one message lost on the
+     * link left a pawn on two squares or on none, here and nowhere else. Every comparison after it
+     * failed, and the board gave no move until it was reconnected. A piece put down that names no
+     * move is how that shows; it is also a knight being straightened while a pawn is played, where
+     * the answer changes nothing.
+     */
+    fun takeLostTrack(): Boolean = lostTrack.also { lostTrack = false }
+
     /** Whether a tag-reading board still needs the pieces set up before it can be understood. */
     val needsCalibration: Boolean get() = !calibration.isCalibrated
 
@@ -233,7 +253,11 @@ class BoardMoveTracker(
                 squares[report.squareIndex] = report.piece
                 val next = BoardPosition(String(squares))
                 seen = next
-                applyPosition(upright(BoardReport.Position(next, seenMayBeTurned)))
+                val moves = applyPosition(upright(BoardReport.Position(next, seenMayBeTurned)))
+                // A piece put down, no move in it, and the board not as it was: either hands are
+                // still at work, or one of these messages was lost. See takeLostTrack.
+                if (moves.isEmpty() && report.piece != BoardPosition.EMPTY && current != settled) lostTrack = true
+                moves
             }
         }
     }
@@ -395,6 +419,7 @@ class BoardMoveTracker(
         captureToClear = null
         previousMove = null
         beforePrevious = null
+        lostTrack = false
         // A different set of pieces may be on the next board, so the learned tags go too.
         calibration.reset()
     }

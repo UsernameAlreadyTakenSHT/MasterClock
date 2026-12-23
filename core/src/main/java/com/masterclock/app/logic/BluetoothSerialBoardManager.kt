@@ -241,6 +241,10 @@ class BluetoothSerialBoardManager(private val context: Context) {
             val reports = payloads.map { protocol.decode(it) }
             reports.filterIsInstance<BoardReport.Raw>().lastOrNull()?.let { _lastMove.value = it.hex }
             val moves = reports.flatMap { session.tracker.onReport(it) }
+            if (session.tracker.takeLostTrack()) protocol.positionRequest?.let { request ->
+                val sent = runCatching { opened.outputStream.write(request); opened.outputStream.flush() }.isSuccess
+                frameLog?.record(if (sent) BoardFrameLog.Direction.TO_BOARD else BoardFrameLog.Direction.NOT_SENT, "BT-serial", protocol.name, request)
+            }
             // The hint disappears the moment the board has been shown its pieces, which is the only
             // feedback the player gets that the setup worked.
             _needsCalibration.value = protocol.needsPieceCalibration && session.tracker.needsCalibration

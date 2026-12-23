@@ -202,6 +202,10 @@ class BoardListener(private val protocol: BoardProtocol) {
     /** The moves [chunk] completes, most often none. */
     fun hear(chunk: ByteArray): List<String> =
         (assembler?.offer(chunk) ?: listOf(chunk)).flatMap { tracker.onReport(protocol.decode(it)) }
+            .also { if (tracker.takeLostTrack()) protocol.positionRequest?.let { request -> asked += request } }
+
+    /** What the board was written to, as the links write it: a request to say its position again. */
+    val asked = mutableListOf<ByteArray>()
 }
 
 /**

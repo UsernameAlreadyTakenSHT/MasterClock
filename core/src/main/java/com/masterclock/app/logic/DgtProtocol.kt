@@ -33,6 +33,12 @@ object DgtProtocol : BoardProtocol {
      */
     override val initCommand = byteArrayOf(SEND_RESET, SEND_BOARD, SEND_UPDATE_BOARD)
 
+    /**
+     * The dump alone, which leaves the board in the mode it is in. Asked for when a piece put down
+     * names no move; see [BoardMoveTracker.takeLostTrack].
+     */
+    override val positionRequest: ByteArray get() = byteArrayOf(SEND_BOARD)
+
     /** DGT's own boards run at 9600, which is why that is this app's default. */
     override val usbBaudRate = 9600
 

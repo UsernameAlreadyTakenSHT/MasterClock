@@ -337,6 +337,11 @@ class UsbBoardManager(private val context: Context) {
                 val reports = payloads.map { protocol.decode(it) }
                 reports.filterIsInstance<BoardReport.Raw>().lastOrNull()?.let { _lastMove.value = it.hex }
                 val moves = reports.flatMap { tracker.onReport(it) }
+                if (tracker.takeLostTrack()) protocol.positionRequest?.let { request ->
+                    val out = claimedInterface?.findEndpoint(UsbConstants.USB_DIR_OUT)
+                    val sent = out != null && connection.bulkTransfer(out, request, request.size, CONTROL_TRANSFER_TIMEOUT_MS) >= 0
+                    frameLog?.record(if (sent) BoardFrameLog.Direction.TO_BOARD else BoardFrameLog.Direction.NOT_SENT, "USB", protocol.name, request)
+                }
                 // The hint disappears the moment the board has been shown its pieces, which is the
                 // only feedback the player gets that the setup worked.
                 _needsCalibration.value = protocol.needsPieceCalibration && tracker.needsCalibration
