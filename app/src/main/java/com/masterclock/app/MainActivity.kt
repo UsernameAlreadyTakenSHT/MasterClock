@@ -319,7 +319,13 @@ class MainActivity : ComponentActivity() {
                     val includeLogs = shouldIncludeLogs
                     // Assembled off the main thread from the ViewModel, once its stored state is in;
                     // see exportSnapshot. It read the composition's copies, which are defaults until then.
-                    scope.launch(Dispatchers.IO) {
+                    // On the ViewModel's scope and with the application's resolver, as the imports
+                    // are: on the screen's, a recreation while it wrote -- the theme changing, the
+                    // phone turned -- cancelled it, the cancellation was taken for a failure, and
+                    // the document was deleted with no message. One chosen to be overwritten was an
+                    // earlier export, and it went with it.
+                    val app = context.applicationContext
+                    timerViewModel.viewModelScope.launch(Dispatchers.IO) {
                         // Whether this export opened the document for writing. A failure before then
                         // wrote nothing, and the document may be an earlier export the user chose to
                         // overwrite: removing it on every failure lost that one too.
@@ -328,17 +334,19 @@ class MainActivity : ComponentActivity() {
                             // Refused past what the import reads; see encodeSharePackage.
                             val bytes = encodeSharePackage(sharePackageOf(timerViewModel.exportSnapshot(), includeLogs))
                             opened = true
-                            context.contentResolver.openOutputStream(it)?.use { stream ->
+                            app.contentResolver.openOutputStream(it)?.use { stream ->
                                 stream.write(bytes)
                             } ?: error("No output stream for $it")
                         }
                         written.exceptionOrNull()?.let { e ->
+                            // The app closed for good: not a failure, and nothing to tell anyone.
+                            if (e is CancellationException) throw e
                             Log.w("MainActivity", "Failed to export settings file", e)
-                            if (opened) deletePartialExport(context, it) else deleteIfEmpty(context, it)
+                            if (opened) deletePartialExport(app, it) else deleteIfEmpty(app, it)
                         }
                         withContext(Dispatchers.Main) {
                             Toast.makeText(
-                                context,
+                                app,
                                 when {
                                     written.isSuccess -> exportOkText
                                     written.exceptionOrNull() is ImportTooLargeException -> exportTooLargeText
@@ -353,7 +361,9 @@ class MainActivity : ComponentActivity() {
 
             val mediaExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
                 uri?.let {
-                    scope.launch(Dispatchers.IO) {
+                    // See the settings export: kept past the screen that asked for it.
+                    val app = context.applicationContext
+                    timerViewModel.viewModelScope.launch(Dispatchers.IO) {
                         // See the settings export: only a document this export opened is removed.
                         var opened = false
                         try {
@@ -362,13 +372,13 @@ class MainActivity : ComponentActivity() {
                             // Read from the store rather than from an Omni ViewModel, which need not
                             // exist yet and would hold the defaults until its own load finished.
                             // Every Omni edit is written there as it is made.
-                            val omni = SettingsRepository(context).omniSettingsFlow.first()
-                            val media = ZipBackupManager.mediaFilesToBackUp(context.filesDir, snapshot.settings.notebookNotes)
+                            val omni = SettingsRepository(app).omniSettingsFlow.first()
+                            val media = ZipBackupManager.mediaFilesToBackUp(app.filesDir, snapshot.settings.notebookNotes)
                             // Written straight to the destination. It used to be built in the cache
                             // and copied, and a provider returning no stream was reported as a
                             // successful backup.
                             opened = true
-                            context.contentResolver.openOutputStream(it)?.use { output ->
+                            app.contentResolver.openOutputStream(it)?.use { output ->
                                 ZipBackupManager.writeFullBackup(
                                     output = output,
                                     settings = snapshot.settings,
@@ -380,15 +390,17 @@ class MainActivity : ComponentActivity() {
                                 )
                             } ?: error("No output stream for $it")
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(context, backupOkText, Toast.LENGTH_SHORT).show()
+                                Toast.makeText(app, backupOkText, Toast.LENGTH_SHORT).show()
                             }
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
                             // The message used to be shown to the user; it is a Java exception
                             // string, always in English and rarely about anything they can act on.
                             Log.w("MainActivity", "Failed to export backup archive", e)
-                            if (opened) deletePartialExport(context, it) else deleteIfEmpty(context, it)
+                            if (opened) deletePartialExport(app, it) else deleteIfEmpty(app, it)
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(context, if (e is ZipBackupTooLargeException) backupTooLargeText else exportFailedText, Toast.LENGTH_LONG).show()
+                                Toast.makeText(app, if (e is ZipBackupTooLargeException) backupTooLargeText else exportFailedText, Toast.LENGTH_LONG).show()
                             }
                         }
                     }
