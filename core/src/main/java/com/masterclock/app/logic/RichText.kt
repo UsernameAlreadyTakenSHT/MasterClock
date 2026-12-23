@@ -411,6 +411,7 @@ fun RichText.listToggled(selectionStart: Int, selectionEnd: Int, kind: ListKind)
     fun lineAt(s: Int) = text.substring(s, text.indexOf('\n', s).let { if (it < 0) text.length else it })
     val allAlready = starts.all { kind.matches(listPrefixOf(lineAt(it))) }
     var cursorShift = 0
+    var endShift = 0
     var number = if (kind == ListKind.NUMBERED && starts.first() > 0) {
         val above = text.substring(text.lastIndexOf('\n', starts.first() - 2) + 1, starts.first() - 1)
         (listPrefixOf(above)?.takeIf { it.first().isDigit() }?.dropLast(2)?.toIntOrNull() ?: 0) + 1
@@ -432,7 +433,11 @@ fun RichText.listToggled(selectionStart: Int, selectionEnd: Int, kind: ListKind)
         }
         added[i] = mark
         shift += mark.length - removed[i]
-        if (s <= selectionStart) cursorShift += mark.length - removed[i]
+        // Only what stood before the cursor moves it. A cursor before its line's mark, or inside
+        // it, lost the mark's whole length when the mark went: from the head of "• cd" it landed
+        // two characters up the line above.
+        if (s <= selectionStart) cursorShift += mark.length - minOf(removed[i], selectionStart - s)
+        if (s <= selectionEnd) endShift += mark.length - minOf(removed[i], selectionEnd - s)
     }
     val c = charStylesOf(this)
     val newText = StringBuilder(text.length + shift)
@@ -453,7 +458,7 @@ fun RichText.listToggled(selectionStart: Int, selectionEnd: Int, kind: ListKind)
     keep(text.length)
     val rich = RichText(newText.toString(), spansOf(styles, colors))
     val start = (selectionStart + cursorShift).coerceIn(0, rich.text.length)
-    val end = (selectionEnd + shift).coerceIn(start, rich.text.length)
+    val end = (selectionEnd + endShift).coerceIn(start, rich.text.length)
     return RichEdit(rich, start, end)
 }
 

@@ -149,6 +149,27 @@ class RichTextTest {
     }
 
     @Test
+    fun `a mark taken off leaves the cursor on its own line`() {
+        // At the head of the line, before the mark: it went to between the a and the b.
+        val head = RichText("ab\n• cd").listToggled(3, 3, ListKind.BULLET)
+        assertEquals("ab\ncd", head.rich.text)
+        assertEquals(3, head.selectionStart)
+        assertEquals(3, head.selectionEnd)
+        // Inside the mark, and after it.
+        assertEquals(3, RichText("ab\n• cd").listToggled(4, 4, ListKind.BULLET).selectionStart)
+        assertEquals(4, RichText("ab\n• cd").listToggled(6, 6, ListKind.BULLET).selectionStart)
+        // A mark changed for a longer one: the cursor before it ends after the new one.
+        assertEquals(6, RichText("ab\n• cd").listToggled(3, 3, ListKind.NUMBERED).selectionStart)
+        // A selection ending inside the last line's mark ends at that line's head.
+        val two = RichText("• ab\n• cd").listToggled(2, 6, ListKind.BULLET)
+        assertEquals("ab\ncd", two.rich.text)
+        assertEquals(0, two.selectionStart)
+        assertEquals(3, two.selectionEnd)
+        // And a mark put on still carries the cursor with it.
+        assertEquals(5, RichText("ab\ncd").listToggled(3, 3, ListKind.BULLET).selectionStart)
+    }
+
+    @Test
     fun `enter goes on with the list, and on an empty item ends it`() {
         val numbered = RichText("1. e4\n")
         val next = numbered.listContinued(6)!!
