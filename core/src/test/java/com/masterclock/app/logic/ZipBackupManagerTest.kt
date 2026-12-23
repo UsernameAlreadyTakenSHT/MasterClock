@@ -295,6 +295,32 @@ class ZipBackupManagerTest {
     }
 
     @Test
+    fun `an archive that breaks off half-way leaves no media behind`() {
+        val source = sandbox()
+        val notes = mediaNotes(source)
+        // Bytes that do not compress, so that cutting the file short cuts the entries' own data.
+        val noise = java.util.Random(7)
+        File(source, "audio_a1.mp4").writeBytes(ByteArray(40_000).also(noise::nextBytes))
+        File(source, "shares/image_b2.jpg").writeBytes(ByteArray(40_000).also(noise::nextBytes))
+        File(source, "shares/video_c3.mp4").writeBytes(ByteArray(40_000).also(noise::nextBytes))
+        val whole = backUp(source, notes)
+        val pkg = ZipBackupManager.extractBackup(whole)
+        val target = sandbox()
+        val destinations = ZipBackupManager.mediaDestinations(target, pkg.settings.notebookNotes)
+        val staging = File(target, "restore_staging")
+
+        // Wherever it breaks off: in the first file, between two, in the last.
+        for (kept in listOf(0.3, 0.5, 0.7, 0.9)) {
+            val cut = whole.readBytes().let { it.copyOf((it.size * kept).toInt()) }
+            assertTrue("cut at $kept was read as a whole archive", runCatching {
+                ZipBackupManager.restoreMedia(open = { cut.inputStream() }, destinations = destinations, stagingDir = staging)
+            }.isFailure)
+            assertEquals("cut at $kept left media in place", emptyList<File>(), destinations.values.filter { it.exists() })
+            assertFalse("cut at $kept left its staging", staging.exists())
+        }
+    }
+
+    @Test
     fun `a restore never overwrites a file the device already has`() {
         val source = sandbox()
         File(source, "audio_a1.mp4").writeBytes(text("from the backup"))
