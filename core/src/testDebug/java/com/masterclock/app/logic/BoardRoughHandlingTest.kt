@@ -63,6 +63,35 @@ class BoardRoughHandlingTest {
     }
 
     @Test
+    fun `two players with a piece in the air at once are two moves, and the game goes on`() {
+        val knightUp = e4e5.with("g1.")
+        val nf3 = e4e5.with("g1.", "f3N")
+        // Black's pawn is lifted before White's is down: no report shows 1.e4 alone. Nothing was
+        // heard from there to the end of the game.
+        assertEquals(
+            listOf("e2e4", "e7e5", "g1f3"),
+            seen(start, start.with("e2."), start.with("e2.", "e7."), e4.with("e7."), e4e5, knightUp, nf3),
+        )
+        // Later in the game it is the last move told that says whose the first is: Black's here.
+        assertEquals(
+            listOf("e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "g8f6"),
+            seen(
+                start, e4, e4e5, nf3, nf3.with("b8."), nf3.with("b8.", "f1."), nf3.with("b8.", "f1.", "c4B"),
+                nf3.with("b8.", "f1.", "c4B", "c6n"), nf3.with("b8.", "f1.", "c4B", "c6n", "g8."),
+                nf3.with("b8.", "f1.", "c4B", "c6n", "g8.", "f6n"),
+            ),
+        )
+        // A piece taken by the reply before it was ever seen where it went: nothing says where
+        // that was, and nothing is named.
+        assertEquals(
+            listOf("e2e4", "e7e5"),
+            seen(start, e4, e4e5, e4e5.with("d2."), e4e5.with("d2.", "e5."), e4e5.with("d2.", "e5.", "d4p")),
+        )
+        // Two moves by one side are not a game being played, and are named as nothing.
+        assertEquals(emptyList<String>(), seen(start, start.with("e2.", "d2."), start.with("e2.", "d2.", "e4P", "d4P")))
+    }
+
+    @Test
     fun `an en passant is still read, and only an en passant`() {
         val before = BoardPosition("....k..." + "........".repeat(2) + "...pP..." + "........".repeat(3) + "....K...")
         // The capturing pawn lands, then the captured one comes off -- or both leave before it lands.

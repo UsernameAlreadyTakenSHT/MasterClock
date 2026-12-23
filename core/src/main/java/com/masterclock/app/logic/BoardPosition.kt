@@ -146,6 +146,41 @@ object BoardDiffer {
         return if (isPawn && before[to] == BoardPosition.EMPTY) squareOf("${move[2]}${move[1]}") else null
     }
 
+    /**
+     * The position between [before] and [after] when they are two moves apart, one by each side:
+     * the first player's piece still in the air as the second lifted theirs, which no report
+     * showed as a move of its own. [whiteFirst] says whose the first is.
+     *
+     * Only where there is one such reading, both halves being moves [moveBetween] names, by pieces
+     * of opposite sides it can name. Anything else stays unnamed, as before.
+     */
+    fun midwayBetween(before: BoardPosition, after: BoardPosition, whiteFirst: Boolean): BoardPosition? {
+        val changed = (0 until BoardPosition.SQUARE_COUNT).filter { before[it] != after[it] }
+        // Two quiet moves change four squares, two captures three; a castle or an en passant among
+        // them a few more. Past that it is a board being set up, not a game.
+        if (changed.size !in 3..7) return null
+        val found = mutableSetOf<String>()
+        for (from in changed) {
+            val piece = before[from]
+            if (!piece.isLetter() || piece.isUpperCase() != whiteFirst) continue
+            for (to in changed) {
+                // Where the piece still stands at the end. The differ knows no rule of the game, so
+                // without this a knight lifted from b8 "went" to whatever square the other side's
+                // bishop then landed on, and was taken there. The price is the first piece taken
+                // by the reply before any report: that one is still named as nothing.
+                if (to == from || after[to] != piece) continue
+                val squares = before.squares.toCharArray()
+                squares[from] = BoardPosition.EMPTY
+                squares[to] = piece
+                val midway = BoardPosition(String(squares))
+                if (moveBetween(before, midway) == null) continue
+                val second = moveBetween(midway, after) ?: continue
+                val reply = midway[squareOf(second.substring(0, 2))]
+                if (reply.isLetter() && reply.isUpperCase() != whiteFirst) found += midway.squares
+            }
+        }
+        return found.singleOrNull()?.let { BoardPosition(it) }
+    }
 
     fun moveBetween(before: BoardPosition, after: BoardPosition): String? {
         val changed = (0 until BoardPosition.SQUARE_COUNT).filter { before[it] != after[it] }

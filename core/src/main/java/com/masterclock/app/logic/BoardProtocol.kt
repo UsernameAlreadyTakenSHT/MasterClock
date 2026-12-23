@@ -314,7 +314,15 @@ class BoardMoveTracker(
             settled = position
             return emptyList()
         }
-        val move = BoardDiffer.moveBetween(from, position) ?: return emptyList()
+        val move = BoardDiffer.moveBetween(from, position) ?: run {
+            // Two moves at once: the second player's piece was in the air before the first had put
+            // theirs down, so no report ever showed the first move alone. The baseline stayed two
+            // moves behind, nothing compared with it was a move, and the board gave none until the
+            // pieces were set up again. Told one after the other, where they can be told apart.
+            val whiteFirst = whoseMove(from) ?: return emptyList()
+            val midway = BoardDiffer.midwayBetween(from, position, whiteFirst) ?: return emptyList()
+            return applyPosition(midway) + applyPosition(position)
+        }
         settled = position
         if (move == secondHalf) {
             secondHalf = null
@@ -351,6 +359,18 @@ class BoardMoveTracker(
         previousMoveAt = at
         captureToClear = BoardDiffer.capturedEnPassantBy(move, from)
         return listOf(move)
+    }
+
+    /**
+     * Whether the move after [from] is White's, as far as this can tell: the other side's from the
+     * last move told, and White's from the pieces set up. Null where neither says.
+     */
+    private fun whoseMove(from: BoardPosition): Boolean? {
+        val last = previousMove
+        if (last == null) return if (from == BoardPosition.STARTING) true else null
+        if (last.length < 4 || last[2] !in 'a'..'h' || last[3] !in '1'..'8') return null
+        val mover = from[('8' - last[3]) * 8 + (last[2] - 'a')]
+        return if (mover.isLetter()) !mover.isUpperCase() else null
     }
 
     private fun isPromotionCompleted(before: BoardPosition, after: BoardPosition): Boolean {
