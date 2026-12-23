@@ -86,7 +86,17 @@ fun QRReceiveScreen(
                         
                         val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
                         cameraProviderFuture.addListener({
-                            val provider = cameraProviderFuture.get()
+                            // CameraX that could not start -- a camera switched off by the device's
+                            // policy, a camera service that is down -- hands its failure over here,
+                            // thrown by get(). Outside any try it closed the app, where the screen
+                            // has a sentence for exactly this.
+                            val provider = try {
+                                cameraProviderFuture.get()
+                            } catch (e: Exception) {
+                                Log.e("QRReceiveScreen", "Camera could not be initialised", e)
+                                cameraFailed = true
+                                return@addListener
+                            }
                             // The provider arrives asynchronously, so the screen can have been left
                             // -- or a code already read -- by the time it does. Binding then would
                             // open a camera that nothing is left to close.
