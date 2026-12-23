@@ -23,7 +23,10 @@ data class MoveDuration(
     val moveNotation: String? = null,
 )
 
-data class ModeTally(val mode: TimerMode, val games: Int)
+data class ModeTally(val mode: TimerMode, val games: Int, val staircase: Boolean = false) {
+    /** The mode as the settings name it: Staircase is stored as Fast Move's SHRINK and has its own name. */
+    val name: String get() = if (staircase) "Staircase" else mode.displayName()
+}
 
 data class GameStatistics(
     val gamesPlayed: Int,
@@ -159,9 +162,12 @@ private fun median(sorted: List<Long>): Long {
 }
 
 private fun modeTallies(history: List<GameLog>): List<ModeTally> = history
+    // Staircase apart from Fast Move: stored as one of its variants, its games were counted, and
+    // named, as Fast Move's.
     .groupingBy { log ->
-        if (log.settings.differentSettingsPerPlayer) log.settings.p1Custom.mode else log.settings.main.mode
+        val played = if (log.settings.differentSettingsPerPlayer) log.settings.p1Custom else log.settings.main
+        played.mode to played.isStaircase
     }
     .eachCount()
-    .map { ModeTally(it.key, it.value) }
+    .map { ModeTally(it.key.first, it.value, staircase = it.key.second) }
     .sortedByDescending { it.games }

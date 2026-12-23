@@ -291,4 +291,15 @@ class GameStatisticsTest {
         assertEquals(2, stats.perMode.first().games)
         assertEquals(2, stats.perMode.size)
     }
+
+    @Test
+    fun `Staircase is tallied under its own name, apart from Fast Move`() {
+        val start = listOf(GameEvent(timestamp = 0, eventType = "START"))
+        val fast = log(start, mode = TimerMode.FAST_MOVE)
+        val stair = fast.copy(settings = fast.settings.copy(main = fast.settings.main.copy(fastMoveMode = FastMoveType.SHRINK)))
+        assertFalse(fast.settings.main.isStaircase)
+        val stats = computeStatistics(listOf(stair, fast, stair))
+
+        assertEquals(listOf("Staircase" to 2, TimerMode.FAST_MOVE.displayName() to 1), stats.perMode.map { it.name to it.games })
+    }
 }

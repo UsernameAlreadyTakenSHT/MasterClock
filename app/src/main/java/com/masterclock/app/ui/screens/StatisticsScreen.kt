@@ -249,7 +249,7 @@ fun StatisticsScreen(history: List<GameLog>, historyLoaded: Boolean, timePadding
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            tally.mode.displayName(),
+                            tally.name,
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.weight(1f),
                         )
