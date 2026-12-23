@@ -121,7 +121,18 @@ class BluetoothSerialBoardManager(private val context: Context) {
             _connectionState.value = ConnectionState.Error(BoardError.CONNECT_PERMISSION)
             return
         }
-        val device = adapter?.bondedDevices.orEmpty().firstOrNull { it.address == candidateId }
+        // Said before the list of paired boards is read: with Bluetooth off that list comes back
+        // empty, and a board still paired was reported as no longer being.
+        val bluetooth = adapter
+        if (bluetooth == null) {
+            _connectionState.value = ConnectionState.Error(BoardError.NO_BLUETOOTH)
+            return
+        }
+        if (!bluetooth.isEnabled) {
+            _connectionState.value = ConnectionState.Error(BoardError.BLUETOOTH_OFF)
+            return
+        }
+        val device = bluetooth.bondedDevices.orEmpty().firstOrNull { it.address == candidateId }
         if (device == null) {
             _connectionState.value = ConnectionState.Error(BoardError.NOT_PAIRED)
             return
