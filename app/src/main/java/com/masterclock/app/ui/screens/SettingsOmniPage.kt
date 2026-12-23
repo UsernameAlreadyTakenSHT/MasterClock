@@ -740,7 +740,9 @@ fun StepPhases(settings: OmniSettings, onSettingsChanged: (OmniSettings) -> Unit
         
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val totalPhasesMs = phases.sumOf { it.durationMs }
-            val isOverTime = totalPhasesMs > currentTurn.durationMs
+            // As validatePhases reads it: with the turn clock off the turn has no length to run past,
+            // and the card warned of a limit the wizard no longer shows.
+            val isOverTime = settings.useTurnClock && totalPhasesMs > currentTurn.durationMs
             
             if (isOverTime) {
                 Card(
