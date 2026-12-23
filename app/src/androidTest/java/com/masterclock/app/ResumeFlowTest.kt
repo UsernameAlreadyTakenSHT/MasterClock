@@ -155,6 +155,45 @@ class ResumeFlowTest {
         second.close()
     }
 
+    /**
+     * Berserk is taken before the first press, so on a clock nobody has started: the save it wrote
+     * replaced the interrupted game still on offer, as the first press of a new game once did.
+     */
+    @Test
+    fun aBerserkBeforeTheFirstPressLeavesTheInterruptedGameOnOffer() {
+        assumeTrue(FlavorConfig.hasArbitre() && FlavorConfig.hasFullSettingsTabs())
+        val first = ActivityScenario.launch(MainActivity::class.java)
+        val before = viewModelOf(first)
+        rule.waitUntil(TIMEOUT_MS) { before.isReady.value }
+        first.onActivity {
+            before.resetAllSettings()
+            before.updateSettings(before.settings.value.copy(
+                allowBerserk = true,
+                main = com.masterclock.app.logic.PlayerSettings(mode = com.masterclock.app.logic.TimerMode.SUDDEN_DEATH, initialTimeMs = 300_000),
+            ))
+            before.reset()
+        }
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(hasContentDescription(say(R.string.timer_start))).fetchSemanticsNodes().isNotEmpty() }
+        tap(R.string.timer_start)
+        rule.waitUntil(TIMEOUT_MS) { before.uiState.value.activePlayer == 1 }
+        tap(R.string.timer_pause)
+        rule.waitUntil(TIMEOUT_MS) { before.hasSavedClock.value }
+        first.close()
+
+        val second = ActivityScenario.launch(MainActivity::class.java)
+        val after = viewModelOf(second)
+        rule.waitUntil(TIMEOUT_MS) { after.isReady.value && after.hasSavedClock.value }
+        val saved = runBlocking { GameDatabase.getDatabase(app).gameLogDao().getSavedClock() }
+        second.onActivity { after.berserk(1) }
+        // Or the test would pass on a Berserk that was refused.
+        assertTrue("the Berserk was not taken", after.uiState.value.players[0].hasBerserked)
+        Thread.sleep(1_500)
+
+        val still = runBlocking { GameDatabase.getDatabase(app).gameLogDao().getSavedClock() }
+        assertEquals(saved?.timestamp, still?.timestamp)
+        second.close()
+    }
+
     private companion object {
         const val RESUME_TOLERANCE_MS = 1_000L
         const val TIMEOUT_MS = 10_000L
