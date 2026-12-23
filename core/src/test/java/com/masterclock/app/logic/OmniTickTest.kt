@@ -22,6 +22,20 @@ class OmniTickTest {
     private fun running(s: OmniSettings) = createInitialOmniState(s).copy(isRunning = true, hasStarted = true)
 
     @Test
+    fun `only a clock that counts asks for the fast tick`() {
+        val s = settings(turnMs = 8_000)
+        val last = running(s).copy(currentTurnTimeMs = 8_000, currentPhaseTimeMs = 0)
+        assertTrue(omniNeedsFastTick(last, s))
+        // Switched off, the turn clock stands at its eight seconds and counts nothing.
+        assertFalse(omniNeedsFastTick(last, s.copy(useTurnClock = false)))
+        assertFalse(omniNeedsFastTick(last.copy(currentTurnTimeMs = 0), s))
+        assertFalse(omniNeedsFastTick(last.copy(currentTurnTimeMs = 10_000), s))
+        val phase = last.copy(currentTurnTimeMs = minute, currentPhaseTimeMs = 5_000)
+        assertTrue(omniNeedsFastTick(phase, s.copy(usePhaseClock = true)))
+        assertFalse(omniNeedsFastTick(phase, s.copy(usePhaseClock = false)))
+    }
+
+    @Test
     fun `the launch countdown holds every clock`() {
         val s = settings()
         val launching = running(s).copy(isLaunching = true, launchTimeRemainingMs = 1_000)

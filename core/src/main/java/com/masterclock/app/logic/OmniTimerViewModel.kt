@@ -702,6 +702,15 @@ internal fun computeOmniTick(state: OmniState, delta: Long, settings: OmniSettin
     return OmniTick(newState, sounds)
 }
 
+/**
+ * Whether a clock on show is in its last ten seconds, where it counts in hundredths. Neither clock
+ * counts when it is switched off: a turn clock left off stands at the length its turn was given,
+ * and one given under ten seconds held the ticker at a hundred frames a second for the whole turn.
+ */
+internal fun omniNeedsFastTick(state: OmniState, settings: OmniSettings): Boolean =
+    (settings.useTurnClock && state.currentTurnTimeMs in 1 until 10_000) ||
+        (settings.usePhaseClock && state.currentPhaseTimeMs in 1 until 10_000)
+
 class OmniTimerViewModel(application: Application) : AndroidViewModel(application) {
     private val settingsRepo = SettingsRepository(application)
     private val soundManager = SoundManager(application)
@@ -834,10 +843,8 @@ class OmniTimerViewModel(application: Application) : AndroidViewModel(applicatio
                     // The fast tick is for a clock in its last ten seconds. A clock frozen at zero,
                     // waiting for Next, has nothing left to show -- with no cutoff that is the
                     // normal end of a turn, and it held the ticker at 100 frames a second until
-                    // someone tapped. The phase clock only counts when it is in use.
-                    val needsFastTick = state.currentTurnTimeMs in 1 until 10_000 ||
-                        (settings.usePhaseClock && state.currentPhaseTimeMs in 1 until 10_000)
-                    val delayMs = if (needsFastTick) 10L else 100L
+                    // someone tapped.
+                    val delayMs = if (omniNeedsFastTick(state, settings)) 10L else 100L
 
                     delay(delayMs.milliseconds)
                     val now = SystemClock.elapsedRealtime()
