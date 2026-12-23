@@ -259,10 +259,11 @@ English and in translation, a `values-XX` folder beside each source — see
 
 The source in `values/` is **American** English. `values-en-rGB`, in `app/src/main`,
 `app/src/complete` and `paper`, holds only the strings British writes differently (colour,
-behaviour, licence, centre, grey, and draughts for checkers), so a string written or reworded with
-one of those words needs its line there in the same commit, and a string removed loses it —
-`TranslationsTest` fails on the second, nothing on the first. Comments, identifiers and the
-changelog's prose are not held to either spelling.
+behaviour, licence, centre, grey, the -ise of a verb where American has -ize, speciality, and
+draughts for checkers), so a string written or reworded with one of those words needs its line
+there in the same commit, and a string removed loses it — `TranslationsTest` fails on the second,
+nothing on the first. Comments, identifiers and the changelog's prose are not held to either
+spelling.
 
 Comments explain *why*, not what. The codebase is dense with rationale for decisions that look
 arbitrary; match that, and prefer amending a stale comment to leaving it beside changed code.
