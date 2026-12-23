@@ -83,6 +83,26 @@ class BoardFlowTest {
     }
 
     @Test
+    fun aPieceMovedOnceTheFlagIsDownIsNobodysMove() {
+        settings { it.copy(autoSwitchOnBoardMove = true, main = com.masterclock.app.logic.PlayerSettings(mode = TimerMode.SUDDEN_DEATH, initialTimeMs = 1_000)) }
+        rule.runOnUiThread { viewModel.reset() }
+        startTheClock()
+        rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.players.any { it.isOutOfTime } }
+        val mover = viewModel.uiState.value.activePlayer
+        val played = viewModel.uiState.value.players.map { it.moveCount }
+
+        // The pieces going back in the box.
+        board("e2e4")
+        board("g8f6")
+        rule.waitForIdle()
+
+        assertEquals("a piece moved after the flag passed the turn", mover, viewModel.uiState.value.activePlayer)
+        assertEquals("a piece moved after the flag was counted as a move", played, viewModel.uiState.value.players.map { it.moveCount })
+        endTheGameAndWaitFor { viewModel.gameHistory.value.isNotEmpty() }
+        assertTrue("a piece moved after the flag is in the log as a move", events().none { it.moveNotation == "e2e4" || it.moveNotation == "g8f6" })
+    }
+
+    @Test
     fun aCastleReportedRookFirstPassesTheTurnOnceAndIsLoggedAsTheKingsMove() {
         settings { it.copy(autoSwitchOnBoardMove = true) }
         startTheClock()
