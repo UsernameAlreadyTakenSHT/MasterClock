@@ -131,6 +131,24 @@ class RichTextTest {
     }
 
     @Test
+    fun `a list made of many lines keeps each line's style on its own characters`() {
+        // One mark per line, all written in one pass: what stood after the first mark has to land
+        // where the marks before it pushed it, style and colour with it.
+        val rich = RichText("eggs\nmilk\nrice").toggled(5, 9, NoteStyle.BOLD)
+        val list = rich.listToggled(0, 14, ListKind.NUMBERED).rich
+        assertEquals("1. eggs\n2. milk\n3. rice", list.text)
+        assertTrue(list.allHave(11, 15, NoteStyle.BOLD))
+        assertFalse(list.has(8, NoteStyle.BOLD))
+        assertFalse(list.has(10, NoteStyle.BOLD))
+        assertFalse(list.has(15, NoteStyle.BOLD))
+        val plain = list.listToggled(0, list.text.length, ListKind.NUMBERED).rich
+        assertEquals("eggs\nmilk\nrice", plain.text)
+        assertTrue(plain.allHave(5, 9, NoteStyle.BOLD))
+        assertFalse(plain.has(4, NoteStyle.BOLD))
+        assertFalse(plain.has(9, NoteStyle.BOLD))
+    }
+
+    @Test
     fun `enter goes on with the list, and on an empty item ends it`() {
         val numbered = RichText("1. e4\n")
         val next = numbered.listContinued(6)!!

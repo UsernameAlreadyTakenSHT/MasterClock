@@ -410,26 +410,48 @@ fun RichText.listToggled(selectionStart: Int, selectionEnd: Int, kind: ListKind)
     val starts = lineStarts(selectionStart, selectionEnd)
     fun lineAt(s: Int) = text.substring(s, text.indexOf('\n', s).let { if (it < 0) text.length else it })
     val allAlready = starts.all { kind.matches(listPrefixOf(lineAt(it))) }
-    var rich = this
-    var shift = 0
     var cursorShift = 0
     var number = if (kind == ListKind.NUMBERED && starts.first() > 0) {
         val above = text.substring(text.lastIndexOf('\n', starts.first() - 2) + 1, starts.first() - 1)
         (listPrefixOf(above)?.takeIf { it.first().isDigit() }?.dropLast(2)?.toIntOrNull() ?: 0) + 1
     } else 1
-    for (s in starts) {
-        val at = s + shift
+    // What each line loses and gains, then the whole text written once. Each mark was put in by
+    // rebuilding the note around it -- its text, and a style and a colour for every character --
+    // so a note of a hundred thousand characters, selected whole, was rebuilt once per line: with
+    // its thousands of lines, seconds on the main thread for one press of Bullet.
+    val removed = IntArray(starts.size)
+    val added = arrayOfNulls<String>(starts.size)
+    var shift = 0
+    starts.forEachIndexed { i, s ->
         val current = listPrefixOf(lineAt(s))
-        val removed = current?.length ?: 0
-        val added = if (allAlready) "" else when (kind) {
+        removed[i] = current?.length ?: 0
+        val mark = if (allAlready) "" else when (kind) {
             ListKind.BULLET -> "$BULLET "
             ListKind.CHECKBOX -> if (current == "$CHECKBOX_DONE ") current else "$CHECKBOX_OPEN "
             ListKind.NUMBERED -> "${number++}. "
         }
-        rich = rich.replaced(at, removed, added)
-        shift += added.length - removed
-        if (s <= selectionStart) cursorShift += added.length - removed
+        added[i] = mark
+        shift += mark.length - removed[i]
+        if (s <= selectionStart) cursorShift += mark.length - removed[i]
     }
+    val c = charStylesOf(this)
+    val newText = StringBuilder(text.length + shift)
+    val styles = IntArray(text.length + shift)
+    val colors = LongArray(text.length + shift)
+    var from = 0
+    fun keep(until: Int) {
+        c.styles.copyInto(styles, newText.length, from, until)
+        c.colors.copyInto(colors, newText.length, from, until)
+        newText.append(text, from, until)
+    }
+    starts.forEachIndexed { i, s ->
+        keep(s)
+        // The mark itself unstyled, as one typed at the head of the line would be.
+        newText.append(added[i])
+        from = s + removed[i]
+    }
+    keep(text.length)
+    val rich = RichText(newText.toString(), spansOf(styles, colors))
     val start = (selectionStart + cursorShift).coerceIn(0, rich.text.length)
     val end = (selectionEnd + shift).coerceIn(start, rich.text.length)
     return RichEdit(rich, start, end)
