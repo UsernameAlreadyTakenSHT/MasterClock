@@ -1823,14 +1823,21 @@ private fun sanitizeSettingsRest(
  * the ones cut; past the ceiling, the launch-time sanitiser would otherwise cut the newest.
  */
 internal fun mergeImportedNotes(local: List<NotebookNote>, imported: List<NotebookNote>): List<NotebookNote> {
-    val present = local.mapTo(HashSet()) { it.copy(id = "") }
+    // One file under one name. An import's paths are canonical -- sanitizeImportedMediaPath writes
+    // them so -- while a note taken in this session names its file as the app's folder is handed
+    // out, /data/user/0/ where the canonical form is /data/data/. Compared as written, a backup
+    // restored in the session its photo was taken in brought the note in a second time, both
+    // naming the one file, and deleting the copy deleted the original's photo.
+    fun canonical(path: String?) = path?.let { runCatching { java.io.File(it).canonicalPath }.getOrDefault(it) }
+    fun NotebookNote.asCompared() = copy(id = "", audioPath = canonical(audioPath), imagePath = canonical(imagePath), videoPath = canonical(videoPath))
+    val present = local.mapTo(HashSet()) { it.asCompared() }
     val room = (MAX_NOTEBOOK_NOTES - local.size).coerceAtLeast(0)
     // A media file belongs to one note. An imported note naming one a note here already has -- the
     // same backup restored again after that note was edited -- kept both pointing at it, and
     // deleting either, or retaking its media, shredded the other's. The note comes in without it.
-    val owned = local.flatMapTo(HashSet()) { listOfNotNull(it.audioPath, it.imagePath, it.videoPath) }
-    fun claim(path: String?) = path?.takeIf { owned.add(it) }
-    return local + imported.filter { present.add(it.copy(id = "")) }.take(room).map { note ->
+    val owned = local.flatMapTo(HashSet()) { listOfNotNull(canonical(it.audioPath), canonical(it.imagePath), canonical(it.videoPath)) }
+    fun claim(path: String?) = path?.takeIf { owned.add(canonical(it)!!) }
+    return local + imported.filter { present.add(it.asCompared()) }.take(room).map { note ->
         note.copy(audioPath = claim(note.audioPath), imagePath = claim(note.imagePath), videoPath = claim(note.videoPath))
     }
 }

@@ -22,6 +22,21 @@ class NotebookMergeTest {
     private val voice = NotebookNote(id = "v", title = "Memo", type = NotebookNoteType.VOICE, audioPath = "/a/audio_v.mp4", timestamp = 3L)
 
     @Test
+    fun `a note whose file is named another way is the same note, and its file is claimed once`() {
+        // The same file, as the app's folder is handed out and as a backup's sanitised path has it.
+        val taken = voice.copy(audioPath = "/a/b/../audio_v.mp4")
+        val restored = voice.copy(id = "new", audioPath = "/a/audio_v.mp4")
+        assertEquals(listOf(taken), mergeImportedNotes(listOf(taken), listOf(restored)))
+
+        // Edited since the backup: it comes in as another note, and without the file the first one holds.
+        val older = restored.copy(title = "Memo, before")
+        val merged = mergeImportedNotes(listOf(taken), listOf(older))
+        assertEquals(2, merged.size)
+        assertNull(merged[1].audioPath)
+        assertEquals(taken.audioPath, merged[0].audioPath)
+    }
+
+    @Test
     fun `an import carrying no notes leaves the notebook as it was`() {
         val local = listOf(text, drawing, voice)
         assertEquals(local, mergeImportedNotes(local, emptyList()))
