@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,9 +47,9 @@ fun MoreSettingsPage(
     scope: CoroutineScope
 ) {
     val localContext = LocalContext.current
-    var showExportPopup by remember { mutableStateOf(false) }
-    var showImportPopup by remember { mutableStateOf(false) }
-    var showChangelog by remember { mutableStateOf(false) }
+    var showExportPopup by rememberSaveable { mutableStateOf(false) }
+    var showImportPopup by rememberSaveable { mutableStateOf(false) }
+    var showChangelog by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Spacer(Modifier.height(8.dp))
@@ -320,7 +321,7 @@ fun MoreSettingsPage(
                 // The copy takes seconds; a second tap meanwhile started a second copy, and the
                 // button gives no other sign that the first one is under way.
                 var apkPreparing by remember { mutableStateOf(false) }
-                var showApkFormat by remember { mutableStateOf(false) }
+                var showApkFormat by rememberSaveable { mutableStateOf(false) }
 
                 fun shareApp(asZip: Boolean) {
                     showApkFormat = false

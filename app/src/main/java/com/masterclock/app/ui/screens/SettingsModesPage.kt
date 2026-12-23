@@ -20,7 +20,7 @@ fun ModesSettingsPage(currentSettings: ChessClockSettings, onSettingsChanged: (C
     // Saveable: a theme or language change recreated the page on Player 1's tab, and the next edit
     // meant for Player 2 went to Player 1.
     var selectedPlayerTab by rememberSaveable { mutableIntStateOf(0) }
-    var showChangelog by remember { mutableStateOf(false) }
+    var showChangelog by rememberSaveable { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         if (currentSettings.differentSettingsPerPlayer) {
             PrimaryTabRow(selectedTabIndex = selectedPlayerTab, modifier = Modifier.padding(vertical = 4.dp)) {

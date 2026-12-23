@@ -659,7 +659,7 @@ fun ExportDataDialog(
     onExportAll: () -> Unit,
     onShare: (Boolean, Boolean) -> Unit
 ) {
-    var includeLogs by remember { mutableStateOf(true) }
+    var includeLogs by rememberSaveable { mutableStateOf(true) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { 
@@ -799,7 +799,7 @@ fun ColorRow(selectedColor: Long, compact: Boolean = false, onColorSelected: (Lo
         stringResource(R.string.color_green), stringResource(R.string.color_blue), stringResource(R.string.color_red), stringResource(R.string.color_yellow),
         stringResource(R.string.color_orange), stringResource(R.string.color_black), stringResource(R.string.color_grey), stringResource(R.string.color_white),
     )
-    var showPicker by remember { mutableStateOf(false) }
+    var showPicker by rememberSaveable { mutableStateOf(false) }
     // compact keeps the row narrow enough to share its line with a leading label (Omni's
     // per-player color list) instead of overflowing the last swatch off-screen.
     val pickerSize = if (compact) 32.dp else 36.dp
@@ -848,9 +848,9 @@ fun ColorRow(selectedColor: Long, compact: Boolean = false, onColorSelected: (Lo
 
 @Composable
 fun ColorPickerDialog(initialColor: Color, onDismiss: () -> Unit, onColorSelected: (Color) -> Unit) {
-    var r by remember { mutableFloatStateOf(initialColor.red) }
-    var g by remember { mutableFloatStateOf(initialColor.green) }
-    var b by remember { mutableFloatStateOf(initialColor.blue) }
+    var r by rememberSaveable { mutableFloatStateOf(initialColor.red) }
+    var g by rememberSaveable { mutableFloatStateOf(initialColor.green) }
+    var b by rememberSaveable { mutableFloatStateOf(initialColor.blue) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1453,7 +1453,7 @@ private fun CreditRow(entry: AppInfo.CreditEntry) {
 
 @Composable
 fun ChangelogCreditsDialog(onDismiss: () -> Unit) {
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf(stringResource(R.string.credits_tab_changes), stringResource(R.string.credits_tab_credits), stringResource(R.string.credits_tab_licenses))
 
     AlertDialog(

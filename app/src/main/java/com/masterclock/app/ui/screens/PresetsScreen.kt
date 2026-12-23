@@ -303,7 +303,7 @@ fun PresetCard(
 ) {
     val hasActions = onEdit != null || onDelete != null
     val manageLabel = stringResource(R.string.preset_manage_action)
-    var menuOpen by remember { mutableStateOf(false) }
+    var menuOpen by rememberSaveable { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val shape = RoundedCornerShape(12.dp)
 
