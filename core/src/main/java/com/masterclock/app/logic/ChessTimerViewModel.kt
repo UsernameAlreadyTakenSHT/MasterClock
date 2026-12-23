@@ -6018,7 +6018,14 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
                 // Persisted, not merely held. Restoring into memory alone left DataStore holding
                 // whatever the user had configured since the autosave, so the next settings edit
                 // wrote this older snapshot back over all of it.
-                settingsRepo.saveSettings(resumedSettings)
+                // Its failure is not the save's: the game is on screen by now, read whole. A disk
+                // too full for this write reached the catch below, which is for a save that cannot
+                // be read, and the save of the game being played was discarded.
+                try {
+                    settingsRepo.saveSettings(resumedSettings)
+                } catch (e: java.io.IOException) {
+                    Log.w("ChessTimerViewModel", "Resumed, but its settings could not be stored", e)
+                }
             } catch (e: Exception) {
                 // The screen closing while this read is not a save that cannot be read: it was
                 // discarded all the same.
