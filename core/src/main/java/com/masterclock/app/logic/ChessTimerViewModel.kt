@@ -3577,6 +3577,11 @@ internal fun phaseTap(state: ChessClockState, tapped: PlayerState, settings: Che
  * the pause after it, and the rest -- some nine minutes -- went nowhere, the table left several
  * phases behind. Stepped to the end of each phase and of each timed pause, every one is gone
  * through. Nothing runs while it waits for a tap, and that takes whatever is left.
+ * And the clocks whose running out ends the game for the whole table -- the move clock with a
+ * reserve, the table's countdown -- stop there: taken whole, the tick that ran one out went on
+ * draining what was beside it, so a game left running came back over with a reserve at zero that
+ * had twenty seconds in it when the flag fell, a second player flagged with it, or a countdown read
+ * as far past its end as the phone had slept. See [clockIsOver], which ends the stepping there.
  * Any other clock takes [delta] whole: one player's time is one subtraction, however long.
  */
 internal fun catchUpStepMs(state: ChessClockState, delta: Long, settings: ChessClockSettings): Long {
@@ -3596,6 +3601,9 @@ internal fun catchUpStepMs(state: ChessClockState, delta: Long, settings: ChessC
                 else -> state.globalTimeMs
             }
         }
+        TimerMode.MOVE_TIMER_GLOBAL, TimerMode.MOVE_TIMER_GLOBAL_SHARED ->
+            state.players.getOrNull(active - 1)?.withBindingClock()?.timeRemainingMs?.takeIf { it > 0 }
+        TimerMode.CHRONO_COUNTDOWN -> state.globalTimeMs.takeIf { it > 0 }
         else -> null
     } ?: return delta
     return minOf(delta, untilEdge.coerceAtLeast(1))
@@ -3648,6 +3656,15 @@ internal fun acceleratedMs(spentMs: Long, delta: Long, emptyAtMs: Long, s: Playe
 /** A rate of -1 or less would stop the clock or run it backwards; no setting offers one. */
 private const val MIN_ACCELERATED_SPEED = 0.01
 
+/**
+ * Whether the game is over, as what stops the ticker asks it: by its flags, or by a game of phases
+ * flagged or finished, which [isGameOver] does not know under NEGATIVE and REVERSE. A long tick is
+ * stopped where this comes true, as the ticker is at the tick it does.
+ */
+internal fun clockIsOver(state: ChessClockState, settings: ChessClockSettings): Boolean =
+    (settings.playerSettings(1).mode == TimerMode.PHASES && state.players.firstOrNull()?.isOutOfTime == true) ||
+        isGameOver(state, settings.flagBehavior, settings.numberOfPlayers)
+
 /** More turns than any sleep is worth following one by one; past it the rest is taken at once. */
 private const val MAX_CATCH_UP_STEPS = 500
 
@@ -3665,7 +3682,7 @@ internal fun advanceClock(state: ChessClockState, delta: Long, settings: ChessCl
         val step = if (steps++ < MAX_CATCH_UP_STEPS) catchUpStepMs(current, left, settings) else left
         current = tickClock(current, step, settings).state
         left -= step
-        if (left <= 0 || current.isPaused) break
+        if (left <= 0 || current.isPaused || clockIsOver(current, settings)) break
     }
     return current
 }
@@ -4916,7 +4933,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
                 }
                 current = result.state
                 left -= step
-                if (left <= 0 || current.isPaused) break
+                if (left <= 0 || current.isPaused || clockIsOver(current, settings)) break
             }
             // Each sound once: the turns a sleep ran through are not beeped one after the other.
             sounds.distinct().forEach(::play)
@@ -4960,8 +4977,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         val state = _uiState.value
         if (state.activePlayer == null || timerJob == null) return
         val s = _settings.value
-        val phasesOver = getPlayerSettings(1).mode == TimerMode.PHASES && state.players.firstOrNull()?.isOutOfTime == true
-        if (!phasesOver && !isGameOver(state, s.flagBehavior, s.numberOfPlayers)) return
+        if (!clockIsOver(state, s)) return
         timerJob?.cancel()
         timerJob = null
         if (pausedAt == null) pausedAt = now

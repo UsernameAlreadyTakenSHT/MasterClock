@@ -41,11 +41,14 @@ internal class ClockSim(val settings: ChessClockSettings) {
         while (true) {
             val step = if (steps++ < 500) catchUpStepMs(state, left, settings) else left
             val result = tickClock(state, step, settings)
-            lastTick = result
+            // The step a flag fell in is the one kept, as the ViewModel sounds each step's cue as
+            // it comes: the steps after it, under NEGATIVE and REVERSE, have a flag already down.
+            val fell = lastTick?.cue?.let { !it.before.isOutOfTime && it.after.isOutOfTime } == true
+            if (!fell) lastTick = result
             state = result.state
             result.coupled?.let { if (it.handedOverBy != null || it.gongMoves.isNotEmpty()) moveElapsedMs = 0 }
             left -= step
-            if (left <= 0 || state.isPaused) break
+            if (left <= 0 || state.isPaused || clockIsOver(state, settings)) break
         }
         // stopIfGameOver
         if (state.activePlayer != null && (phasesOver || isGameOver(state, fb, players))) state = state.copy(isPaused = true)
