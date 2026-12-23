@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.masterclock.app.R
 import com.masterclock.app.logic.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
@@ -174,14 +175,19 @@ fun DrawingNoteEditor(note: NotebookNote, notes: List<NotebookNote>, onUpdate: N
         val before = note.imagePath
         noteTheCanvas()
         scope.launch {
-            // Off the main thread: a photo is megabytes.
-            val copied = withContext(Dispatchers.IO) { copyBackgroundPhoto(context, note.id, from) } ?: return@launch
-            backgroundCount++
-            onUpdate { it.copy(imagePath = copied.absolutePath, drawingBoard = false) }
-            // The photo it replaces, where that is another file: a drawing restored from a backup
-            // keeps its photo under the id it had then, which no later sweep goes by, so it stayed
-            // on the disk for good, unshredded.
-            shredReplacedMedia(context, before, copied)
+            // To its end once begun, the screen left or not: Back pressed while the photo was being
+            // copied stopped here, the copy made and the note never told of it -- the background
+            // chosen was not there on return, and its file stayed on the disk with no note to own it.
+            withContext(NonCancellable) {
+                // Off the main thread: a photo is megabytes.
+                val copied = withContext(Dispatchers.IO) { copyBackgroundPhoto(context, note.id, from) } ?: return@withContext
+                backgroundCount++
+                onUpdate { it.copy(imagePath = copied.absolutePath, drawingBoard = false) }
+                // The photo it replaces, where that is another file: a drawing restored from a backup
+                // keeps its photo under the id it had then, which no later sweep goes by, so it stayed
+                // on the disk for good, unshredded.
+                shredReplacedMedia(context, before, copied)
+            }
         }
     }
     fun boardBackground(source: NotebookNote) {
