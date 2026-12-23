@@ -81,6 +81,10 @@ been reviewed by a native speaker, so corrections are especially welcome, and ar
 contribution to make: the files are plain XML and you do not need to build the app. See
 **[TRANSLATING.md](TRANSLATING.md)**, which also covers adding a language that is not listed yet.
 
+The English source is American. British English ships beside it as an override, holding only the
+strings it writes differently, for a phone in en-GB or in any other English outside the United
+States' family: Colours for Colors, Draughts for Checkers.
+
 Partial translations are useful: Android falls back string by string, so ten translated lines are
 ten lines in your language and the rest stay English. See **[TRANSLATING.md](TRANSLATING.md)**.
 
