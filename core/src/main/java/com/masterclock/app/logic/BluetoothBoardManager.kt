@@ -259,6 +259,15 @@ class BluetoothBoardManager(private val context: Context) {
     val scannedDevices: StateFlow<List<ScannedDevice>> = _scannedDevices.asStateFlow()
     
     private val _lastMove = MutableStateFlow<String?>(null)
+
+    /**
+     * True while a connected board reads tags and has not been shown its pieces; see
+     * [BoardMoveTracker.needsCalibration]. The cable and the paired boards said so and this one did
+     * not: a Certabo over Bluetooth LE, connected mid-game, read "Connected" and gave no move, with
+     * nothing on screen to say why.
+     */
+    private val _needsCalibration = MutableStateFlow(false)
+    val needsCalibration: StateFlow<Boolean> = _needsCalibration.asStateFlow()
     val lastMove: StateFlow<String?> = _lastMove.asStateFlow()
 
     private var activeGatt: BluetoothGatt? = null
@@ -466,6 +475,7 @@ class BluetoothBoardManager(private val context: Context) {
         BoardProtocols.forAdvertisedServices(gatt.services.map { it.uuid })?.let { byService ->
             if (byService !== protocol) {
                 protocol = byService
+                _needsCalibration.value = protocol.needsPieceCalibration && moveTracker.needsCalibration
                 assembler = protocol.framing?.let { StreamAssembler(it) }
             }
         }
@@ -522,6 +532,7 @@ class BluetoothBoardManager(private val context: Context) {
                 _lastMove.value = move
                 _onMoveReceivedCallback?.invoke(move)
             }
+            _needsCalibration.value = protocol.needsPieceCalibration && moveTracker.needsCalibration
         }
     }
 
@@ -739,6 +750,7 @@ class BluetoothBoardManager(private val context: Context) {
         protocol = BoardProtocols.forBleDeviceName(device.name, gameType)
         assembler = protocol.framing?.let { StreamAssembler(it) }
         moveTracker.reset()
+        _needsCalibration.value = protocol.needsPieceCalibration
         clearGattQueue()
 
         // Same revocation window as the scan, and the same reason to report it: without this the
@@ -807,6 +819,7 @@ class BluetoothBoardManager(private val context: Context) {
         // The callback holds the view model; there is no reason to keep it once the board it was
         // given for has gone.
         _onMoveReceivedCallback = null
+        _needsCalibration.value = false
         _connectionState.value = ConnectionState.Idle
     }
 }

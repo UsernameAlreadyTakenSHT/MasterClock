@@ -53,6 +53,7 @@ fun BluetoothBoardScreen(
     val serialMove by serialManager.lastMove.collectAsState()
     val usbNeedsCalibration by usbManager.needsCalibration.collectAsState()
     val serialNeedsCalibration by serialManager.needsCalibration.collectAsState()
+    val bleNeedsCalibration by manager.needsCalibration.collectAsState()
     val context = LocalContext.current
     val framesLogged by viewModel.boardFrameLog.count.collectAsState()
     val shareLogLabel = stringResource(R.string.board_share_log)
@@ -231,7 +232,7 @@ fun BluetoothBoardScreen(
             // Until a tag-reading board has been shown its pieces it is connected, talking, and
             // producing nothing at all. Without this the screen would look like a board that simply
             // does not work.
-            if (connectionState is ConnectionState.Connected && (usbNeedsCalibration || serialNeedsCalibration)) {
+            if (connectionState is ConnectionState.Connected && (usbNeedsCalibration || serialNeedsCalibration || bleNeedsCalibration)) {
                 Text(
                     stringResource(R.string.board_needs_calibration),
                     style = MaterialTheme.typography.bodyMedium,
