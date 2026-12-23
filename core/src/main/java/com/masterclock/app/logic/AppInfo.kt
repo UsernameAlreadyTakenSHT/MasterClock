@@ -716,7 +716,9 @@ object AppInfo {
             completeOnly = true,
         ),
         CreditEntry(
-            title = "Draughts stones",
+            // Both names: this is text no values-en-rGB reaches, and the screens it sits behind
+            // say Checkers on one phone and Draughts on the next. "Pieces" is the source's word.
+            title = "Draughts / checkers pieces",
             detail = "Antonsusi, Wikimedia Commons — public domain (too simple a shape to be copyrighted)",
             url = "https://commons.wikimedia.org/wiki/Category:SVG_Draughts_pieces",
             completeOnly = true,

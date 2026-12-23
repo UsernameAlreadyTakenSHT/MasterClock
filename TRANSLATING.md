@@ -227,9 +227,10 @@ English string cannot:
 - **A line there must differ from `values/`.** A copy does nothing today and hides the next change
   to the source from British phones.
 - **Draughts is one of them.** The game is "Checkers" in `values/` and "Draughts" in the British
-  folder, so a new string naming it needs both. The credits keep "Draughts" everywhere: those are
-  the federations' names and the titles of the rulebooks the app bundles. So does an exported PDN
-  file, which is read by other programs.
+  folder, so a new string naming it needs both. The credits are not strings and read the same on
+  every phone: the pieces' entry names the game both ways, and the two rulebooks keep "Draughts",
+  the word of the federations that publish them. So does an exported PDN file, which is read by
+  other programs.
 
 ## Sending it in
 
