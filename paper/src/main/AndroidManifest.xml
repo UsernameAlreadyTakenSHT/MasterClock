@@ -19,6 +19,7 @@
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity,DiscouragedApi"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.MasterClock">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
