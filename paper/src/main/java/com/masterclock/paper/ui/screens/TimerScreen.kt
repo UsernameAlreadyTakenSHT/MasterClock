@@ -278,7 +278,11 @@ fun EInkPlayerArea(
     val switchTurnLabel = stringResource(R.string.timer_switch_turn)
     val spokenTime = if (isOutOfTime) {
         stringResource(R.string.a11y_out_of_time)
-    } else spokenDurationText(if (isActive) steppedForSpeech(playerState.timeRemainingMs) else playerState.timeRemainingMs)
+    } else spokenDurationText(
+        // A stopped clock is said as the face shows it, which rounds up: 4:59.2 reads 5:00 here and
+        // was spoken as four minutes fifty-nine. See wholeSecondsShown.
+        if (isActive) steppedForSpeech(playerState.timeRemainingMs) else wholeSecondsShown(playerState.timeRemainingMs) * 1000
+    )
     // Nobody's turn once the game is over, though the last player to move is still the active one.
     val a11yLabel = if (onTheMove) {
         stringResource(R.string.a11y_player_clock_active, playerIndex, spokenTime)
