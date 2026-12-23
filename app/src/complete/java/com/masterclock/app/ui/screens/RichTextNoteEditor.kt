@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -335,7 +336,7 @@ fun RichTextNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> U
         // lines, it has the screen as before.
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
             val short = maxHeight < SHORT_NOTE_EDITOR
-            var formattingPx by remember { mutableStateOf(0) }
+            var formattingPx by remember { mutableIntStateOf(0) }
             // Read here: inside the column, the box's own height is out of reach.
             val whole = maxHeight - 32.dp
             val beside = whole - with(LocalDensity.current) { formattingPx.toDp() } - 12.dp
