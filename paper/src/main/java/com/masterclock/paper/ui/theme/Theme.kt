@@ -1,6 +1,7 @@
 package com.masterclock.paper.ui.theme
 
 import android.app.Activity
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import com.masterclock.app.logic.AppFont
@@ -29,6 +30,16 @@ fun MasterClockTheme(
         WindowCompat.getInsetsController(window, view).apply {
             isAppearanceLightStatusBars = !eInkDarkMode
             isAppearanceLightNavigationBars = !eInkDarkMode
+        }
+        // On Android 8.0 to 9 the navigation bar is not see-through: enableEdgeToEdge gives it a
+        // scrim once, as the activity starts, light or dark by the system's theme and not by this
+        // app's colours. Reversed on a light system, the buttons above turned white on a bar left
+        // nearly white. The phone app does the same, with enableEdgeToEdge's own two scrims.
+        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.O..Build.VERSION_CODES.P) {
+            @Suppress("DEPRECATION")
+            window.navigationBarColor =
+                if (eInkDarkMode) android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+                else android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
         }
     }
 
