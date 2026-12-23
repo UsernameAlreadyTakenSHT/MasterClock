@@ -1713,10 +1713,22 @@ private fun sanitizeSettings(
     settings: ChessClockSettings,
     freshNoteIds: Boolean,
     grants: Set<String> = persistedReadGrants(context),
+): ChessClockSettings = sanitizeSettingsIn(context.filesDir, settings, freshNoteIds, grants)
+
+/**
+ * [sanitizeSettings] by what it reads of the device: the app's folder and the URIs it may open.
+ * Apart, so that every bound below can be tested: behind a Context none of them was, and any could
+ * have been taken out with every test still passing.
+ */
+internal fun sanitizeSettingsIn(
+    filesDir: java.io.File,
+    settings: ChessClockSettings,
+    freshNoteIds: Boolean,
+    grants: Set<String>,
 ): ChessClockSettings {
-    val sanitizedNotes = settings.notebookNotes.take(MAX_IMPORTED_NOTES).map { sanitizeNote(context.filesDir, it, freshNoteIds) }
+    val sanitizedNotes = settings.notebookNotes.take(MAX_IMPORTED_NOTES).map { sanitizeNote(filesDir, it, freshNoteIds) }
     val sanitizedNumberOfPlayers = playerCountKept(settings.numberOfPlayers)
-    return sanitizeSettingsRest(context, settings, sanitizedNotes, sanitizedNumberOfPlayers, grants)
+    return sanitizeSettingsRest(settings, sanitizedNotes, sanitizedNumberOfPlayers, grants)
 }
 
 /**
@@ -1767,7 +1779,6 @@ internal fun sanitizeNote(filesDir: java.io.File, note: NotebookNote, freshId: B
         )
 
 private fun sanitizeSettingsRest(
-    context: android.content.Context,
     settings: ChessClockSettings,
     sanitizedNotes: List<NotebookNote>,
     sanitizedNumberOfPlayers: Int,
@@ -2069,7 +2080,7 @@ private const val MAX_IMPORTED_DRAWING_POINTS = MAX_DRAWING_POINTS
  * text fields each, so a few hundred thousand of them is an unresponsive settings screen that
  * persists across restarts.
  */
-private const val MAX_IMPORTED_PERIODS = 64
+internal const val MAX_IMPORTED_PERIODS = 64
 
 /** Long enough for any detail this app writes. The row as a whole is bounded in bytes; see fitEventsToRow. */
 private const val MAX_IMPORTED_EVENT_DETAIL_CHARS = 256
@@ -2100,7 +2111,7 @@ const val MAX_SCOREBOARD_GAMES = 5_000
 const val MAX_SCOREBOARD_TEXT_CHARS = 100
 
 /** A month per move is already absurd; anything past it is a crafted value, not a slow player. */
-private const val MAX_IMPORTED_DURATION_MS = 30L * 24 * 60 * 60 * 1000
+internal const val MAX_IMPORTED_DURATION_MS = 30L * 24 * 60 * 60 * 1000
 
 /** A move count no game reaches; the editor's field takes four digits. */
 const val MAX_FIDE_MOVES = 9_999
@@ -2191,8 +2202,11 @@ internal fun sanitizeImportedLog(log: GameLog): GameLog = log.copy(
  * configuration gets: applying a preset copies its time control onto the clock, so a crafted one
  * is exactly as dangerous as a crafted settings file. Presets never carry a notebook.
  */
-internal fun sanitizeImportedPresets(context: android.content.Context, presets: List<SavedPreset>, cap: Int = MAX_IMPORTED_PRESETS): List<SavedPreset> {
-    val grants = persistedReadGrants(context)
+internal fun sanitizeImportedPresets(context: android.content.Context, presets: List<SavedPreset>, cap: Int = MAX_IMPORTED_PRESETS): List<SavedPreset> =
+    sanitizeImportedPresetsIn(context.filesDir, persistedReadGrants(context), presets, cap)
+
+/** [sanitizeImportedPresets] by what it reads of the device, as [sanitizeSettingsIn] is. */
+internal fun sanitizeImportedPresetsIn(filesDir: java.io.File, grants: Set<String>, presets: List<SavedPreset>, cap: Int): List<SavedPreset> {
     // A blank name showed as an empty tile, and as Delete ""?; such a preset is not worth keeping.
     // The newest, should a backup hold more than the cap: presets are saved in order, and taking the
     // first kept the oldest -- restored onto a new phone, the newest went under "Import successful".
@@ -2205,7 +2219,7 @@ internal fun sanitizeImportedPresets(context: android.content.Context, presets: 
             id = if (preset.id.isNotBlank() && preset.id.length <= MAX_IMPORTED_ID_CHARS) preset.id
                 else java.util.UUID.nameUUIDFromBytes("${preset.name}|${preset.createdAt}".toByteArray()).toString(),
             name = preset.name.trim().take(MAX_PRESET_NAME_CHARS),
-            settings = sanitizeImportedSettings(context, preset.settings, grants).copy(notebookNotes = emptyList()),
+            settings = sanitizeSettingsIn(filesDir, preset.settings, freshNoteIds = true, grants = grants).copy(notebookNotes = emptyList()),
         )
     }
 }
