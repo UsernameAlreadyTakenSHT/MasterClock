@@ -174,7 +174,9 @@ class ClockInvariantsTest {
             if (a.isInInterPhasePause && a.isPhaseAwaitingTap) return "a phase waits for one thing at a time" to "$a"
             if (a.isOutOfTime && (a.isInInterPhasePause || a.isPhaseAwaitingTap)) return "a game that is over waits for nothing" to "$a"
             // Finished and flagged are told apart, and a skip is neither.
-            if (after.phasesFinished && a.currentPhaseIndex != before.players[0].currentPhaseIndex && !settings.loopPhases && b.currentPhaseIndex != phases.size - 1) return "only the last phase finishes the game" to "$b -> $a"
+            // On its last phase, wherever the step began: a long tick goes through every phase it
+            // lasted, see catchUpStepMs, and may reach the end from the first.
+            if (after.phasesFinished && !settings.loopPhases && a.currentPhaseIndex != phases.size - 1) return "only the last phase finishes the game" to "$b -> $a"
             if (action is SimAction.Press && !before.isPaused && !b.isOutOfTime && a.isOutOfTime && !after.phasesFinished) return "a tap never flags" to "$b -> $a"
             // A tap on a stage that waits for one always moves on.
             if (action is SimAction.Press && !before.isPaused && !b.isOutOfTime && (b.isPhaseAwaitingTap || b.isInInterPhasePause) && a == b) return "a tap moves a waiting game on" to "$b"

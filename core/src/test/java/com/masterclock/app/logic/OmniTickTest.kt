@@ -71,21 +71,17 @@ class OmniTickTest {
             repeat((ms / 100).toInt()) { if (state.isRunning) state = computeOmniTick(state, 100, s).state }
             return state
         }
-        for (s in listOf(
+        val sessions = listOf(
             settings(turnMs = minute, turnCutoff = true) { copy(games = games.map { g -> g.copy(rounds = g.rounds.map { it.copy(roundEndBehavior = RoundEndBehavior.LOOP) }) }) },
             settings(turnMs = minute, turnCutoff = true),
             settings(turnMs = minute, turnCutoff = true) { copy(transitionType = TransitionType.AUTOMATIC) },
-        )) {
-            val expected = asTheTickerWould(s, 10 * minute)
-            val atOnce = computeOmniTicks(running(s), 10 * minute, s).state
-            assertEquals(expected, atOnce)
-        }
-        // And it is not what a single tick of that length gives: one turn passed, the rest lost.
-        val looping = settings(turnMs = minute, turnCutoff = true)
-        assertNotEquals(
-            computeOmniTick(running(looping), 3 * minute, looping).state.currentGlobalTimeMs to computeOmniTick(running(looping), 3 * minute, looping).state.turnCounterInRound,
-            computeOmniTicks(running(looping), 3 * minute, looping).state.let { it.currentGlobalTimeMs to it.turnCounterInRound },
+            settings(turnMs = minute, turnCutoff = true) { copy(transitionType = TransitionType.AUTOMATIC, interTurnPauseMs = 5_000) },
         )
+        for (s in sessions) {
+            assertEquals(asTheTickerWould(s, 10 * minute), computeOmniTicks(running(s), 10 * minute, s).state)
+        }
+        // And it is not what a single tick of that length gave: one turn passed, the rest lost.
+        assertTrue(sessions.any { s -> computeOmniTick(running(s), 10 * minute, s).state != computeOmniTicks(running(s), 10 * minute, s).state })
     }
 
     @Test
