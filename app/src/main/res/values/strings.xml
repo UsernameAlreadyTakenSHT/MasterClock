@@ -366,7 +366,7 @@
 
     <!-- Export / import dialogs -->
     <string name="share_export_title">Export &amp; Share</string>
-    <string name="share_export_intro">Choose how you want to share or backup your data.</string>
+    <string name="share_export_intro">Choose how you want to share or back up your data.</string>
     <string name="share_file">Share File</string>
     <string name="share_file_desc">Send a .json configuration file to a friend.</string>
     <string name="share_qr">Share as QR Code</string>
