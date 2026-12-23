@@ -50,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -326,10 +327,19 @@ fun RichTextNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> U
         // above it, a scroll away. They kept their height and the note had what was left: at 360 by
         // 640dp at a font of 1.3, with the keyboard open, that was nothing, and what was typed could
         // not be seen. Taller, the page is laid out as it always was.
+        //
+        // The formatting stays above the note where the two fit: the note gives it its height, and
+        // only the title is a scroll away. With the whole screen to itself on every short one, a
+        // phone 731dp tall with its keyboard up -- room for both -- had Bold a scroll up from the
+        // word to make bold and a scroll back down. Where the note would be left less than a few
+        // lines, it has the screen as before.
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
             val short = maxHeight < SHORT_NOTE_EDITOR
+            var formattingPx by remember { mutableStateOf(0) }
             // Read here: inside the column, the box's own height is out of reach.
-            val noteHeight = maxHeight - 32.dp
+            val whole = maxHeight - 32.dp
+            val beside = whole - with(LocalDensity.current) { formattingPx.toDp() } - 12.dp
+            val noteHeight = if (formattingPx > 0 && inserting == null && beside >= NOTE_BESIDE_FORMATTING) beside else whole
             val pageScroll = rememberScrollState()
             var noteFocused by remember { mutableStateOf(false) }
             // The note brought whole into view as it is taken up, the keyboard rising: the page stayed
@@ -354,7 +364,7 @@ fun RichTextNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> U
                     textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 )
                 // As wide as the title and the note above and below it: it stopped where its buttons did.
-                Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().onSizeChanged { formattingPx = it.height }) {
                     // On as many lines as it takes. It scrolled sideways, with nothing to say it did: on a
                     // phone the lists, the box and the colour were past the edge, and looked to be missing.
                     // Each line centred, the space left over shared between its two ends.
@@ -510,6 +520,9 @@ fun RichTextNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> U
 
 /** Below this, a text note's page scrolls rather than squeeze the note; see RichTextNoteEditor. */
 private val SHORT_NOTE_EDITOR = 360.dp
+
+/** The least a note keeps on a short screen for its formatting to stay above it: some four lines. */
+private val NOTE_BESIDE_FORMATTING = 120.dp
 
 /** A style the selection has or has not, which TalkBack hears as a switch. */
 @Composable

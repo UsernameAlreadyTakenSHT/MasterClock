@@ -69,6 +69,18 @@ The notebook's tests passed at 411 dp while, at 360, the keyboard slid a text no
 under the status bar and its first row of buttons off the screen. Four of them fail there, and
 that is how it was found.
 
+**And on a short screen**, for anything a keyboard opens over. The emulator's is 866 dp tall; a
+16:9 phone is 731:
+
+```sh
+adb shell wm size 1080x1920   # 411 by 731 dp; `wm size reset` puts it back
+```
+
+At 731 a text note with its keyboard up showed the note alone, its formatting a scroll away, and
+four of `TextNoteFlowTest` failed on a button that was not displayed. They pass there now; at
+360 by 640, where the formatting and four lines of note do not fit together, two still fail, and
+that is the layout chosen for that size, not a regression.
+
 **They are the bar for anything that touches saving or resuming a game.** The unit tests in `core`
 pin the rules; these are what found that a clock started from a pause had no save for ten seconds,
 and that a new game's first press overwrote the game still on offer -- both merged on the strength
