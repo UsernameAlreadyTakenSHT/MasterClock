@@ -46,6 +46,20 @@ class PhasesEndTest {
     }
 
     @Test
+    fun `a phase renamed is the same game, a phase retimed is another`() {
+        val before = ChessClockSettings(main = PlayerSettings(mode = TimerMode.PHASES, phases = phases))
+        fun with(change: (GamePhase) -> GamePhase) = before.copy(main = before.main.copy(phases = listOf(change(phases[0]), phases[1])))
+
+        assertFalse(settingsEndTheGame(before, with { it.copy(name = "Opening moves") }))
+        assertFalse(settingsEndTheGame(before, with { it.copy(name = "") }))
+        assertTrue(settingsEndTheGame(before, with { it.copy(timeMs = 6_000) }))
+        assertTrue(settingsEndTheGame(before, with { it.copy(name = "Opening moves", autoAdvance = false) }))
+        // One player's own settings, as the table's.
+        val each = before.copy(differentSettingsPerPlayer = true, p2Custom = before.main)
+        assertFalse(settingsEndTheGame(each, each.copy(p2Custom = each.p2Custom.copy(phases = phases.map { it.copy(name = "x") }))))
+    }
+
+    @Test
     fun `running out of phases finishes the game without a flag`() {
         val end = nextPhaseState(stateAt(1), 1, phases, loop = false)
 

@@ -687,14 +687,14 @@ internal fun settingsAfterReset(current: ChessClockSettings) = ChessClockSetting
  * back, as a preset's tile did until it asked.
  */
 fun settingsEndTheGame(old: ChessClockSettings, new: ChessClockSettings): Boolean =
-    old.main != new.main ||
-        old.p1Custom != new.p1Custom ||
-        old.p2Custom != new.p2Custom ||
+    old.main.asPlayed() != new.main.asPlayed() ||
+        old.p1Custom.asPlayed() != new.p1Custom.asPlayed() ||
+        old.p2Custom.asPlayed() != new.p2Custom.asPlayed() ||
         // p3Custom/p4Custom were missing here: changing only P4's settings (4-player,
         // differentSettingsPerPlayer) silently failed to refresh the clock until some other
         // tracked field also changed.
-        old.p3Custom != new.p3Custom ||
-        old.p4Custom != new.p4Custom ||
+        old.p3Custom.asPlayed() != new.p3Custom.asPlayed() ||
+        old.p4Custom.asPlayed() != new.p4Custom.asPlayed() ||
         old.numberOfPlayers != new.numberOfPlayers ||
         old.differentSettingsPerPlayer != new.differentSettingsPerPlayer ||
         old.gameType != new.gameType ||
@@ -710,6 +710,14 @@ fun settingsEndTheGame(old: ChessClockSettings, new: ChessClockSettings): Boolea
         (old.fischerFideFirstMove != new.fischerFideFirstMove && new.usesMode(TimerMode.FISCHER)) ||
         // It decides how a FIDE period ends; switched mid-game it changed the rule on the spot.
         (old.forcedMoveCounter != new.forcedMoveCounter && new.usesMode(TimerMode.FIDE_PERIODS))
+
+/**
+ * A player's settings as the clock plays them: without what a phase is called. A name is read off
+ * the settings as it is shown and spoken, and counts nothing. Compared with it, correcting a
+ * spelling during a game was a change of time control: it asked to end the game, and ended it.
+ */
+private fun PlayerSettings.asPlayed(): PlayerSettings =
+    if (phases.all { it.name.isEmpty() }) this else copy(phases = phases.map { it.copy(name = "") })
 
 /** Where Android counts a screen as large, and stops honouring a lock to portrait. */
 const val LARGE_SCREEN_DP = 600
