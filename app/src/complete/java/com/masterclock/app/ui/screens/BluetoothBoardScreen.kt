@@ -116,7 +116,12 @@ fun BluetoothBoardScreen(
             // came up empty and stayed so until the scan button was pressed a second time.
             serialManager.refreshPairedDevices()
             manager.startScan()
-        } else permissionRefused = true
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S || (usbDevices.isEmpty() && pairedDevices.isEmpty())) {
+            permissionRefused = true
+        }
+        // Up to Android 11 the permission asked for is location, which only the search for
+        // Bluetooth LE boards needs. Someone on a cable, or with a paired board, who had refused it
+        // was told so again at every Refresh, though the board they came for is on the list.
     }
     if (permissionRefused) {
         PermissionRefusedDialog(stringResource(com.masterclock.core.R.string.board_error_connect_permission)) { permissionRefused = false }
