@@ -215,6 +215,10 @@ private suspend fun openBundledPdf(context: Context, rawResId: Int, fileName: St
         // Failing silently here is exactly the bug this screen used to have.
         Log.w("RulesScreen", "No PDF viewer available for $fileName", e)
         Toast.makeText(context, context.getString(R.string.toast_no_pdf_viewer), Toast.LENGTH_LONG).show()
+    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+        // The screen was left while the rulebook was still being copied. Not a failure: taken for
+        // one, it raised "could not open" over the screen the user had gone back to.
+        throw e
     } catch (e: Exception) {
         Log.w("RulesScreen", "Failed to open bundled document: $fileName", e)
         Toast.makeText(context, context.getString(R.string.toast_pdf_open_failed), Toast.LENGTH_SHORT).show()
