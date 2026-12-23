@@ -233,7 +233,9 @@ fun MoreSettingsPage(
                         color = Color.Transparent,
                         modifier = Modifier.fillMaxWidth().segment(first = false, last = false).padding(horizontal = 16.dp, vertical = 8.dp)
                     ) {
-                        val countOptions = listOf(10, 100, 1000, 10000)
+                        // The limit in force among them, whatever it is: an imported 50 was applied
+                        // and shown as nothing chosen at all.
+                        val countOptions = (listOf(10, 100, 1000, 10000) + currentSettings.logHistoryLimit).distinct().sorted()
                         ChoiceRow(Modifier.fillMaxWidth()) {
                             countOptions.forEachIndexed { i, limit ->
                                 val text = if (limit >= 1000) "${limit/1000}k" else limit.toString()
