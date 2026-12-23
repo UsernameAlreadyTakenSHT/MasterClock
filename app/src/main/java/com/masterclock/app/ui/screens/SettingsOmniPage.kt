@@ -619,6 +619,7 @@ fun StepTurns(settings: OmniSettings, onSettingsChanged: (OmniSettings) -> Unit)
             ?.let { only -> currentRound.copy(turnLogic = RoundTurnLogic.FIXED, customTurns = emptyList(), turnDurationMs = only.durationMs, fixedTurnPhases = only.phases) }
             ?: currentRound.copy(turnLogic = RoundTurnLogic.SEQUENCE, customTurns = newList)
 
+        var turnToDelete by remember(selectedGameIdx, selectedRoundIdx) { mutableStateOf<Int?>(null) }
         turns.forEachIndexed { tIdx, turn ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -629,14 +630,27 @@ fun StepTurns(settings: OmniSettings, onSettingsChanged: (OmniSettings) -> Unit)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.omni_cfg_turn_n, tIdx + 1), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         if (turns.size > 1) {
-                            IconButton(onClick = {
-                                val newList = turns.toMutableList().apply { removeAt(tIdx) }
-                                onSettingsChanged(settings.copy(games = settings.games.toMutableList().apply {
-                                    this[selectedGameIdx] = currentGame.copy(rounds = currentGame.rounds.toMutableList().apply {
-                                        this[selectedRoundIdx] = withTurns(newList)
-                                    })
-                                }))
-                            }, modifier = Modifier.size(24.dp)) { Icon(Icons.Default.Delete, stringResource(R.string.omni_cfg_delete_turn, tIdx + 1), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp)) }
+                            // Asked first, as for a game and a round, and on a target of full size: the
+                            // bin was 24 dp wide and took the turn and its phases with it at a touch.
+                            if (turnToDelete == tIdx) {
+                                AlertDialog(
+                                    onDismissRequest = { turnToDelete = null },
+                                    title = { Text(stringResource(R.string.omni_cfg_delete_turn, tIdx + 1)) },
+                                    confirmButton = {
+                                        TextButton(onClick = {
+                                            turnToDelete = null
+                                            val newList = turns.toMutableList().apply { removeAt(tIdx) }
+                                            onSettingsChanged(settings.copy(games = settings.games.toMutableList().apply {
+                                                this[selectedGameIdx] = currentGame.copy(rounds = currentGame.rounds.toMutableList().apply {
+                                                    this[selectedRoundIdx] = withTurns(newList)
+                                                })
+                                            }))
+                                        }) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) }
+                                    },
+                                    dismissButton = { TextButton(onClick = { turnToDelete = null }) { Text(stringResource(R.string.common_cancel)) } },
+                                )
+                            }
+                            IconButton(onClick = { turnToDelete = tIdx }) { Icon(Icons.Default.Delete, stringResource(R.string.omni_cfg_delete_turn, tIdx + 1), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp)) }
                         }
                     }
                     
