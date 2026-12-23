@@ -668,8 +668,12 @@ private fun copyBackgroundPhoto(context: android.content.Context, drawingId: Str
  */
 @Composable
 private fun StickerOnDrawing(sticker: DrawingPath, scale: Float, loader: ImageLoader) {
-    val (left, top, side) = sticker.pieceSquare()
+    val (left, top, rawSide) = sticker.pieceSquare()
     val density = LocalDensity.current
+    // No larger than a layout can be told to be. An imported drawing may hold a sticker tens of
+    // thousands of pixels across, or give itself a width of one pixel, which scales everything a
+    // thousandfold: sized so, Compose threw as it measured, and opening the note closed the app.
+    val side = rawSide.coerceIn(0f, MAX_STICKER_PX / scale.coerceAtLeast(0.001f))
     val size = with(density) { (side * scale).toDp() }
     val place = Modifier.offset { IntOffset((left * scale).roundToInt(), (top * scale).roundToInt()) }
     // An emoji with no drawing here: one from a note made by a later version, with a newer
@@ -712,6 +716,9 @@ private val DRAWING_COLOR_ROWS = listOf(
     listOf(0xFF4CAF50, 0xFF2196F3, 0xFF9C27B0),
 )
 private val DRAWING_COLORS = DRAWING_COLOR_ROWS.flatten()
+
+/** The most a sticker is laid out at, in pixels: several screens, and well inside what a layout's constraints hold. */
+private const val MAX_STICKER_PX = 8_192f
 
 /**
  * The choice of a drawing's colour: [current] ringed, none with the eraser held. Custom colours the
