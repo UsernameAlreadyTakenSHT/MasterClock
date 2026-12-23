@@ -6128,7 +6128,10 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         // Saved now, as a move is. The alive mark goes on being written against the last save, and
         // a resume replays only time from it: closed within ten seconds, the game came back with
         // the clock whole and the Berserk gone from the log.
-        if (FlavorConfig.savesGameInPlay()) saveClockForLater()
+        // Once the game has begun, that is. Before the first press there is no game to save yet,
+        // and the save written here replaced the interrupted one still on offer -- for a clock
+        // nobody had started. The first press saves, Berserk and all; see onGameLogOpened.
+        if (FlavorConfig.savesGameInPlay() && currentLog != null) saveClockForLater()
     }
 
     fun updateScoreboardNames(p1: String, p2: String) {
