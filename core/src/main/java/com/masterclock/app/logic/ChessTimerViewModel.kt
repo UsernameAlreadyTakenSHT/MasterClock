@@ -6036,7 +6036,11 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         val currentState = _uiState.value
         val outcome = boardMoveOutcome(
             notation = notation,
-            activePlayer = currentState.activePlayer,
+            // Nobody's move once the game is over, though the last to move is still the active
+            // player: pieces put back in the box went into the log as that player's moves.
+            activePlayer = currentState.activePlayer.takeUnless {
+                isGameOver(currentState, settings.value.flagBehavior, settings.value.numberOfPlayers)
+            },
             isPaused = currentState.isPaused,
             autoSwitchOnBoardMove = settings.value.autoSwitchOnBoardMove,
             takesPresses = currentState.activePlayer?.let { settings.value.takesMovePresses(it) } != false,
