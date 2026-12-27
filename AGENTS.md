@@ -262,8 +262,9 @@ The source in `values/` is **American** English. `values-en-rGB`, in `app/src/ma
 behaviour, licence, centre, grey, the -ise of a verb where American has -ize, speciality, and
 draughts for checkers), so a string written or reworded with one of those words needs its line
 there in the same commit, and a string removed loses it — `TranslationsTest` fails on the second,
-nothing on the first. Comments, identifiers and the changelog's prose are not held to either
-spelling.
+nothing on the first. What a screen shows from Kotlin and not from a resource, the release notes
+and the credits in `AppInfo.kt`, is American as well: no British file reaches it. Comments,
+identifiers and `CHANGELOG.md` are not held to either spelling.
 
 Comments explain *why*, not what. The codebase is dense with rationale for decisions that look
 arbitrary; match that, and prefer amending a stale comment to leaving it beside changed code.

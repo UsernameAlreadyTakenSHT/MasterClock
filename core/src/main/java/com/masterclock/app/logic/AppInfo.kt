@@ -59,7 +59,7 @@ object AppInfo {
                 Note("The clock's digits are half as large again for one and two players.", setOf(AppFlavor.LITE, AppFlavor.MINI)),
                 Note("Ticking clock: a preview in Audio, a tick then a tock; silent in the last seconds the beeps count down; its sound is in the Credits.", BEHAVIOUR_TAB),
                 Note("Settings: one page fades into the next and comes back where it was scrolled. A clock on its side keeps its reading on its face.", BEHAVIOUR_TAB),
-                Note("Fixed: the low-battery notice for a game started by Play, and the navigation bar's colour on Android 8 and 9.", PHONE),
+                Note("Fixed: the low-battery notice for a game started by Play, and the navigation bar's color on Android 8 and 9.", PHONE),
                 Note("Fixed: the question before a preset ends a game outlives a change of theme, and an Omni pause ended by hand is saved as ended.", FULL_MODES),
                 Note("Notebook: a voice, photo or video note scrolls under its title once the keyboard is open. A scan arriving after Back no longer closes a screen.", COMPLETE_ONLY),
                 Note("Nothing changes in this build: this release is about the phone builds.", E_INK_ONLY),
@@ -69,7 +69,7 @@ object AppInfo {
             version = "0.8.51",
             date = "2026-12-14",
             notes = listOf(
-                Note("Black, a fourth theme beside Light, Dark and Auto: a true-black background for OLED screens. The waiting player's half turns black too while it is still the default grey.", BEHAVIOUR_TAB),
+                Note("Black, a fourth theme beside Light, Dark and Auto: a true-black background for OLED screens. The waiting player's half turns black too while it is still the default gray.", BEHAVIOUR_TAB),
                 Note("Ticking clock, in Audio: a tick and a tock a second while a clock runs, on one steady beat across moves. Off by default, and silent in a clock's last ten seconds.", BEHAVIOUR_TAB),
                 Note("A new game of an hour or more, started with the phone unplugged at 20% battery or less, says so and asks for a charger.", PHONE),
                 Note("More modes go by what they are for: Chronos and Move Counts first, Phases and Omni last. The six modes in sight do not move.", FULL_MODES),
@@ -94,7 +94,7 @@ object AppInfo {
                 Note("New languages: Polish, Turkish, Russian and Ukrainian, the voice included.", ALL),
                 Note("Omni: the shared reserve is drawn on once a player's own turn time is out, rather than handed to whoever plays next; a line under the time bank says what each choice does.", FULL_MODES),
                 Note("Omni: Snake and Rotate turn at every pass round the table; a pause is taken only from a clock it does not straddle; time from the bank lengthens a phaseless turn's phase; TalkBack hears whose turn it is.", FULL_MODES),
-                Note("Ticking clock (soon) has its place in Audio, greyed.", BEHAVIOUR_TAB),
+                Note("Ticking clock (soon) has its place in Audio, grayed.", BEHAVIOUR_TAB),
                 Note("Scoreboard names start empty and show Player 1 and Player 2 in the app's language. A game log's \"Left\" column is the time left in every language.", COMPLETE_ONLY),
             ),
         ),
@@ -110,7 +110,7 @@ object AppInfo {
                 Note("Arbiter: what Save kept survives Clear logs; a correction that changed nothing is not logged, one on a table clock is; Resume is offered only with something to resume, and leaves the panel as it was.", FULL_MODES),
                 Note("A game waiting behind Resume is asked about before a settings change or a preset ends it, and the question says it is that game. Berserk and a phase's tap are saved as they happen.", FULL_MODES),
                 Note("Move Counts, Count Down: nobody is shown flagged before every player has played. Omni: a game or a round is not deleted by one stray tap.", FULL_MODES),
-                Note("Notebook: the board editor's pieces stay in reach on a small screen; a text note shows its text with the keyboard up; headings, centring and numbered lists behave; a voice note stops recording when the app is left; an imported note can no longer stall the editor.", COMPLETE_ONLY),
+                Note("Notebook: the board editor's pieces stay in reach on a small screen; a text note shows its text with the keyboard up; headings, centering and numbered lists behave; a voice note stops recording when the app is left; an imported note can no longer stall the editor.", COMPLETE_ONLY),
                 Note("An import, a scanned code and Reset settings ask before ending a game. A file shared with someone else no longer names your custom sounds in its games. Statistics and Game Logs wait for the history to be read.", COMPLETE_ONLY),
                 Note("Connected board, still not tried on a real one: a Certabo over Bluetooth LE keeps its protocol, a DGT Pegasus is read raw, a refused permission is said, and the frame log marks what the board refused.", COMPLETE_ONLY),
                 Note("A clock that ran out says TIME, and the middle button then starts the next game, after Reset's question. A paused clock still shows whose move it is; 0:00 and the flag come together.", E_INK_ONLY),
@@ -121,7 +121,7 @@ object AppInfo {
             version = "0.8.47",
             date = "2026-11-20",
             notes = listOf(
-                Note("A new icon: a knight in a clock's ring, in this build's own colour. Gold is Complete, silver Standard, bronze Lite, iron Mini.", PHONE),
+                Note("A new icon: a knight in a clock's ring, in this build's own color. Gold is Complete, silver Standard, bronze Lite, iron Mini.", PHONE),
                 // Every build: the two credits are shown by all five, the E-Ink one included, which
                 // was not told.
                 Note("Credits: the logo is credited to Tabler Icons and the switch sound to its author.", ALL),
@@ -224,7 +224,7 @@ object AppInfo {
             date = "2026-11-15",
             notes = listOf(
                 Note("Staircase, a mode of its own: Shrink, a step off each move down to a floor, and now Up, a step more each move up to a ceiling.", FULL_MODES),
-                Note("The notebook becomes an editor: colours, highlighters, pieces and emojis in text; shapes, pieces and a photo under a drawing; captions and zoom on media.", COMPLETE_ONLY),
+                Note("The notebook becomes an editor: colors, highlighters, pieces and emojis in text; shapes, pieces and a photo under a drawing; captions and zoom on media.", COMPLETE_ONLY),
                 Note("An Omni session survives the app being closed, and every player plays each turn of a round.", FULL_MODES),
                 Note("A running Omni session keeps the background notification, as a game does.", BEHAVIOUR_TAB),
                 Note("An arbiter's correction survives the app being closed, and is logged with it.", FULL_MODES),
@@ -233,7 +233,7 @@ object AppInfo {
                 Note("The buzz answers only a press that did something.", PHONE),
                 Note("Turning a tablet or changing the theme no longer closes the clock's questions.", PHONE),
                 Note("The scoreboard and imports keep the newest games and presets, and long histories no longer freeze the statistics.", COMPLETE_ONLY),
-                Note("E-Ink: the clock wakes once a second rather than ten times, TalkBack says which mode is selected, and changing the colours or the font no longer pauses the game.", E_INK_ONLY),
+                Note("E-Ink: the clock wakes once a second rather than ten times, TalkBack says which mode is selected, and changing the colors or the font no longer pauses the game.", E_INK_ONLY),
             ),
         ),
         ChangelogEntry(
@@ -241,7 +241,7 @@ object AppInfo {
             date = "2026-11-09",
             notes = listOf(
                 Note("Keep running in the background, in Behavior: a game left running shows a notification with whose turn it is and their time, so that Android does not close the app.", BEHAVIOUR_TAB),
-                Note("Berserk asks first, turned towards its player, and says what it costs.", BEHAVIOUR_TAB),
+                Note("Berserk asks first, turned toward its player, and says what it costs.", BEHAVIOUR_TAB),
                 Note("The arbiter's penalties are heard and logged as the time running out would be.", FULL_MODES),
                 Note("Turning a tablet or changing the theme no longer pauses a running game.", PHONE),
                 Note("Nor an Omni session.", FULL_MODES),
@@ -305,7 +305,7 @@ object AppInfo {
             date = "2026-10-31",
             notes = listOf(
                 Note("E-Ink: the clock's digits fit the screen whatever the font size, and a turn switches on touch.", E_INK_ONLY),
-                Note("E-Ink: screens change at once, with no grey fade, and reversed colours start black with no white flash.", E_INK_ONLY),
+                Note("E-Ink: screens change at once, with no gray fade, and reversed colors start black with no white flash.", E_INK_ONLY),
                 Note("E-Ink: easier with TalkBack, the keyboard and a finger. The other builds have no changes.", E_INK_ONLY),
             ),
         ),
@@ -366,7 +366,7 @@ object AppInfo {
             date = "2026-09-10",
             notes = listOf(
                 Note("Save & Cap shows its ceiling rather than its bank. The bank is the clock minus one move, so a two-minute cap with thirty-second moves settled at 1:30 — a number nobody typed, under a clock that was stopping at 2:00.", FULL_MODES),
-                Note("The E-Ink build credits the design its interface is modelled on: MMD, the design language Mudita's own software uses.", E_INK_ONLY),
+                Note("The E-Ink build credits the design its interface is modeled on: MMD, the design language Mudita's own software uses.", E_INK_ONLY),
             ),
         ),
         ChangelogEntry(
@@ -410,7 +410,7 @@ object AppInfo {
                 Note("Importing a JSON file said nothing at all, whether it worked or not. Both outcomes are reported now.", COMPLETE_ONLY),
                 Note("The precision trainer measured with a clock that can be reset mid-attempt, and kept the reading from its last poll rather than from your tap — on the one screen where the measurement is the whole point.", COMPLETE_ONLY),
                 Note("Retaking a video kept showing the previous one.", COMPLETE_ONLY),
-                Note("The clock no longer stops to serialise the notebook every fifteen seconds, and the game history no longer loads on the drawing thread — nor without limit when history is set to unlimited."),
+                Note("The clock no longer stops to serialize the notebook every fifteen seconds, and the game history no longer loads on the drawing thread — nor without limit when history is set to unlimited."),
                 Note("Typing in a note no longer rewrites the entire notebook on every keystroke. Edits are saved after a pause, and immediately if you leave.", COMPLETE_ONLY),
                 Note("A debug build no longer replaces an installed release build. This only affects builds made from source."),
             ),
@@ -425,7 +425,7 @@ object AppInfo {
                 Note("Link board: a board going out of range used to keep a Bluetooth connection slot for good, until the phone was restarted.", COMPLETE_ONLY),
                 Note("Link board: a move read from the board is dropped when the board goes away, instead of being recorded against a later game.", COMPLETE_ONLY),
                 Note("Link board: reconnecting no longer leaks the previous connection, acknowledgements are no longer silently dropped, and a Certabo now says it is waiting for the pieces to be set up.", COMPLETE_ONLY),
-                Note("The credit for the draughts pieces pointed at Wikimedia's chess piece category instead of the draughts one."),
+                Note("The credit for the checkers pieces pointed at Wikimedia's chess piece category instead of the checkers one."),
             ),
         ),
         ChangelogEntry(
@@ -436,7 +436,7 @@ object AppInfo {
                 Note("Five protocols are understood: the open BLE board protocol, Chessnut, DGT, Millennium ChessLink and Certabo.", COMPLETE_ONLY),
                 Note("Three ways to connect: Bluetooth LE, USB cable, and Bluetooth Classic for the older DGT e-Boards.", COMPLETE_ONLY),
                 Note("Moves read from a board are recorded with the game and reach the PGN export. \"Auto switch turn on move\" presses the clock for you; with it off, the board still names the move your own press records.", COMPLETE_ONLY),
-                Note("Draughts is covered, ten-by-ten included, on boards speaking the open protocol.", COMPLETE_ONLY),
+                Note("Checkers is covered, ten-by-ten included, on boards speaking the open protocol.", COMPLETE_ONLY),
                 Note("Fixed: the Link board screen used to connect and then stay silent forever, because it never subscribed to anything.", COMPLETE_ONLY),
             ),
         ),
@@ -444,7 +444,7 @@ object AppInfo {
             version = "0.8.25",
             date = "2026-08-29",
             notes = listOf(
-                Note("Board notes can hold a draughts position: international draughts on 10x10, or 8x8 for the Russian, Brazilian and English games. Chess is still what a new note opens as.", COMPLETE_ONLY),
+                Note("Board notes can hold a checkers position: international draughts on 10x10, or 8x8 for the Russian, Brazilian and English games. Chess is still what a new note opens as.", COMPLETE_ONLY),
                 Note("The board note editor has an undo button, which takes back clearing the board too.", COMPLETE_ONLY),
                 Note("Pieces can be dragged: out of the tray onto a square, between squares, and off the board to remove one.", COMPLETE_ONLY),
                 Note("A single piece can be removed again. Once a piece was picked it stayed picked, so wiping the whole board was one tap away while removing one piece was not.", COMPLETE_ONLY),
@@ -556,12 +556,12 @@ object AppInfo {
             version = "0.8.13",
             date = "2026-08-02",
             notes = listOf(
-                Note("The clock now works with a screen reader. The player areas were invisible to TalkBack, so the turn could never be passed; they are labelled buttons, and flags, turns and pauses are spoken."),
+                Note("The clock now works with a screen reader. The player areas were invisible to TalkBack, so the turn could never be passed; they are labeled buttons, and flags, turns and pauses are spoken."),
                 Note("Statistics: average and slowest move, time under pressure, and a time-per-move chart for each recorded game.", FULL_MODES),
                 Note("Long-press the app icon to start from a recent game or a saved preset.", FULL_MODES),
                 Note("Rename or delete a saved preset by long-pressing it, instead of a button crowding the tile.", FULL_MODES),
                 Note("The clock no longer gets cut off when the system font size is turned up."),
-                Note("The chess, shogi and both draughts rulebooks opened blank. Replaced with the real documents.", COMPLETE_ONLY),
+                Note("The chess, shogi and both checkers rulebooks opened blank. Replaced with the real documents.", COMPLETE_ONLY),
                 Note("Groundwork for translation: the interface now lives in resource files, and French, Spanish, Portuguese, Italian, German and Dutch are ready to be filled in. On Android 13 and later the language can be picked per app."),
                 Note("The Fischer mode was misspelled internally. Correcting it resets your settings and clears the moves from older Fischer games."),
             ),
@@ -572,7 +572,7 @@ object AppInfo {
             notes = listOf(
                 Note("Custom presets: save your time control under a name, then load, rename or delete it.", FULL_MODES),
                 Note("Random/Hidden: a dice button draws a new time without switching modes away and back.", FULL_MODES),
-                Note("Presets no longer reset your colours, sounds and other preferences — they change the time control only.", FULL_MODES),
+                Note("Presets no longer reset your colors, sounds and other preferences — they change the time control only.", FULL_MODES),
             ),
         ),
         ChangelogEntry(
