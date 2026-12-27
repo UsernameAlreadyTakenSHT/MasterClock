@@ -78,8 +78,11 @@ adb shell wm size 1080x1920   # 411 by 731 dp; `wm size reset` puts it back
 
 At 731 a text note with its keyboard up showed the note alone, its formatting a scroll away, and
 four of `TextNoteFlowTest` failed on a button that was not displayed. They pass there now; at
-360 by 640, where the formatting and four lines of note do not fit together, two still fail, and
-that is the layout chosen for that size, not a regression.
+360 by 640, where the formatting and four lines of note do not fit together, three still fail
+(`wordsAreHighlightedInTheirColours`, `formattingIsKeptBesideTheText`, `emojisGoInFromTheirTabWhole`)
+and `aLineIsCentredAndUndoneAndRedone` one run in two, each on a formatting button out of view. That
+is the layout chosen for that size, not a regression: seven runs in a row gave three or four, on
+code the fix's own commit counted two for.
 
 **They are the bar for anything that touches saving or resuming a game.** The unit tests in `core`
 pin the rules; these are what found that a clock started from a pause had no save for ten seconds,
