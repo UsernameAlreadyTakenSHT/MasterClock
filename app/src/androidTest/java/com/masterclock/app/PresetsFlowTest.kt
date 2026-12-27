@@ -125,6 +125,40 @@ class PresetsFlowTest {
         rule.waitUntil(TIMEOUT_MS) { stored().isEmpty() }
     }
 
+    /**
+     * A game played, in Last Games once it has ended: its tile sets the clock as that game had it,
+     * whatever has been set since.
+     */
+    @Test
+    fun aGameInLastGamesSetsTheClockAsItWas() {
+        assumeTrue(FlavorConfig.keepsGameHistory())
+        val played = PlayerSettings(mode = TimerMode.FISCHER, initialTimeMs = 420_000, incrementMs = 3_000)
+        rule.runOnUiThread { viewModel.clearAllLogs() }
+        rule.waitUntil(TIMEOUT_MS) { viewModel.isHistoryLoaded.value && viewModel.gameHistory.value.isEmpty() }
+        play(played)
+        rule.runOnUiThread {
+            viewModel.startOrSwitch(1)
+            viewModel.startOrSwitch(1)
+        }
+        rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.activePlayer == 2 }
+        rule.runOnUiThread { viewModel.reset() }
+        rule.waitUntil(TIMEOUT_MS) { viewModel.gameHistory.value.size == 1 }
+
+        play(PlayerSettings(mode = TimerMode.SUDDEN_DEATH, initialTimeMs = 60_000))
+        await(hasContentDescription(say(R.string.timer_presets)) and hasClickAction())
+        rule.onNode(hasContentDescription(say(R.string.timer_presets)) and hasClickAction()).performClick()
+        tapText(R.string.preset_tab_last_games)
+        // The one tile there: its mode, its time control and its date, in one card.
+        val tile = hasText("Fischer", substring = true) and hasClickAction()
+        await(tile)
+        rule.onNode(tile).performClick()
+
+        rule.waitUntil(TIMEOUT_MS) { viewModel.settings.value.main.mode == TimerMode.FISCHER }
+        assertEquals(played.initialTimeMs, viewModel.settings.value.main.initialTimeMs)
+        assertEquals(played.incrementMs, viewModel.settings.value.main.incrementMs)
+        assertEquals(played.initialTimeMs, viewModel.uiState.value.players[0].timeRemainingMs)
+    }
+
     private companion object {
         const val TIMEOUT_MS = 10_000L
     }
