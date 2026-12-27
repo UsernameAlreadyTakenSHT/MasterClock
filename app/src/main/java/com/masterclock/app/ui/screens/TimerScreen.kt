@@ -163,6 +163,15 @@ fun TimerScreen(
         state.activePlayer == null
     // A game started instead is the answer: the question does not come back at its Reset.
     LaunchedEffect(state.activePlayer != null) { if (state.activePlayer != null) viewModel.declineSavedGame() }
+    // A question left open when Android closed the app is saved and comes back, over a clock it was
+    // not asked of: it stood on top of the offer, and its Reset deleted the very game being offered.
+    LaunchedEffect(offeringSavedGame) {
+        if (offeringSavedGame) {
+            showResetDialog = false
+            showRerollDialog = false
+            berserkAsked = null
+        }
+    }
     val askingFirst = showResetDialog || (showRestoreDialog && keptToRestore) || showRerollDialog || berserkAsked != null || offeringSavedGame
     Box(modifier = Modifier.fillMaxSize().then(if (askingFirst) Modifier.clearAndSetSemantics {} else Modifier)) {
         ClockAnnouncer(
