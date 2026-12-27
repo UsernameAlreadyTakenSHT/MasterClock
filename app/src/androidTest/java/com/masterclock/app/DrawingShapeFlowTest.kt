@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -269,6 +270,40 @@ class DrawingShapeFlowTest {
     }
 
     /** What the screen looks like, kept where the tests' runner can fetch it: see run-as. */
+    /**
+     * A drawing from an import, with stickers no layout can be asked for: one tens of thousands of
+     * pixels across, and a page one pixel wide, which scales everything on it a thousandfold. Opening
+     * such a note closed the app as Compose measured it.
+     */
+    @Test
+    fun aDrawingWithStickersOutOfAllProportionOpens() {
+        fun sticker(side: Float) = com.masterclock.app.logic.DrawingPath(
+            points = listOf(0f to 0f, side to side), shape = DrawingShape.PIECE, label = com.masterclock.app.logic.DRAWING_PIECES.first(),
+        )
+        val notes = listOf(
+            NotebookNote(title = "Vast sticker", type = com.masterclock.app.logic.NotebookNoteType.DRAWING, drawingPaths = listOf(sticker(60_000f)), drawingWidth = 1_080f, drawingHeight = 1_920f),
+            NotebookNote(title = "Tiny page", type = com.masterclock.app.logic.NotebookNoteType.DRAWING, drawingPaths = listOf(sticker(900f)), drawingWidth = 1f, drawingHeight = 1f),
+        )
+        rule.runOnUiThread { viewModel.updateSettings(viewModel.settings.value.copy(notebookNotes = notes)) }
+        rule.onNode(hasContentDescription(say(R.string.timer_settings)) and hasClickAction()).performClick()
+        await(hasText(say(R.string.settings_tab_more)))
+        rule.onAllNodesWithText(say(R.string.settings_tab_more))[0].performClick()
+        await(hasText(say(R.string.settings_more_notebook)))
+        rule.onNode(hasText(say(R.string.settings_more_notebook)) and hasClickAction()).performScrollTo().performClick()
+
+        for (note in notes) {
+            await(hasText(note.title))
+            rule.onNodeWithText(note.title).performClick()
+            // The editor's own toolbar: the note is open, measured and drawn.
+            await(hasContentDescription(complete("tools_shapes")))
+            rule.waitForIdle()
+            shot("drawing_absurd_" + note.title.take(4).trim().lowercase())
+            rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        }
+        await(hasText(notes[0].title))
+        assertEquals("opening them changed the notes", notes.map { it.drawingPaths }, viewModel.settings.value.notebookNotes.map { it.drawingPaths })
+    }
+
     private fun shot(name: String) {
         rule.waitForIdle()
         val bitmap = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
