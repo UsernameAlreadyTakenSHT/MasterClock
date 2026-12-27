@@ -136,11 +136,12 @@ class PresetsFlowTest {
         rule.runOnUiThread { viewModel.clearAllLogs() }
         rule.waitUntil(TIMEOUT_MS) { viewModel.isHistoryLoaded.value && viewModel.gameHistory.value.isEmpty() }
         play(played)
-        rule.runOnUiThread {
-            viewModel.startOrSwitch(1)
-            viewModel.startOrSwitch(1)
-        }
-        rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.activePlayer == 2 }
+        // The first press starts a clock, which one depends on the setup; the second is its move.
+        rule.runOnUiThread { viewModel.startOrSwitch(1) }
+        rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.activePlayer != null && !viewModel.uiState.value.isPaused }
+        val mover = viewModel.uiState.value.activePlayer!!
+        rule.runOnUiThread { viewModel.startOrSwitch(mover) }
+        rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.activePlayer != mover }
         rule.runOnUiThread { viewModel.reset() }
         rule.waitUntil(TIMEOUT_MS) { viewModel.gameHistory.value.size == 1 }
 
