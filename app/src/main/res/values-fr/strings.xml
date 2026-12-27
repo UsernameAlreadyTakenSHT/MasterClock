@@ -47,7 +47,7 @@
     <string name="preset_long_press_hint">Appui long sur un préréglage pour le renommer ou le supprimer.</string>
     <string name="preset_manage_action">Renommer ou supprimer</string>
     <string name="preset_view_statistics">Voir les statistiques</string>
-    <string name="preset_empty_history">Aucune partie jouée pour l\'instant.</string>
+    <string name="preset_empty_history">Aucune partie jouée pour l\'instant. Une partie est gardée à partir de son premier coup.</string>
     <string name="preset_delete_title">Supprimer «\u00A0%s\u00A0»\u00A0?</string>
     <string name="preset_delete_message">Ce préréglage sera définitivement supprimé.</string>
 

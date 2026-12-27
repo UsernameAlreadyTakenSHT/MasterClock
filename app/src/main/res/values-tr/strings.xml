@@ -41,7 +41,7 @@
     <string name="preset_long_press_hint">Yeniden adlandırmak ya da silmek için hazır ayara uzun basın.</string>
     <string name="preset_manage_action">Yeniden adlandır ya da sil</string>
     <string name="preset_view_statistics">İstatistikleri gör</string>
-    <string name="preset_empty_history">Henüz oyun oynanmadı.</string>
+    <string name="preset_empty_history">Henüz oyun oynanmadı. Bir oyun ilk hamlesinden itibaren saklanır.</string>
     <string name="preset_delete_title">\"%s\" silinsin mi?</string>
     <string name="preset_delete_message">Bu hazır ayar kalıcı olarak silinecek.</string>
 

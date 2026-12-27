@@ -42,7 +42,7 @@
     <string name="preset_long_press_hint">Mantén pulsado un preajuste para renombrarlo o eliminarlo.</string>
     <string name="preset_manage_action">Renombrar o eliminar</string>
     <string name="preset_view_statistics">Ver las estadísticas</string>
-    <string name="preset_empty_history">Todavía no se ha jugado ninguna partida.</string>
+    <string name="preset_empty_history">Todavía no se ha jugado ninguna partida. Una partida se guarda a partir de su primera jugada.</string>
     <string name="preset_delete_title">¿Eliminar «%s»?</string>
     <string name="preset_delete_message">Este preajuste se eliminará definitivamente.</string>
 

@@ -30,7 +30,7 @@
     <string name="preset_long_press_hint">Long-press a preset to rename or delete it.</string>
     <string name="preset_manage_action">Rename or delete</string>
     <string name="preset_view_statistics">View statistics</string>
-    <string name="preset_empty_history">No games played yet.</string>
+    <string name="preset_empty_history">No games played yet. A game is kept from its first move.</string>
     <string name="preset_delete_title">Delete \"%s\"?</string>
     <string name="preset_delete_message">This preset will be permanently removed.</string>
 

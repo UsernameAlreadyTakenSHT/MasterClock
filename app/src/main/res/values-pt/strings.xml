@@ -46,7 +46,7 @@
     <string name="preset_long_press_hint">Mantenha premida uma predefinição para lhe mudar o nome ou eliminá-la.</string>
     <string name="preset_manage_action">Mudar o nome ou eliminar</string>
     <string name="preset_view_statistics">Ver as estatísticas</string>
-    <string name="preset_empty_history">Ainda não foi jogada nenhuma partida.</string>
+    <string name="preset_empty_history">Ainda não foi jogada nenhuma partida. Uma partida é guardada a partir do primeiro lance.</string>
     <string name="preset_delete_title">Eliminar «%s»?</string>
     <string name="preset_delete_message">Esta predefinição será removida definitivamente.</string>
 

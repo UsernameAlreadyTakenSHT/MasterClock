@@ -41,7 +41,7 @@
     <string name="preset_long_press_hint">Houd een preset ingedrukt om de naam te wijzigen of hem te verwijderen.</string>
     <string name="preset_manage_action">Naam wijzigen of verwijderen</string>
     <string name="preset_view_statistics">Statistieken bekijken</string>
-    <string name="preset_empty_history">Nog geen partij gespeeld.</string>
+    <string name="preset_empty_history">Nog geen partij gespeeld. Een partij wordt bewaard vanaf de eerste zet.</string>
     <string name="preset_delete_title">„%s” verwijderen?</string>
     <string name="preset_delete_message">Deze preset wordt definitief verwijderd.</string>
 

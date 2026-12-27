@@ -40,7 +40,7 @@
     <string name="preset_long_press_hint">Нажмите и удерживайте шаблон, чтобы переименовать или удалить его.</string>
     <string name="preset_manage_action">Переименовать или удалить</string>
     <string name="preset_view_statistics">Статистика</string>
-    <string name="preset_empty_history">Сыгранных партий пока нет.</string>
+    <string name="preset_empty_history">Сыгранных партий пока нет. Партия сохраняется с первого хода.</string>
     <string name="preset_delete_title">Удалить «%s»?</string>
     <string name="preset_delete_message">Этот шаблон будет удалён навсегда.</string>
 

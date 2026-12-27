@@ -42,7 +42,7 @@
     <string name="preset_long_press_hint">Tippe lange auf eine Voreinstellung, um sie umzubenennen oder zu löschen.</string>
     <string name="preset_manage_action">Umbenennen oder löschen</string>
     <string name="preset_view_statistics">Statistik ansehen</string>
-    <string name="preset_empty_history">Noch keine Partie gespielt.</string>
+    <string name="preset_empty_history">Noch keine Partie gespielt. Eine Partie wird ab ihrem ersten Zug aufbewahrt.</string>
     <string name="preset_delete_title">„%s“ löschen?</string>
     <string name="preset_delete_message">Diese Voreinstellung wird endgültig entfernt.</string>
 

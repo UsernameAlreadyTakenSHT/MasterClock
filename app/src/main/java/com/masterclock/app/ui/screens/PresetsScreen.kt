@@ -210,8 +210,11 @@ fun PresetsScreen(
                     // The app opens before the history is in, on purpose, and "no games yet" showed
                     // for that moment to someone with hundreds of them.
                     if (historyLoaded) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.preset_empty_history), style = MaterialTheme.typography.bodyLarge)
+                        // Two sentences, so centred and kept off the edges. The second is there
+                        // because a clock started and never pressed is not a game: the list stayed
+                        // empty after it, and that read as a history that did not work.
+                        Box(Modifier.fillMaxSize().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+                            Text(stringResource(R.string.preset_empty_history), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
                         }
                     }
                 } else {

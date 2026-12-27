@@ -40,7 +40,7 @@
     <string name="preset_long_press_hint">Przytrzymaj szablon, aby zmienić jego nazwę lub go usunąć.</string>
     <string name="preset_manage_action">Zmień nazwę lub usuń</string>
     <string name="preset_view_statistics">Pokaż statystyki</string>
-    <string name="preset_empty_history">Nie rozegrano jeszcze żadnej partii.</string>
+    <string name="preset_empty_history">Nie rozegrano jeszcze żadnej partii. Partia jest zapisywana od pierwszego ruchu.</string>
     <string name="preset_delete_title">Usunąć „%s”?</string>
     <string name="preset_delete_message">Ten szablon zostanie trwale usunięty.</string>
 

@@ -43,7 +43,7 @@
     <string name="preset_long_press_hint">Tieni premuto un preset per rinominarlo o eliminarlo.</string>
     <string name="preset_manage_action">Rinomina o elimina</string>
     <string name="preset_view_statistics">Vedi le statistiche</string>
-    <string name="preset_empty_history">Nessuna partita giocata finora.</string>
+    <string name="preset_empty_history">Nessuna partita giocata finora. Una partita viene conservata dalla sua prima mossa.</string>
     <string name="preset_delete_title">Eliminare «%s»?</string>
     <string name="preset_delete_message">Questo preset sarà rimosso definitivamente.</string>
 
