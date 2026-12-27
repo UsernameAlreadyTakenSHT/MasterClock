@@ -96,6 +96,18 @@ adb install -r -t app/build/outputs/apk/androidTest/complete/debug/app-complete-
 adb shell am instrument -w <applicationId>.debug.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
+**Long runs: one class at a time, and a fresh emulator for each flavor.** Two failures that were the
+run and not the code, both seen in December 2026 on a machine short of memory, neither explained:
+
+- On the Android 9 AVD, the whole suite in one `am instrument` gave `Already interrogating!` through
+  the Omni tests, and the emulator was gone at the next pass. Class by class -- `-e class <name>`,
+  one call each -- the same three Omni classes pass, eighteen tests, and the emulator holds.
+- Lite run second on an emulator that had just run Standard failed twice on `OmniCombinationsFlowTest`,
+  `OmniFlowTest`, `BoardFlowTest` and `ArbiterFlowTest`: a 240-second timeout, then clocks found
+  already running. On an emulator restarted first, the same classes pass, at 411 and at 360 dp.
+
+A red class after a long run is run again alone before it is believed.
+
 Three things a test can now hear that only an ear could: `ChessTimerViewModel.listenToTheVoice`
 reports everything the clock asks its voice to say, as it is asked (`SpokenByoyomiFlowTest`),
 `ChessTimerViewModel.listenToTheSounds` every sound it asks for, by name (`ClockSettingsFlowTest`),
