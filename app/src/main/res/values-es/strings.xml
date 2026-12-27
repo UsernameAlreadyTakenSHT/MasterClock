@@ -622,7 +622,7 @@
     <string name="timer_restore_message">Se perderá todo lo ocurrido desde entonces.</string>
     <string name="timer_restore_title">¿Volver a los relojes guardados?</string>
     <string name="timer_offer_saved_title">¿Reanudar la partida interrumpida?</string>
-    <string name="timer_offer_saved_message">La aplicación se cerró durante una partida. También se puede reanudar más tarde desde %1$s, hasta que otra partida la sustituya.</string>
+    <string name="timer_offer_saved_message">La aplicación se cerró durante una partida. La partida también se puede reanudar más tarde desde %1$s, hasta que otra la sustituya.</string>
     <string name="timer_start">Iniciar</string>
     <string name="timer_byoyomi">BYOYOMI</string>
     <string name="timer_cycle">CICLO: %d</string>

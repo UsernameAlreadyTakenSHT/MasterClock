@@ -43,7 +43,7 @@
     <string name="preset_long_press_hint">Tieni premuto un preset per rinominarlo o eliminarlo.</string>
     <string name="preset_manage_action">Rinomina o elimina</string>
     <string name="preset_view_statistics">Vedi le statistiche</string>
-    <string name="preset_empty_history">Nessuna partita giocata finora. Una partita viene conservata dalla sua prima mossa.</string>
+    <string name="preset_empty_history">Nessuna partita giocata finora. Una partita viene conservata fin dalla prima mossa.</string>
     <string name="preset_delete_title">Eliminare «%s»?</string>
     <string name="preset_delete_message">Questo preset sarà rimosso definitivamente.</string>
 
@@ -616,7 +616,7 @@
     <string name="timer_restore_message">Tutto ciò che è successo da allora andrà perso.</string>
     <string name="timer_restore_title">Tornare agli orologi salvati?</string>
     <string name="timer_offer_saved_title">Riprendere la partita interrotta?</string>
-    <string name="timer_offer_saved_message">L\'app è stata chiusa durante una partita. Si può riprendere anche più tardi da %1$s, finché un\'altra partita non la sostituisce.</string>
+    <string name="timer_offer_saved_message">L\'app è stata chiusa durante una partita. La partita si può riprendere anche più tardi da %1$s, finché un\'altra non la sostituisce.</string>
     <string name="timer_start">Avvia</string>
     <string name="timer_byoyomi">BYOYOMI</string>
     <string name="timer_cycle">CICLO: %d</string>

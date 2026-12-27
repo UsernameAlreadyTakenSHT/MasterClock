@@ -678,7 +678,7 @@
     <string name="timer_restore_message">Everything since then will be lost.</string>
     <string name="timer_restore_title">Go back to the saved clocks?</string>
     <string name="timer_offer_saved_title">Resume the interrupted game?</string>
-    <string name="timer_offer_saved_message">The app was closed during a game. It can also be resumed later from %1$s, until another game replaces it.</string>
+    <string name="timer_offer_saved_message">The app was closed during a game. The game can also be resumed later from %1$s, until another one replaces it.</string>
     <string name="timer_start">Start</string>
     <string name="timer_byoyomi">BYOYOMI</string>
     <string name="timer_cycle">CYCLE: %d</string>
