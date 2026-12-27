@@ -112,6 +112,11 @@ class ExportImportFlowTest {
     @Test
     fun aCodeIsDrawnAndASetupTooLongForOneSaysSo() {
         assumeTrue(FlavorConfig.hasMoreTab())
+        // The code's screen and its strings are Complete's alone: named, so that the builds without
+        // them still compile this class.
+        @android.annotation.SuppressLint("DiscouragedApi")
+        fun complete(name: String) = rule.activity.getString(rule.activity.resources.getIdentifier(name, "string", rule.activity.packageName))
+        fun said(name: String) = rule.onAllNodes(androidx.compose.ui.test.hasText(complete(name))).fetchSemanticsNodes().isNotEmpty()
         fun openTheCode() {
             rule.onNode(androidx.compose.ui.test.hasContentDescription(rule.activity.getString(R.string.timer_settings)) and androidx.compose.ui.test.hasClickAction()).performClick()
             rule.waitUntil(TIMEOUT_MS) { shown(R.string.settings_tab_more) }
@@ -121,13 +126,13 @@ class ExportImportFlowTest {
                 .performScrollTo().performClick()
             rule.waitUntil(TIMEOUT_MS) { shown(R.string.share_qr) }
             press(R.string.share_qr)
-            rule.waitUntil(TIMEOUT_MS) { shown(R.string.qr_share_hint) }
+            rule.waitUntil(TIMEOUT_MS) { said("qr_share_hint") }
         }
-        fun drawn() = rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(rule.activity.getString(R.string.qr_code))).fetchSemanticsNodes().isNotEmpty()
+        fun drawn() = rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(complete("qr_code"))).fetchSemanticsNodes().isNotEmpty()
 
         openTheCode()
         rule.waitUntil(TIMEOUT_MS) { drawn() }
-        assertFalse("the defaults were refused a code", shown(R.string.qr_too_large))
+        assertFalse("the defaults were refused a code", said("qr_too_large"))
 
         // Back to the clock, and a setup no code holds: two hundred phases, each with a long name.
         repeat(2) { rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() } ; rule.waitForIdle() }
@@ -139,7 +144,7 @@ class ExportImportFlowTest {
         rule.runOnUiThread { viewModel.updateSettings(viewModel.settings.value.copy(main = long)) }
         rule.waitUntil(TIMEOUT_MS) { viewModel.settings.value.main.phases.size >= 64 }
         openTheCode()
-        rule.waitUntil(TIMEOUT_MS) { shown(R.string.qr_too_large) }
+        rule.waitUntil(TIMEOUT_MS) { said("qr_too_large") }
         assertFalse("a code was drawn of what does not fit one", drawn())
     }
 
