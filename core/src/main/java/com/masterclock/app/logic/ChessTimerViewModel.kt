@@ -4531,6 +4531,10 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
      * that ordering explicit rather than leaving it to composition timing.
      */
     fun applyShortcut(id: String) {
+        // Here and not only once it is applied: the id may arrive after the load has made its offer
+        // and wait for the history, and a Resume pressed in between was replaced by the shortcut's
+        // game, its save cleared with it.
+        _savedGameOffered.value = false
         if (!isLoaded) {
             pendingShortcutId = id
             return
