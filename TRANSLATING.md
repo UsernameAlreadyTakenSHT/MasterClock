@@ -213,11 +213,12 @@ Two things to get right, both of which fail silently:
 
 The English source in `values/` is **American**: Colors, Behavior, Licenses, Center, Gray,
 randomized, Specialty, and Checkers for the game. `values-en-rGB` beside it holds only the strings
-British English writes differently: one line for each, so the files themselves say how many. It
-sits beside three of the four sources; `core` has none, because none of the sentences the clock
-says aloud differs. Android gives that folder to a phone in en-GB and to every English whose parent
-is "world English", `en-001` — Australia, India, Ireland, New Zealand, South Africa and the rest —
-and gives `values/` to en-US and to every language the app has no translation for.
+British English writes differently, one line for each: 29 of them, 12 in the app, 14 in Complete
+and 3 in the E-Ink app. It sits beside three of the four sources; `core` has none, because none of
+the sentences the clock says aloud differs. Android gives that folder to a phone in en-GB and to
+every English whose parent is "world English", `en-001` — Australia, India, Ireland, New Zealand,
+South Africa and the rest — and gives `values/` to en-US and to every language the app has no
+translation for.
 
 So a translator still starts from `values/` and can ignore the British folder. Whoever changes an
 English string cannot:
