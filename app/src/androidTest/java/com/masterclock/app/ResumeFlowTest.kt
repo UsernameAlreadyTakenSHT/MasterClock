@@ -194,6 +194,59 @@ class ResumeFlowTest {
         second.close()
     }
 
+    /** A fresh clock and an empty Last Games, then Play and, if [move], one press; the app is then closed. */
+    private fun playThenClose(move: Boolean) {
+        val first = ActivityScenario.launch(MainActivity::class.java)
+        val before = viewModelOf(first)
+        rule.waitUntil(TIMEOUT_MS) { before.isReady.value && before.isHistoryLoaded.value }
+        first.onActivity {
+            before.resetAllSettings()
+            before.reset()
+            before.clearAllLogs()
+        }
+        rule.waitUntil(TIMEOUT_MS) { before.gameHistory.value.isEmpty() }
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(hasContentDescription(say(R.string.timer_start))).fetchSemanticsNodes().isNotEmpty() }
+        tap(R.string.timer_start)
+        rule.waitUntil(TIMEOUT_MS) { before.uiState.value.activePlayer == 1 }
+        if (move) {
+            first.onActivity { before.startOrSwitch(1) }
+            rule.waitUntil(TIMEOUT_MS) { before.uiState.value.activePlayer == 2 }
+        }
+        Thread.sleep(1_500)
+        first.close()
+    }
+
+    /**
+     * Last Games is read at launch and when a game ends, so a game still being played is not in it;
+     * closed unfinished, it is there the next time, from its first move on.
+     */
+    @Test
+    fun aGameLeftUnfinishedIsInLastGamesAtTheNextLaunch() {
+        assumeTrue(FlavorConfig.keepsGameHistory())
+        playThenClose(move = true)
+
+        val second = ActivityScenario.launch(MainActivity::class.java)
+        val after = viewModelOf(second)
+        rule.waitUntil(TIMEOUT_MS) { after.isReady.value && after.isHistoryLoaded.value }
+        val games = after.gameHistory.value
+        assertEquals("the game left unfinished is not in Last Games", 1, games.size)
+        assertTrue(games[0].events.any { it.eventType == "MOVE" })
+        second.close()
+    }
+
+    /** Play and nothing after it is no game: nothing happened in it, and Last Games does not list it. */
+    @Test
+    fun aClockStartedAndNeverPressedIsNotAGameInLastGames() {
+        assumeTrue(FlavorConfig.keepsGameHistory())
+        playThenClose(move = false)
+
+        val second = ActivityScenario.launch(MainActivity::class.java)
+        val after = viewModelOf(second)
+        rule.waitUntil(TIMEOUT_MS) { after.isReady.value && after.isHistoryLoaded.value }
+        assertEquals(emptyList<String>(), after.gameHistory.value.map { it.id })
+        second.close()
+    }
+
     private companion object {
         const val RESUME_TOLERANCE_MS = 1_000L
         const val TIMEOUT_MS = 10_000L
