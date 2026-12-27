@@ -134,6 +134,50 @@ class ResumeFlowTest {
         second.close()
     }
 
+    /**
+     * The offer closed, the game waits with nothing of it on the screen, and Reset over the fresh
+     * clock ends it: it asks first, as it does of a game in play. It deleted the game without a word.
+     */
+    @Test
+    fun resetAsksBeforeItEndsTheGameThatWaits() {
+        assumeTrue(FlavorConfig.hasArbitre())
+        val first = ActivityScenario.launch(MainActivity::class.java)
+        val before = viewModelOf(first)
+        rule.waitUntil(TIMEOUT_MS) { before.isReady.value }
+        first.onActivity {
+            before.resetAllSettings()
+            before.reset()
+        }
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(hasContentDescription(say(R.string.timer_start))).fetchSemanticsNodes().isNotEmpty() }
+        tap(R.string.timer_start)
+        rule.waitUntil(TIMEOUT_MS) { before.uiState.value.activePlayer == 1 }
+        tap(R.string.timer_pause)
+        rule.waitUntil(TIMEOUT_MS) { before.hasSavedClock.value }
+        first.close()
+
+        val second = ActivityScenario.launch(MainActivity::class.java)
+        val after = viewModelOf(second)
+        rule.waitUntil(TIMEOUT_MS) { after.isReady.value && after.hasSavedClock.value }
+        val close = hasText(say(R.string.common_close)) and hasClickAction()
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(close).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(close).performClick()
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(hasContentDescription(say(R.string.common_reset)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+
+        tap(R.string.common_reset)
+        val asked = hasText(say(R.string.preset_end_waiting_game_title))
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(asked).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("the game went before the answer", after.hasSavedClock.value)
+        rule.onNode(hasText(say(R.string.common_cancel)) and hasClickAction()).performClick()
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(asked).fetchSemanticsNodes().isEmpty() }
+        assertTrue("Cancel ended the game", after.hasSavedClock.value)
+
+        tap(R.string.common_reset)
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(asked).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(hasText(say(R.string.common_reset)) and hasClickAction()).performClick()
+        rule.waitUntil(TIMEOUT_MS) { !after.hasSavedClock.value }
+        second.close()
+    }
+
     @Test
     fun aNewGameLeavesTheInterruptedOneOnOfferAtFirst() {
         val first = ActivityScenario.launch(MainActivity::class.java)

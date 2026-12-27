@@ -159,8 +159,12 @@ fun TimerScreen(
     LaunchedEffect(keptToRestore) { if (!keptToRestore) showRestoreDialog = false }
     // The game the app was closed on, offered at this launch. Only over a clock nobody has started,
     // and only while the save is there: a Reset or a new mode ends that game, and the question with it.
-    val offeringSavedGame = viewModel.savedGameOffered.collectAsState().value && viewModel.hasSavedClock.collectAsState().value &&
-        state.activePlayer == null
+    // The game waiting behind the arbiter's Resume, with nothing of it on the screen. Reset and a
+    // re-roll end it as they end one in play, and asked only about that one: a press on Reset over
+    // a fresh clock, which shows nothing happening, deleted it without a word.
+    val savedGameWaiting = viewModel.hasSavedClock.collectAsState().value && state.activePlayer == null &&
+        FlavorConfig.savesGameInPlay()
+    val offeringSavedGame = viewModel.savedGameOffered.collectAsState().value && savedGameWaiting
     // A game started instead is the answer: the question does not come back at its Reset.
     LaunchedEffect(state.activePlayer != null) { if (state.activePlayer != null) viewModel.declineSavedGame() }
     // A question left open when Android closed the app is saved and comes back, over a clock it was
@@ -288,7 +292,7 @@ fun TimerScreen(
                     showPresets = showPresets,
                     showArbitre = showArbitre,
                     onPauseResume = { if (state.isPaused) viewModel.resume() else viewModel.pause() },
-                    onReset = { if (settings.confirmReset && state.activePlayer != null) showResetDialog = true else viewModel.reset() },
+                    onReset = { if (savedGameWaiting || (settings.confirmReset && state.activePlayer != null)) showResetDialog = true else viewModel.reset() },
                     // The bar sits between the two halves, where a thumb lands on the way to a press:
                     // a game went on running behind a settings page, with no way to press it.
                     onPresets = { if (!state.isPaused) viewModel.pause(); onPresetsClick() },
@@ -315,7 +319,7 @@ fun TimerScreen(
                         Box(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
                             ControlBarItem(
                                 // Drawing a new time restarts the game, so it asks what Reset asks.
-                                onClick = { if (settings.confirmReset && state.activePlayer != null) showRerollDialog = true else viewModel.rerollRandomTime() },
+                                onClick = { if (savedGameWaiting || (settings.confirmReset && state.activePlayer != null)) showRerollDialog = true else viewModel.rerollRandomTime() },
                                 rotation = iconRotation
                             ) { Icon(Icons.Default.Casino, stringResource(R.string.timer_reroll)) }
                         }
@@ -384,8 +388,8 @@ fun TimerScreen(
 
     if (showResetDialog) {
         TimerConfirmDialog(
-            title = stringResource(R.string.timer_reset_title),
-            message = stringResource(R.string.timer_reset_message),
+            title = stringResource(if (savedGameWaiting) R.string.preset_end_waiting_game_title else R.string.timer_reset_title),
+            message = stringResource(if (savedGameWaiting) R.string.preset_end_waiting_game_message else R.string.timer_reset_message),
             confirm = stringResource(R.string.common_reset),
             rotation = iconRotation,
             onDismiss = { showResetDialog = false },
@@ -410,8 +414,8 @@ fun TimerScreen(
 
     if (showRerollDialog) {
         TimerConfirmDialog(
-            title = stringResource(R.string.timer_reroll_title),
-            message = stringResource(R.string.timer_reroll_message),
+            title = stringResource(if (savedGameWaiting) R.string.preset_end_waiting_game_title else R.string.timer_reroll_title),
+            message = stringResource(if (savedGameWaiting) R.string.preset_end_waiting_game_message else R.string.timer_reroll_message),
             confirm = stringResource(R.string.timer_reroll_confirm),
             rotation = iconRotation,
             onDismiss = { showRerollDialog = false },
