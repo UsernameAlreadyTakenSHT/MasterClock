@@ -618,6 +618,8 @@
     <string name="timer_resume">Retomar</string>
     <string name="timer_restore_message">Tudo o que aconteceu desde então será perdido.</string>
     <string name="timer_restore_title">Voltar aos relógios guardados?</string>
+    <string name="timer_offer_saved_title">Retomar a partida interrompida?</string>
+    <string name="timer_offer_saved_message">A aplicação foi fechada durante uma partida. Também pode ser retomada mais tarde em %1$s, até outra partida a substituir.</string>
     <string name="timer_start">Iniciar</string>
     <string name="timer_byoyomi">BYOYOMI</string>
     <string name="timer_cycle">CICLO: %d</string>

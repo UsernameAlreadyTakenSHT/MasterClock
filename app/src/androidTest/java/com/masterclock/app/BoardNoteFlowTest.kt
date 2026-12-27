@@ -59,6 +59,9 @@ class BoardNoteFlowTest {
         assumeTrue(FlavorConfig.hasMoreTab())
         rule.runOnUiThread {
             viewModel.resetAllSettings()
+            // A game an earlier class left saved is offered at the launch, over the clock and its buttons:
+            // ended here, so that the screen under it is the one these tests start from.
+            viewModel.reset()
             val position = List(64) { if (it == E2) "P" else "" }
             viewModel.updateSettings(
                 viewModel.settings.value.copy(

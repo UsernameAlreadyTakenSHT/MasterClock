@@ -67,7 +67,12 @@ class DrawingBackgroundFlowTest {
     fun ready() {
         rule.waitUntil(TIMEOUT_MS) { viewModel.isReady.value }
         assumeTrue(FlavorConfig.hasMoreTab())
-        rule.runOnUiThread { viewModel.resetAllSettings() }
+        rule.runOnUiThread {
+            viewModel.resetAllSettings()
+            // A game an earlier class left saved is offered at the launch, over the clock and its buttons:
+            // ended here, so that the screen under it is the one these tests start from.
+            viewModel.reset()
+        }
     }
 
     private fun aPhoto(id: String): File = File(File(rule.activity.filesDir, "shares").apply { mkdirs() }, "image_$id.jpg").apply {

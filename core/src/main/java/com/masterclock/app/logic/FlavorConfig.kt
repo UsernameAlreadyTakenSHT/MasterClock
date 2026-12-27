@@ -32,8 +32,8 @@ object FlavorConfig {
 
     /**
      * Whether a saved game comes back by itself at launch, paused. Where there is no arbiter's
-     * panel to ask for it: Mini. The others keep the panel's Resume, which leaves the choice to
-     * whoever opens it.
+     * panel to ask for it: Mini. The others ask at the launch and keep the panel's Resume, which
+     * leaves the choice to the player.
      */
     fun resumesSavedGameAtLaunch(): Boolean = savesGameInPlay() && !hasArbitre()
 

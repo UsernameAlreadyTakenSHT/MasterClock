@@ -603,6 +603,8 @@
     <string name="timer_resume">Hervatten</string>
     <string name="timer_restore_message">Alles sindsdien gaat verloren.</string>
     <string name="timer_restore_title">Terug naar de bewaarde klokken?</string>
+    <string name="timer_offer_saved_title">Onderbroken partij hervatten?</string>
+    <string name="timer_offer_saved_message">De app werd tijdens een partij gesloten. De partij kan ook later worden hervat via %1$s, tot een andere partij haar vervangt.</string>
     <string name="timer_start">Starten</string>
     <string name="timer_byoyomi">BYOYOMI</string>
     <string name="timer_cycle">CYCLUS: %d</string>

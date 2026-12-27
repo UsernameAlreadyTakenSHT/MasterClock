@@ -632,6 +632,8 @@
     <string name="timer_resume">Reprendre</string>
     <string name="timer_restore_message">Tout ce qui s\'est passé depuis sera perdu.</string>
     <string name="timer_restore_title">Revenir aux pendules gardées ?</string>
+    <string name="timer_offer_saved_title">Reprendre la partie interrompue\u00A0?</string>
+    <string name="timer_offer_saved_message">L\'appli a été fermée pendant une partie. Elle peut aussi être reprise plus tard depuis %1$s, tant qu\'une autre partie ne la remplace pas.</string>
     <string name="timer_start">Démarrer</string>
     <string name="timer_byoyomi">BYOYOMI</string>
     <string name="timer_cycle">CYCLE\u00A0: %d</string>

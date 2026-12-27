@@ -157,7 +157,13 @@ fun TimerScreen(
     // arbiter's next Save. Dropped, so that neither happens.
     val keptToRestore = viewModel.hasKeptClocks.collectAsState().value
     LaunchedEffect(keptToRestore) { if (!keptToRestore) showRestoreDialog = false }
-    val askingFirst = showResetDialog || (showRestoreDialog && keptToRestore) || showRerollDialog || berserkAsked != null
+    // The game the app was closed on, offered at this launch. Only over a clock nobody has started,
+    // and only while the save is there: a Reset or a new mode ends that game, and the question with it.
+    val offeringSavedGame = viewModel.savedGameOffered.collectAsState().value && viewModel.hasSavedClock.collectAsState().value &&
+        state.activePlayer == null
+    // A game started instead is the answer: the question does not come back at its Reset.
+    LaunchedEffect(state.activePlayer != null) { if (state.activePlayer != null) viewModel.declineSavedGame() }
+    val askingFirst = showResetDialog || (showRestoreDialog && keptToRestore) || showRerollDialog || berserkAsked != null || offeringSavedGame
     Box(modifier = Modifier.fillMaxSize().then(if (askingFirst) Modifier.clearAndSetSemantics {} else Modifier)) {
         ClockAnnouncer(
             state,
@@ -339,6 +345,21 @@ fun TimerScreen(
         }
     }
     
+    if (offeringSavedGame) {
+        TimerConfirmDialog(
+            title = stringResource(R.string.timer_offer_saved_title),
+            message = stringResource(R.string.timer_offer_saved_message, stringResource(R.string.timer_arbitre)),
+            confirm = stringResource(R.string.timer_resume),
+            rotation = iconRotation,
+            // Nothing is lost by either answer, so neither is the colour of a warning, and the other
+            // one closes the question rather than cancelling anything.
+            dismiss = stringResource(R.string.common_close),
+            destructive = false,
+            onDismiss = { viewModel.declineSavedGame() },
+            onConfirm = { viewModel.resumeSavedClock() },
+        )
+    }
+
     // Only while there is something kept: the question is saved across the app being killed and
     // the clocks are not, so it came back over nothing, and confirming it did nothing.
     if (showRestoreDialog && keptToRestore) {
@@ -398,7 +419,11 @@ fun TimerScreen(
  * Back went past it too, towards leaving the app.
  */
 @Composable
-private fun TimerConfirmDialog(title: String, message: String, confirm: String, rotation: Float, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+private fun TimerConfirmDialog(
+    title: String, message: String, confirm: String, rotation: Float,
+    dismiss: String = stringResource(R.string.common_cancel), destructive: Boolean = true,
+    onDismiss: () -> Unit, onConfirm: () -> Unit,
+) {
     androidx.activity.compose.BackHandler(onBack = onDismiss)
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)).pointerInput(Unit) {}, contentAlignment = Alignment.Center) {
         Surface(
@@ -413,8 +438,8 @@ private fun TimerConfirmDialog(title: String, message: String, confirm: String, 
                 // "Abbrechen" and "Zurücksetzen" do not fit one line at a large font: the confirm
                 // button's last letter went to a second line. Stacked then, confirm on top.
                 ButtonRow(Modifier.fillMaxWidth(), style = ButtonRowStyle.End, spacing = 0.dp, primaryLast = true) {
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
-                    TextButton(onClick = onConfirm) { Text(confirm, color = MaterialTheme.colorScheme.error) }
+                    TextButton(onClick = onDismiss) { Text(dismiss) }
+                    TextButton(onClick = onConfirm) { Text(confirm, color = if (destructive) MaterialTheme.colorScheme.error else Color.Unspecified) }
                 }
             }
         }

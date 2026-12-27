@@ -42,8 +42,8 @@ class ResumeFlowTest {
 
     @Test
     fun aGameLeftComesBackWhereItStood() {
-        // Only the arbiter's panel can take a saved game back up. Asked before the launch, which the
-        // skip otherwise left open on Lite and Mini.
+        // Where the game is offered rather than resumed by itself: Mini has no such question. Asked
+        // before the launch, which the skip otherwise left open.
         assumeTrue(FlavorConfig.hasArbitre())
         val first = ActivityScenario.launch(MainActivity::class.java)
         val before = viewModelOf(first)
@@ -69,12 +69,15 @@ class ResumeFlowTest {
         rule.waitUntil(TIMEOUT_MS) { after.isReady.value }
         rule.waitUntil(TIMEOUT_MS) { after.hasSavedClock.value }
 
-        tap(R.string.timer_arbitre)
+        // Asked at the launch, over fresh clocks and Start: the game was behind the arbiter's Resume
+        // alone, and a player who never opens that panel took it for lost.
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(hasText(say(R.string.timer_offer_saved_title))).fetchSemanticsNodes().isNotEmpty() }
         val resume = hasText(say(R.string.timer_resume)) and hasClickAction()
         rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(resume).fetchSemanticsNodes().isNotEmpty() }
         rule.onNode(resume).performClick()
 
         rule.waitUntil(TIMEOUT_MS) { after.uiState.value.activePlayer == 2 }
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(hasText(say(R.string.timer_offer_saved_title))).fetchSemanticsNodes().isEmpty() }
         val back = after.uiState.value.players
         assertEquals(1, back[0].moveCount)
         assertEquals(left[0].timeRemainingMs, back[0].timeRemainingMs)
@@ -116,6 +119,12 @@ class ResumeFlowTest {
         val after = viewModelOf(second)
         rule.waitUntil(TIMEOUT_MS) { after.isReady.value }
         rule.waitUntil(TIMEOUT_MS) { after.hasSavedClock.value }
+        // The launch's question, closed: the game stays where it always was, behind the arbiter's Resume.
+        val close = hasText(say(R.string.common_close)) and hasClickAction()
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(close).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(close).performClick()
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(hasText(say(R.string.timer_offer_saved_title))).fetchSemanticsNodes().isEmpty() }
+        assertTrue("closing the question dropped the game", after.hasSavedClock.value)
         tap(R.string.timer_arbitre)
         val resume = hasText(say(R.string.timer_resume)) and hasClickAction()
         rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(resume).fetchSemanticsNodes().isNotEmpty() }

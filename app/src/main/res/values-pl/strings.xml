@@ -632,6 +632,8 @@
     <string name="timer_resume">Wznów</string>
     <string name="timer_restore_message">Wszystko od tego momentu zostanie utracone.</string>
     <string name="timer_restore_title">Wrócić do zapisanych zegarów?</string>
+    <string name="timer_offer_saved_title">Wznowić przerwaną partię?</string>
+    <string name="timer_offer_saved_message">Aplikacja została zamknięta w trakcie partii. Można ją wznowić także później z poziomu %1$s, dopóki nie zastąpi jej inna partia.</string>
     <string name="timer_start">Start</string>
     <string name="timer_byoyomi">BYOYOMI</string>
     <string name="timer_cycle">CYKL: %d</string>

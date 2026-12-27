@@ -4268,6 +4268,19 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     val hasSavedClock: StateFlow<Boolean> = _hasSavedClock.asStateFlow()
 
     /**
+     * Whether the game the app was closed on is to be offered at this launch, where it does not come
+     * back by itself. It waited behind the arbiter's Resume alone: the app opened on fresh clocks and
+     * Start, and a player who never opens that panel took the game for lost. Asked once; declined,
+     * the game stays where it was, behind that Resume.
+     */
+    private val _savedGameOffered = MutableStateFlow(false)
+    val savedGameOffered: StateFlow<Boolean> = _savedGameOffered.asStateFlow()
+
+    fun declineSavedGame() {
+        _savedGameOffered.value = false
+    }
+
+    /**
      * Whether a change that ends the game has one to end: the game in play, or the one the app was
      * closed on, which waits behind the arbiter's Resume with no player's clock running. Only the
      * first was asked about, and a setting changed before resuming deleted the second in silence.
@@ -4488,6 +4501,9 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
             // Not under a shortcut waiting to be applied: it asks for its own game, and applied
             // below it would be over the one just resumed.
             if (_hasSavedClock.value && FlavorConfig.resumesSavedGameAtLaunch() && pendingShortcutId == null) resumeSavedClock()
+            // Where the panel can ask for it, the launch asks first; see savedGameOffered. Not on
+            // the E-Ink app, which saves none and may still hold one from a version that did.
+            else if (_hasSavedClock.value && FlavorConfig.savesGameInPlay() && pendingShortcutId == null) _savedGameOffered.value = true
             // Sanitised like the settings and the scoreboard above: a restore is what usually wrote
             // them, and a preset is applied to the clock as it stands.
             // Not held to an import's count: saving has no cap, so past 500 presets the newest was
@@ -4523,6 +4539,8 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     private fun applyShortcutNow(id: String) {
+        // A shortcut asks for its own game, and has its own question about the one waiting.
+        _savedGameOffered.value = false
         val target = resolveShortcut(id) ?: return
         resumeGeneration++
         // A built-in keeps the player's flag behaviour and first-move bonus, as on the presets
@@ -5935,6 +5953,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun resumeSavedClock() {
+        _savedGameOffered.value = false
         // The game on the clock is about to be replaced, and what the arbiter kept was of it.
         dropKeptClocks()
         pendingBoardNotation = null

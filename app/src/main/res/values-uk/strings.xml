@@ -627,6 +627,8 @@
     <string name="timer_resume">Продовжити</string>
     <string name="timer_restore_message">Усе, що було після цього, буде втрачено.</string>
     <string name="timer_restore_title">Повернутися до збереженого годинника?</string>
+    <string name="timer_offer_saved_title">Продовжити перервану партію?</string>
+    <string name="timer_offer_saved_message">Застосунок було закрито під час партії. Її можна продовжити й пізніше через «%1$s», доки її не замінить інша партія.</string>
     <string name="timer_start">Старт</string>
     <string name="timer_byoyomi">BYOYOMI</string>
     <string name="timer_cycle">ЦИКЛ: %d</string>

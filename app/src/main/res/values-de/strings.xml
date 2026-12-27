@@ -604,6 +604,8 @@
     <string name="timer_resume">Fortsetzen</string>
     <string name="timer_restore_message">Alles seitdem geht verloren.</string>
     <string name="timer_restore_title">Zu den gespeicherten Uhren zurück?</string>
+    <string name="timer_offer_saved_title">Unterbrochene Partie fortsetzen?</string>
+    <string name="timer_offer_saved_message">Die App wurde während einer Partie geschlossen. Sie lässt sich auch später über %1$s fortsetzen, bis eine andere Partie sie ersetzt.</string>
     <string name="timer_start">Starten</string>
     <string name="timer_byoyomi">BYOYOMI</string>
     <string name="timer_cycle">ZYKLUS: %d</string>

@@ -615,6 +615,8 @@
     <string name="timer_resume">Riprendi</string>
     <string name="timer_restore_message">Tutto ciò che è successo da allora andrà perso.</string>
     <string name="timer_restore_title">Tornare agli orologi salvati?</string>
+    <string name="timer_offer_saved_title">Riprendere la partita interrotta?</string>
+    <string name="timer_offer_saved_message">L\'app è stata chiusa durante una partita. Si può riprendere anche più tardi da %1$s, finché un\'altra partita non la sostituisce.</string>
     <string name="timer_start">Avvia</string>
     <string name="timer_byoyomi">BYOYOMI</string>
     <string name="timer_cycle">CICLO: %d</string>

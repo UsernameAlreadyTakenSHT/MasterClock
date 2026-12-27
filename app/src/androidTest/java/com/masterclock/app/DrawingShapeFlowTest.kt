@@ -70,6 +70,9 @@ class DrawingShapeFlowTest {
         assumeTrue(FlavorConfig.hasMoreTab())
         rule.runOnUiThread {
             viewModel.resetAllSettings()
+            // A game an earlier class left saved is offered at the launch, over the clock and its buttons:
+            // ended here, so that the screen under it is the one these tests start from.
+            viewModel.reset()
             viewModel.updateSettings(viewModel.settings.value.copy(notebookNotes = emptyList()))
         }
         await(hasContentDescription(say(R.string.timer_settings)))

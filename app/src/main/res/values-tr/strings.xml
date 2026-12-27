@@ -611,6 +611,8 @@
     <string name="timer_resume">Devam et</string>
     <string name="timer_restore_message">O andan bu yana olan her şey kaybolacak.</string>
     <string name="timer_restore_title">Kaydedilen duruma dönülsün mü?</string>
+    <string name="timer_offer_saved_title">Yarıda kalan oyun sürdürülsün mü?</string>
+    <string name="timer_offer_saved_message">Uygulama bir oyun sırasında kapatıldı. Başka bir oyun yerini alana kadar daha sonra %1$s bölümünden de sürdürülebilir.</string>
     <string name="timer_start">Başlat</string>
     <string name="timer_byoyomi">BYOYOMI</string>
     <string name="timer_cycle">DÖNGÜ: %d</string>
