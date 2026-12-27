@@ -85,6 +85,41 @@ class PaperClockFlowsTest {
         assertEquals(stopped, viewModel.uiState.value.players[0].timeRemainingMs)
     }
 
+    /** A duration as the clock words it, from the same plurals. */
+    private fun spoken(seconds: Long): String {
+        val res = rule.activity.resources
+        val (m, sec) = (seconds / 60).toInt() to (seconds % 60).toInt()
+        return listOfNotNull(
+            if (m > 0) res.getQuantityString(R.plurals.a11y_minutes, m, m) else null,
+            if (sec > 0 || m == 0) res.getQuantityString(R.plurals.a11y_seconds, sec, sec) else null,
+        ).joinToString(" ")
+    }
+
+    /**
+     * A stopped clock is said as its face shows it, and the face rounds up: 4:59.2 reads 05:00, and
+     * was said as four minutes fifty-nine -- one thing on the screen and another in the ear.
+     */
+    @Test
+    fun aStoppedClockIsSaidAsItsFaceShowsIt() {
+        rule.runOnUiThread {
+            viewModel.updateSettings(viewModel.settings.value.copy(main = viewModel.settings.value.main.copy(initialTimeMs = 299_200)))
+            viewModel.reset()
+        }
+        rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.players[0].timeRemainingMs == 299_200L }
+        // Not yet started: nobody's turn, and five minutes for both.
+        await(hasContentDescription(say(R.string.a11y_player_clock, 1, spoken(300))))
+        await(hasContentDescription(say(R.string.a11y_player_clock, 2, spoken(300))))
+
+        // Paused part-way through a second: the same rounding, and the turn still said.
+        rule.onNode(button(R.string.timer_start)).performClick()
+        await(button(R.string.timer_pause))
+        Thread.sleep(1_300)
+        rule.onNode(button(R.string.timer_pause)).performClick()
+        await(announced(say(R.string.a11y_announce_paused)), merged = false)
+        val left = viewModel.uiState.value.players[0].timeRemainingMs
+        await(hasContentDescription(say(R.string.a11y_player_clock_active, 1, spoken((left + 999) / 1000))))
+    }
+
     @Test
     fun resetAsksFirstAndCancelKeepsTheGame() {
         rule.onNode(button(R.string.timer_start)).performClick()
