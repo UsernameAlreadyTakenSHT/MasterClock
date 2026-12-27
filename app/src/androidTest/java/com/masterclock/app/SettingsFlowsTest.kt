@@ -2,9 +2,12 @@ package com.masterclock.app
 
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -144,6 +147,30 @@ class SettingsFlowsTest {
         await(hasText(say(R.string.preset_end_game_title)))
         rule.onNode(hasText(say(R.string.preset_end_game_confirm)) and hasClickAction()).performClick()
         rule.waitUntil(TIMEOUT_MS) { viewModel.settings.value.main.mode == TimerMode.FISCHER }
+    }
+
+    /**
+     * A limit no button of the app offers, as an imported file may set one: it is in force, so it is
+     * among the choices and the one chosen. It was applied and shown as nothing chosen at all.
+     */
+    @Test
+    fun aHistoryLimitFromAnImportIsShownAsTheOneInForce() {
+        assumeTrue(FlavorConfig.hasMoreTab())
+        rule.runOnUiThread { viewModel.updateSettings(viewModel.settings.value.copy(logHistoryLimit = 50)) }
+        rule.waitUntil(TIMEOUT_MS) { viewModel.settings.value.logHistoryLimit == 50 }
+        tap(R.string.timer_settings)
+        await(hasText(say(R.string.settings_tab_more)))
+        rule.onAllNodes(hasText(say(R.string.settings_tab_more)))[0].performClick()
+        await(hasText("50") and isSelectable())
+        rule.onNode(hasText("50") and isSelectable()).performScrollTo().assertIsSelected()
+        rule.onNode(hasText("100") and isSelectable()).assertIsNotSelected()
+
+        // Another chosen, it is no longer in force and no longer offered.
+        rule.onNode(hasText("100") and isSelectable()).performClick()
+        rule.waitUntil(TIMEOUT_MS) { viewModel.settings.value.logHistoryLimit == 100 }
+        rule.waitUntil(TIMEOUT_MS) { !exists(hasText("50") and isSelectable()) }
+        rule.onNode(hasText("100") and isSelectable()).assertIsSelected()
+        rule.waitUntil(TIMEOUT_MS) { stored().logHistoryLimit == 100 }
     }
 
     @Test
