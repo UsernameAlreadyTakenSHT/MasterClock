@@ -13,7 +13,10 @@ import com.masterclock.app.logic.readImportText
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import androidx.compose.ui.test.performScrollTo
+import com.masterclock.app.logic.FlavorConfig
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -99,6 +102,45 @@ class ExportImportFlowTest {
         rule.waitUntil(TIMEOUT_MS) { viewModel.scoreboard.value.games.map { it.result } == listOf("1 - 0") }
         if (keepsGames) rule.waitUntil(TIMEOUT_MS) { viewModel.gameHistory.value.map { it.id } == played }
         file.delete()
+    }
+
+    /**
+     * Settings shared as a code: the defaults fit one, and a setup too long for one says so. The
+     * square was left empty for good where the content did not fit, with nothing to tell the player
+     * that no code was coming.
+     */
+    @Test
+    fun aCodeIsDrawnAndASetupTooLongForOneSaysSo() {
+        assumeTrue(FlavorConfig.hasMoreTab())
+        fun openTheCode() {
+            rule.onNode(androidx.compose.ui.test.hasContentDescription(rule.activity.getString(R.string.timer_settings)) and androidx.compose.ui.test.hasClickAction()).performClick()
+            rule.waitUntil(TIMEOUT_MS) { shown(R.string.settings_tab_more) }
+            rule.onAllNodes(androidx.compose.ui.test.hasText(rule.activity.getString(R.string.settings_tab_more)))[0].performClick()
+            rule.waitUntil(TIMEOUT_MS) { shown(R.string.settings_more_export) }
+            rule.onNode(androidx.compose.ui.test.hasText(rule.activity.getString(R.string.settings_more_export)) and androidx.compose.ui.test.hasClickAction())
+                .performScrollTo().performClick()
+            rule.waitUntil(TIMEOUT_MS) { shown(R.string.share_qr) }
+            press(R.string.share_qr)
+            rule.waitUntil(TIMEOUT_MS) { shown(R.string.qr_share_hint) }
+        }
+        fun drawn() = rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(rule.activity.getString(R.string.qr_code))).fetchSemanticsNodes().isNotEmpty()
+
+        openTheCode()
+        rule.waitUntil(TIMEOUT_MS) { drawn() }
+        assertFalse("the defaults were refused a code", shown(R.string.qr_too_large))
+
+        // Back to the clock, and a setup no code holds: two hundred phases, each with a long name.
+        repeat(2) { rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() } ; rule.waitForIdle() }
+        rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(rule.activity.getString(R.string.timer_settings))).fetchSemanticsNodes().isNotEmpty() }
+        val long = viewModel.settings.value.main.copy(
+            mode = com.masterclock.app.logic.TimerMode.PHASES,
+            phases = List(200) { com.masterclock.app.logic.GamePhase(name = "Phase number $it of a very long evening at the club") },
+        )
+        rule.runOnUiThread { viewModel.updateSettings(viewModel.settings.value.copy(main = long)) }
+        rule.waitUntil(TIMEOUT_MS) { viewModel.settings.value.main.phases.size >= 64 }
+        openTheCode()
+        rule.waitUntil(TIMEOUT_MS) { shown(R.string.qr_too_large) }
+        assertFalse("a code was drawn of what does not fit one", drawn())
     }
 
     private fun shown(id: Int) =
