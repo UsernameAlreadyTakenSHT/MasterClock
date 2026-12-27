@@ -231,9 +231,9 @@ English string cannot:
   such string has a rule to follow.
 - **Draughts is one of them.** The game is "Checkers" in `values/` and "Draughts" in the British
   folder, so a new string naming it needs both. The credits are not strings and read the same on
-  every phone: the pieces' entry names the game both ways, and the two rulebooks keep "Draughts",
-  the word of the federations that publish them. So does an exported PDN file, which is read by
-  other programs.
+  every phone: the pieces' entry says "Checkers", as `values/` does, and the two rulebooks keep
+  "Draughts", the word of the federations that publish them. So does an exported PDN file, which
+  is read by other programs.
 
 ## Sending it in
 
