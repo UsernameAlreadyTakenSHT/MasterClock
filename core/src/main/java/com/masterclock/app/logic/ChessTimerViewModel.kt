@@ -622,6 +622,25 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         if (warnsOfLowBattery(startingClockMs, percent, plugged)) lowBattery.trySend(percent)
     }
 
+    /**
+     * Opens the log of a game that has none, with its START event: at a first press and at Play alike,
+     * which each held a copy of this. With no log, addEvent and finishCurrentLog have nothing to act
+     * on, so a build that keeps no history records nothing at all.
+     */
+    private fun openGameLogIfNone(startedBy: Int) {
+        if (currentLog != null || !FlavorConfig.keepsGameHistory()) return
+        val playersInitialStates = gameStartStates()
+        currentLog = GameLog(
+            // The time control, not the notebook: every game carried the whole notebook --
+            // drawings, boards, media paths -- into the history, out with every share "with
+            // games", and into a database row that a large one could push past what Room reads.
+            settings = settings.value.copy(notebookNotes = emptyList()),
+            initialPlayerStates = playersInitialStates
+        )
+        addEvent(GameEvent(eventType = "START", detail = "Game started by P$startedBy"))
+        onGameLogOpened()
+    }
+
     private fun press(playerIndex: Int, boardNotation: String?) {
         val beforeSettle = _uiState.value
         settleRunningClock()
@@ -630,20 +649,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
 
         val s = getPlayerSettings(playerIndex)
 
-        // With no log, addEvent and finishCurrentLog have nothing to act on, so a build that keeps
-        // no history records nothing at all.
-        if (currentLog == null && FlavorConfig.keepsGameHistory()) {
-            val playersInitialStates = gameStartStates()
-            currentLog = GameLog(
-                // The time control, not the notebook: every game carried the whole notebook --
-                // drawings, boards, media paths -- into the history, out with every share "with
-                // games", and into a database row that a large one could push past what Room reads.
-                settings = settings.value.copy(notebookNotes = emptyList()),
-                initialPlayerStates = playersInitialStates
-            )
-            addEvent(GameEvent(eventType = "START", detail = "Game started by P$playerIndex"))
-            onGameLogOpened()
-        }
+        openGameLogIfNone(startedBy = playerIndex)
 
         // The clock runs itself once it is going, so a press only resumes it. The first press is the
         // one that matters, and it starts the game as in every other mode: the player across the
@@ -1268,18 +1274,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         val freshStart = starting.activePlayer == null
         if (freshStart) moveStartTime = SystemClock.elapsedRealtime()
         val active = starting.activePlayer ?: 1
-        if (currentLog == null && FlavorConfig.keepsGameHistory()) {
-            val playersInitialStates = gameStartStates()
-            currentLog = GameLog(
-                // The time control, not the notebook: every game carried the whole notebook --
-                // drawings, boards, media paths -- into the history, out with every share "with
-                // games", and into a database row that a large one could push past what Room reads.
-                settings = settings.value.copy(notebookNotes = emptyList()),
-                initialPlayerStates = playersInitialStates
-            )
-            addEvent(GameEvent(eventType = "START", detail = "Game started by P$active"))
-            onGameLogOpened()
-        }
+        openGameLogIfNone(startedBy = active)
         addEvent(GameEvent(eventType = "RESUME"))
         val s = _settings.value
         val mode = getPlayerSettings(active).mode
