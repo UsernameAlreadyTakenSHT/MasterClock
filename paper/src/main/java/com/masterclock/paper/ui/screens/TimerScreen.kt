@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -283,6 +284,7 @@ fun EInkPlayerArea(
         // was spoken as four minutes fifty-nine. See wholeSecondsShown.
         if (isActive) steppedForSpeech(playerState.timeRemainingMs) else wholeSecondsShown(playerState.timeRemainingMs) * 1000
     )
+    val reading = clockReading(playerState.timeRemainingMs, padding, playerState.isNegative)
     // Nobody's turn once the game is over, though the last player to move is still the active one.
     val a11yLabel = if (onTheMove) {
         stringResource(R.string.a11y_player_clock_active, playerIndex, spokenTime)
@@ -308,6 +310,7 @@ fun EInkPlayerArea(
             // clickable wrapping loose digits; collapsing it gives one target that names the player.
             .clearAndSetSemantics {
                 contentDescription = a11yLabel
+                this[ClockReading] = reading
                 role = Role.Button
                 onClick(label = switchTurnLabel) { onClick(); true }
             }
@@ -382,6 +385,15 @@ fun EInkPlayerArea(
  */
 @Composable
 fun TimerDisplay(timeMs: Long, style: TextStyle, width: Dp, height: Dp, padding: TimePadding = TimePadding.FULL, isNegative: Boolean = false) {
+    val text = clockReading(timeMs, padding, isNegative)
+    // A monospace digit is about 0.6 of the font size wide, and a line about 1.2 of it tall.
+    val size = minOf(MAX_DIGIT_SIZE, width / (text.length * 0.62f), height / 1.2f)
+    val fontSize = with(LocalDensity.current) { size.toSp() }
+    Text(text = text, style = style.copy(fontSize = fontSize, lineHeight = fontSize * 1.15f), maxLines = 1, softWrap = false)
+}
+
+/** The digits of a reading, as the face draws them. */
+internal fun clockReading(timeMs: Long, padding: TimePadding, isNegative: Boolean): String {
     val absTimeMs = kotlin.math.abs(timeMs)
     // Rounded up while there is time left, see wholeSecondsShown; an overrun counts up from zero.
     val totalSeconds = if (isNegative) absTimeMs / 1000 else wholeSecondsShown(timeMs)
@@ -393,12 +405,15 @@ fun TimerDisplay(timeMs: Long, style: TextStyle, width: Dp, height: Dp, padding:
     // so the default stays FULL even though the setting can now widen or narrow it.
     val mText = padTimeUnit(minutes, isLeading = true, padding = padding)
     val sText = padTimeUnit(seconds, isLeading = false, padding = padding)
-    
-    val text = (if (isNegative) "-" else "") + mText + ":" + sText
-    // A monospace digit is about 0.6 of the font size wide, and a line about 1.2 of it tall.
-    val size = minOf(MAX_DIGIT_SIZE, width / (text.length * 0.62f), height / 1.2f)
-    val fontSize = with(LocalDensity.current) { size.toSp() }
-    Text(text = text, style = style.copy(fontSize = fontSize, lineHeight = fontSize * 1.15f), maxLines = 1, softWrap = false)
+
+    return (if (isNegative) "-" else "") + mText + ":" + sText
 }
+
+/**
+ * The digits a player's area draws, for a test to read: the area collapses its subtree into one
+ * sentence for TalkBack, which left a test nothing of what the eye sees. A key of our own reaches
+ * no accessibility service, so nothing is said twice.
+ */
+val ClockReading = SemanticsPropertyKey<String>("ClockReading")
 
 private val MAX_DIGIT_SIZE = 90.dp

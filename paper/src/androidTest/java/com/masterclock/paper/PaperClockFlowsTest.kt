@@ -120,6 +120,34 @@ class PaperClockFlowsTest {
         await(hasContentDescription(say(R.string.a11y_player_clock_active, 1, spoken((left + 999) / 1000))))
     }
 
+    /** The digits on a player's area, which its one sentence for TalkBack hid from a test. */
+    private fun reading(number: Int): String =
+        player(number).fetchSemanticsNode().config[com.masterclock.paper.ui.screens.ClockReading]
+
+    /**
+     * What the eye reads, beside what the ear is told: both sides at 05:00, rounded up as the face
+     * does, then the side on the move alone counting down, and both as the clock itself holds them.
+     */
+    @Test
+    fun theFaceShowsTheTimeLeftInDigits() {
+        rule.runOnUiThread {
+            viewModel.updateSettings(viewModel.settings.value.copy(main = viewModel.settings.value.main.copy(initialTimeMs = 299_200)))
+            viewModel.reset()
+        }
+        rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.players[0].timeRemainingMs == 299_200L }
+        rule.waitUntil(TIMEOUT_MS) { reading(1) == "05:00" && reading(2) == "05:00" }
+
+        rule.onNode(button(R.string.timer_start)).performClick()
+        await(button(R.string.timer_pause))
+        Thread.sleep(2_300)
+        rule.onNode(button(R.string.timer_pause)).performClick()
+        await(announced(say(R.string.a11y_announce_paused)), merged = false)
+        val left = (viewModel.uiState.value.players[0].timeRemainingMs + 999) / 1000
+        assertEquals(true, left in 290..297)
+        rule.waitUntil(TIMEOUT_MS) { reading(1) == "04:%02d".format(left - 240) }
+        assertEquals("05:00", reading(2))
+    }
+
     @Test
     fun resetAsksFirstAndCancelKeepsTheGame() {
         rule.onNode(button(R.string.timer_start)).performClick()
