@@ -2,8 +2,8 @@ package com.masterclock.app.logic
 
 /*
  * The clock's arithmetic: what a tick, a press, a phase, a flag, a berserk or an arbiter's correction
- * does to the state of a game, and what is to be heard or announced for it. Every function here takes
- * a state and gives one back; none holds anything, starts anything or touches the disk. That is what
+ * does to the state of a game, and what is to be heard or announced for it. Every function here
+ * answers from what it is handed; none holds anything, starts anything or touches the disk. That is what
  * lets core's unit tests play whole games through them, and why they are apart from the view model
  * that calls them, in whose file they lived until it was 6,000 lines.
  */

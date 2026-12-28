@@ -8,8 +8,9 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /*
  * What the clock is made of: its settings, the state of a game, a game's log, the notebook and the
- * scoreboard, as they are held in memory and written to disk. Nothing here computes anything; the
- * rules are in ChessTimerViewModel.kt, where all of this lived until the file was 6,000 lines.
+ * scoreboard, as they are held in memory and written to disk. No rule of the clock is here, only
+ * what a type says of itself: those are in ClockEngine.kt. All of it lived in ChessTimerViewModel.kt
+ * until that file was 6,000 lines.
  */
 
 @Serializable

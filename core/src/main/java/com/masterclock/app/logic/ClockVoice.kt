@@ -33,7 +33,10 @@ private fun byoyomiPassageLine(old: PlayerState, new: PlayerState): VoiceLine? =
 
 /**
  * What there is to say of player [playerIndex]'s clock going from [old] to [new], in the order it is
- * said. [player] is that player's time control and [state] the game as it stands after the change.
+ * said. [player] is that player's time control. [state] is the game as the view model holds it when
+ * it asks, which is after a move made and before a tick is applied: it is read for one thing, whether
+ * a count of moves used up has ended the game, and no tick brings that about (tickPlayer leaves a
+ * count of moves as it is).
  * [timeLeft] is the time to read the thresholds on where that is not the player's own, before and
  * after; [afterPress] says the change is a move made and not time passing.
  */
@@ -111,7 +114,7 @@ internal fun voiceLines(
     // 3. FIDE Periods
     if (new.currentPeriodIndex > old.currentPeriodIndex) add(VoiceLine.Words(CoreR.string.voice_period, new.currentPeriodIndex + 1))
 
-    // 4. Byoyomi entry, or a period lost; see handleAudio.
+    // 4. Byoyomi entry, or a period lost; see ChessTimerViewModel.handleAudio for its sound.
     byoyomiPassageLine(old, new)?.let(::add)
 
     // Phase names are announced by onPhaseTransition: this function is only ever handed two

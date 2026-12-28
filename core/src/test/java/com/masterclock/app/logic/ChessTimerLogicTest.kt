@@ -5,7 +5,7 @@ import org.junit.Assert.*
 
 /**
  * Exercises the real production state-transition functions ([tickPlayer], [computePostMoveState])
- * exposed by ChessTimerViewModel.kt, instead of a hand-written duplicate of their logic.
+ * in ClockEngine.kt, instead of a hand-written duplicate of their logic.
  *
  * Previously this file reimplemented the entire state machine in private `simulateTick`/
  * `simulateMove` helpers and asserted against that copy -- meaning it never actually ran
