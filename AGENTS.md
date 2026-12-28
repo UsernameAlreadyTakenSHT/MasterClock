@@ -44,6 +44,22 @@ cover it; do not remove the `lint` blocks without adding one.
 Unit tests live in `core/src/test`, and `core` is where behaviour gets pinned: put logic there and
 test it there rather than in a composable.
 
+The clock's logic is five files in `core/.../app/logic`, one file until December 2026:
+
+| file | what is in it |
+|---|---|
+| `ClockModel.kt` | the settings, a game's state, its log, the notebook and scoreboard types |
+| `ClockEngine.kt` | what a tick, a press, a flag or the arbiter does to a state; no state of its own |
+| `ClockVoice.kt` | `voiceLines`: what the voice says between two states |
+| `ClockLabels.kt` | mode names, a time in digits or in words, presets, launcher shortcuts |
+| `ImportSanitizing.kt` | the sanitizers of "Untrusted input" below, and their bounds |
+| `ChessTimerViewModel.kt` | the class alone: what holds the state, runs the ticker, saves and resumes |
+
+Everything outside the class is a top-level function that a unit test can call, and nearly all of
+`core/src/test` does. No unit test builds the view model: `ClockSimulation.kt` plays its part for
+them, and what only the class does is the connected tests' to prove. A rule written inside the
+class is one only an emulator can check, which is where the voice's rules were.
+
 `app/src/androidTest` and `paper/src/androidTest` hold what `core` cannot see: that a press reaches
 the clock, that a dialog stands before Reset, that a setting reaches the disk, that a game left comes
 back, and what TalkBack is handed. They need a device or an emulator, so they are not in the bar
