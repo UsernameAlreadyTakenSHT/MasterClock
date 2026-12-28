@@ -123,7 +123,8 @@ def main():
             print('missing', raw)
             continue
         n += 1
-        compose(raw, title, line, args.style).save(os.path.join(args.out, f'{n}.png'), optimize=True)
+        # Two digits: a store that sorts the names as text puts 10.png between 1.png and 2.png.
+        compose(raw, title, line, args.style).save(os.path.join(args.out, f'{n:02d}.png'), optimize=True)
         print(n, name)
 
 
