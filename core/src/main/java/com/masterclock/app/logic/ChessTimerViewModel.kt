@@ -208,6 +208,10 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
             kotlinx.coroutines.CoroutineExceptionHandler { _, e -> Log.e("ChessTimerViewModel", "A write to storage failed", e) }
     )
     private var autosaveEncoding: Job? = null
+    // The tick-tock being previewed, if one is: see previewTickTock. Here with the other fields, above
+    // init: a field declared below it is only given its value once init has run, and this was the
+    // last one left there.
+    private var tickTockPreview: Job? = null
 
     private val _hasSavedClock = MutableStateFlow(false)
     val hasSavedClock: StateFlow<Boolean> = _hasSavedClock.asStateFlow()
@@ -1622,8 +1626,6 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     fun previewBeep() = soundManager.playShortBeep()
     fun previewFinalBeep() = soundManager.playTripleBeep()
     fun previewGong() = soundManager.playGong()
-
-    private var tickTockPreview: Job? = null
 
     /**
      * The tick-tock, to be heard before a game is started with it: every other sound had a preview
