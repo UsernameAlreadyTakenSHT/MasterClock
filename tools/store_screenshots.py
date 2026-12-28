@@ -68,26 +68,16 @@ def fitted(draw, text, path, size, width):
         size -= 2
 
 
-def wrapped(draw, text, font, width):
-    lines, line = [], ''
-    for word in text.split():
-        trial = (line + ' ' + word).strip()
-        if draw.textlength(trial, font=font) <= width or not line:
-            line = trial
-        else:
-            lines.append(line)
-            line = word
-    return lines + [line]
-
-
 def compose(raw, title, line, style):
     top, bottom, title_colour, line_colour, bezel_colour = STYLES[style]
     img = background(top, bottom)
     draw = ImageDraw.Draw(img)
 
     # The text, centred, in the top band.
-    title_font = ImageFont.truetype(BOLD, 68)
-    title_lines = wrapped(draw, title, title_font, W - 140)
+    # On one line, always: a title broken in two pushed its neighbours' titles out of line with it
+    # on a store's row of images. A long one is set a little smaller instead.
+    title_font = fitted(draw, title, BOLD, 68, W - 100)
+    title_lines = [title]
     # Centred in a band of one height, so the phone sits at the same place in every image.
     y = (BAND - (84 * len(title_lines) + 68)) // 2
     for text in title_lines:
