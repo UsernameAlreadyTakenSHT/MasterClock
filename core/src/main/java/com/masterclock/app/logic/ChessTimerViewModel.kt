@@ -1076,96 +1076,13 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         else voiceManager.speak(CoreR.string.voice_phase, settings.voiceVolume, index + 1)
     }
 
-    private fun speakByoyomiPassage(oldState: PlayerState, newState: PlayerState, vol: Float) {
-        when (val passage = byoyomiPassage(oldState, newState)) {
-            ByoyomiPassage.Entered -> voiceManager.speak(CoreR.string.voice_byoyomi, vol)
-            is ByoyomiPassage.PeriodsLeft -> voiceManager.speak(CoreR.string.voice_byoyomi_periods_left, vol, passage.left)
-            null -> Unit
-        }
-    }
-
+    /** Says what [voiceLines] finds to say of this change, in its order. The rules are there. */
     private fun handleVoice(oldState: PlayerState, newState: PlayerState, settings: ChessClockSettings, playerIdx: Int, timeLeft: Pair<Long, Long>? = null, afterPress: Boolean = false) {
         val vol = settings.voiceVolume
-        // The byoyomi read aloud, a switch of its own: the count without "one minute remaining".
-        // Japanese byoyomi alone, where each move has its period; a Canadian block is so many moves
-        // in a time, which no timekeeper reads this way. Within a period only: the tick that enters
-        // byoyomi, loses a period or flags is not a second of one.
-        val player = getPlayerSettings(playerIdx)
-        val readsByoyomi = settings.spokenByoyomi && player.mode == TimerMode.BYOYOMI_JAPANESE && !afterPress &&
-            oldState.isInByoyomi && newState.isInByoyomi && !newState.isOutOfTime &&
-            newState.byoyomiPeriodsRemaining == oldState.byoyomiPeriodsRemaining
-        if (readsByoyomi) {
-            when (val call = byoyomiCall(player.byoyomiTimeMs, oldState.timeRemainingMs, newState.timeRemainingMs)) {
-                is ByoyomiCall.Seconds -> voiceManager.speak(CoreR.string.voice_byoyomi_seconds, vol, call.elapsed)
-                // A bare number, which the voice reads in its own language. "One" comes a second
-                // after the last of the tens, which takes a little over a second to say: it waits
-                // for it, the only call that does, rather than cut "twenty seconds" short.
-                is ByoyomiCall.Count -> voiceManager.speak(call.number.toString(), vol, afterTheLast = call.number == 1)
-                null -> Unit
-            }
-        }
-        if (!settings.voiceAnnouncementsEnabled) {
-            // Its own switch says where the byoyomi stands as well as reading it: that it has begun,
-            // and how many periods are left when one goes. Both were the announcements' alone, and
-            // the count came out of nowhere, with nothing to say a period had just been lost.
-            if (settings.spokenByoyomi && player.mode == TimerMode.BYOYOMI_JAPANESE) speakByoyomiPassage(oldState, newState, vol)
-            return
-        }
-
-        // 1. Time's Up -- or, the table's CHRONO countdown running out, the end of the game.
-        if (newState.isOutOfTime && !oldState.isOutOfTime) {
-            // PHASES too, a phase that flags on its end: one clock for the table, and "time is up for
-            // player 1" named a player nobody is.
-            val mode = getPlayerSettings(playerIdx).mode
-            // A count of moves used up is no flag either, and nothing is said of one player's: the
-            // game is finished when the table's are, and "Finished" is said then.
-            if (mode == TimerMode.MOVE_COUNTS_DOWN) {
-                if (isGameOver(_uiState.value, settings.flagBehavior, settings.numberOfPlayers)) voiceManager.speak(CoreR.string.voice_finished, vol)
-                return
-            }
-            if (mode == TimerMode.CHRONO_COUNTDOWN || mode == TimerMode.PHASES) voiceManager.speak(CoreR.string.voice_finished, vol)
-            else voiceManager.speak(CoreR.string.voice_time_up, vol, playerIdx)
-            return
-        }
-
-        // 2. Thresholds (1m, 30s, 10s) -- never in Hidden mode, where "1 minute remaining" is the
-        // very thing the clock face replaces with ??:??.
-        //
-        // Announced every time the clock comes down through one. A threshold can only be crossed on
-        // the way down, so each crossing is new; the per-player "last announced" memory that used to
-        // sit here only ever suppressed real ones -- in a move timer, after a Fischer increment or in
-        // each byoyomi period the clock comes down through the same threshold again, and from the
-        // second time on it said nothing. Several crossed in one tick speak the lowest, as the
-        // flushing queue keeps only the last.
-        // Not either side of a flag: an overrun is stored as a positive time, and an increment taking
-        // 1:01.5 over down to 0:59.5 over read as coming down through a minute -- "one minute left"
-        // to a player a minute past their time.
-        val previous = timeLeft?.first ?: oldState.timeRemainingMs
-        val time = timeLeft?.second ?: newState.timeRemainingMs
-        // Nor over a byoyomi being read aloud: "thirty seconds remaining" on top of "thirty seconds".
-        val thresholds = if (afterPress || readsByoyomi || getPlayerSettings(playerIdx).mode == TimerMode.HIDDEN || oldState.isOutOfTime || newState.isOutOfTime) emptyList()
-            else listOf(60000L to CoreR.string.voice_one_minute_left, 30000L to CoreR.string.voice_thirty_seconds_left, 10000L to CoreR.string.voice_ten_seconds_left)
-        for ((t, words) in thresholds) {
-            if (previous > t && time <= t) voiceManager.speak(words, vol)
-        }
-
-        // 3. FIDE Periods
-        if (newState.currentPeriodIndex > oldState.currentPeriodIndex) {
-            voiceManager.speak(CoreR.string.voice_period, vol, newState.currentPeriodIndex + 1)
-        }
-
-        // 4. Byoyomi entry, or a period lost; see handleAudio.
-        speakByoyomiPassage(oldState, newState, vol)
-
-        // Phase names are announced by onPhaseTransition: this function is only ever handed two
-        // states of the same phase, and the check that stood here could never fire.
-
-        // 5. Gong Mode
-        if (getPlayerSettings(playerIdx).mode == TimerMode.GONG) {
-            if (oldState.isGongReflectionPhase && !newState.isGongReflectionPhase) {
-                voiceManager.speak(CoreR.string.voice_move, vol)
-            } else if (!oldState.isGongReflectionPhase && newState.isGongReflectionPhase) {
-                voiceManager.speak(CoreR.string.voice_reflect, vol)
+        for (line in voiceLines(oldState, newState, settings, getPlayerSettings(playerIdx), playerIdx, _uiState.value, timeLeft, afterPress)) {
+            when (line) {
+                is VoiceLine.Words -> voiceManager.speak(line.text, vol, *line.args.toTypedArray())
+                is VoiceLine.Number -> voiceManager.speak(line.number.toString(), vol, afterTheLast = line.afterTheLast)
             }
         }
     }
