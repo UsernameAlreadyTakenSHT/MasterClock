@@ -46,10 +46,16 @@ class VoiceLinesTest {
 
     @Test
     fun `a threshold is said each time the clock comes down through it`() {
-        // After an increment the clock is above the minute again, and comes down through it again.
-        val first = said(at(60_050), at(59_950))
-        val again = said(at(60_050), at(59_950))
-        assertEquals(first, again)
+        // Down through the minute, back above it on an increment, and down through it again.
+        val minute = listOf(words(R.string.voice_one_minute_left))
+        assertEquals(minute, said(at(60_050), at(59_950)))
+        assertEquals(emptyList<VoiceLine>(), said(at(59_950), at(62_950)))
+        assertEquals(minute, said(at(60_050), at(59_950)))
+    }
+
+    @Test
+    fun `a clock standing on a threshold has already come through it`() {
+        assertEquals(emptyList<VoiceLine>(), said(at(60_000), at(59_900)))
     }
 
     @Test
@@ -199,5 +205,79 @@ class VoiceLinesTest {
         assertEquals(emptyList<VoiceLine>(), said(reflecting, reflecting, player = gong))
         // The same change in another mode is nothing to it.
         assertEquals(emptyList<VoiceLine>(), said(reflecting, moving))
+    }
+
+    @Test
+    fun `a threshold is said before a period, and before a byoyomi beginning`() {
+        assertEquals(
+            listOf(words(R.string.voice_one_minute_left), words(R.string.voice_period, 2)),
+            said(at(60_050), at(59_950).copy(currentPeriodIndex = 1), player = PlayerSettings(mode = TimerMode.FIDE_PERIODS)),
+        )
+        assertEquals(
+            listOf(words(R.string.voice_ten_seconds_left), words(R.string.voice_byoyomi)),
+            said(at(10_050), inByoyomi(9_950), player = japanese),
+        )
+    }
+
+    @Test
+    fun `a move made silences the thresholds and nothing else`() {
+        // What a press is announced for: the period it opens, the byoyomi it begins, the flag it brings.
+        assertEquals(
+            listOf(words(R.string.voice_period, 2)),
+            said(at(60_050), at(59_950).copy(currentPeriodIndex = 1), player = PlayerSettings(mode = TimerMode.FIDE_PERIODS), afterPress = true),
+        )
+        assertEquals(listOf(words(R.string.voice_byoyomi)), said(at(10_050), inByoyomi(9_950), player = japanese, afterPress = true))
+        assertEquals(listOf(words(R.string.voice_time_up, 1)), said(at(50), at(0).copy(isOutOfTime = true), afterPress = true))
+    }
+
+    @Test
+    fun `a clock that was over its time says no threshold on coming back under it`() {
+        val over = PlayerState(timeRemainingMs = 61_000, isOutOfTime = true)
+        assertEquals(emptyList<VoiceLine>(), said(over, at(59_000)))
+    }
+
+    @Test
+    fun `a flag is said in Hidden, where the thresholds are not`() {
+        assertEquals(
+            listOf(words(R.string.voice_time_up, 1)),
+            said(at(50), at(0).copy(isOutOfTime = true), player = PlayerSettings(mode = TimerMode.HIDDEN)),
+        )
+    }
+
+    @Test
+    fun `with both switches on a byoyomi beginning or a period lost is said once`() {
+        val both = ChessClockSettings(voiceAnnouncementsEnabled = true, spokenByoyomi = true)
+        assertEquals(listOf(words(R.string.voice_byoyomi)), said(at(50), inByoyomi(30_000), both, japanese))
+        assertEquals(
+            listOf(words(R.string.voice_byoyomi_periods_left, 2)),
+            said(inByoyomi(50, periods = 3), inByoyomi(30_000, periods = 2), both, japanese),
+        )
+    }
+
+    @Test
+    fun `the change that begins a byoyomi or loses a period is not read as a second of one`() {
+        val both = ChessClockSettings(voiceAnnouncementsEnabled = true, spokenByoyomi = true)
+        // Each lands ten seconds into a thirty-second period, where a period being read says "ten seconds".
+        assertEquals(listOf(words(R.string.voice_byoyomi)), said(at(25_000), inByoyomi(19_950), both, japanese))
+        assertEquals(
+            listOf(words(R.string.voice_byoyomi_periods_left, 2)),
+            said(inByoyomi(25_000, periods = 3), inByoyomi(19_950, periods = 2), both, japanese),
+        )
+    }
+
+    @Test
+    fun `a Canadian byoyomi is announced with the announcements, and not by the byoyomi's own switch`() {
+        val canadian = PlayerSettings(mode = TimerMode.BYOYOMI_CANADIAN, byoyomiTimeMs = 30_000)
+        assertEquals(listOf(words(R.string.voice_byoyomi)), said(at(50), inByoyomi(30_000), announcing, canadian))
+        assertEquals(emptyList<VoiceLine>(), said(at(50), inByoyomi(30_000), readingByoyomi, canadian))
+    }
+
+    @Test
+    fun `the gong says nothing with the announcements off`() {
+        val reflecting = at(300_000).copy(isGongReflectionPhase = true)
+        assertEquals(
+            emptyList<VoiceLine>(),
+            said(reflecting, reflecting.copy(isGongReflectionPhase = false), readingByoyomi, PlayerSettings(mode = TimerMode.GONG)),
+        )
     }
 }
