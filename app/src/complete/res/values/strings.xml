@@ -269,6 +269,12 @@
     <string name="tools_highlight_pink">Pink</string>
     <string name="tools_highlight_blue">Blue</string>
     <string name="tools_highlight_green">Green</string>
+    <string name="tools_color_black">Black</string>
+    <string name="tools_color_gray">Gray</string>
+    <string name="tools_color_white">White</string>
+    <string name="tools_color_brown">Brown</string>
+    <string name="tools_color_red">Red</string>
+    <string name="tools_color_purple">Purple</string>
     <string name="tools_center">Center</string>
     <string name="tools_italic">Italic</string>
     <string name="tools_large">Large heading</string>

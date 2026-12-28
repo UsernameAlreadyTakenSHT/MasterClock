@@ -249,6 +249,12 @@
     <string name="tools_highlight_pink">Różowy</string>
     <string name="tools_highlight_blue">Niebieski</string>
     <string name="tools_highlight_green">Zielony</string>
+    <string name="tools_color_black">Czarny</string>
+    <string name="tools_color_gray">Szary</string>
+    <string name="tools_color_white">Biały</string>
+    <string name="tools_color_brown">Brązowy</string>
+    <string name="tools_color_red">Czerwony</string>
+    <string name="tools_color_purple">Fioletowy</string>
     <string name="tools_center">Wyśrodkowanie</string>
     <string name="tools_italic">Kursywa</string>
     <string name="tools_large">Duży nagłówek</string>

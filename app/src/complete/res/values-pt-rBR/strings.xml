@@ -75,4 +75,6 @@
     <string name="permission_open_settings">Abrir configurações</string>
     <!-- "até a h", where Portugal has "até à h". Read aloud by TalkBack. -->
     <string name="a11y_board_back_ranks">Brancas, da coluna a até a h: %1$s. Pretas: %2$s.</string>
+    <string name="tools_color_gray">Cinza</string>
+    <string name="tools_color_brown">Marrom</string>
 </resources>

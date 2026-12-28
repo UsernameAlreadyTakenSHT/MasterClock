@@ -248,6 +248,12 @@
     <string name="tools_highlight_pink">Рожевий</string>
     <string name="tools_highlight_blue">Синій</string>
     <string name="tools_highlight_green">Зелений</string>
+    <string name="tools_color_black">Чорний</string>
+    <string name="tools_color_gray">Сірий</string>
+    <string name="tools_color_white">Білий</string>
+    <string name="tools_color_brown">Коричневий</string>
+    <string name="tools_color_red">Червоний</string>
+    <string name="tools_color_purple">Фіолетовий</string>
     <string name="tools_center">По центру</string>
     <string name="tools_italic">Курсив</string>
     <string name="tools_large">Великий заголовок</string>

@@ -743,8 +743,9 @@ private fun DrawingColorChoice(current: Long?, used: List<Long>, onDismiss: () -
                 @Composable
                 fun Swatch(value: Long) {
                     val chosen = value == current
+                    val name = colourName(value)
                     Surface(
-                        modifier = Modifier.size(40.dp).clickable { onChoose(value) }.testTag("drawing_color_$value"),
+                        modifier = Modifier.size(40.dp).clickable { onChoose(value) }.testTag("drawing_color_$value").semantics { contentDescription = name },
                         shape = CircleShape,
                         color = Color(value),
                         border = BorderStroke(if (chosen) 3.dp else 1.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
@@ -777,6 +778,29 @@ private fun DrawingColorChoice(current: Long?, used: List<Long>, onDismiss: () -
  */
 internal fun customColoursIn(used: List<Long>, presets: List<Long>): List<Long> =
     used.filter { it != 0L && it !in presets }.distinct().takeLast(6)
+
+/**
+ * What a swatch is called. It was a circle of colour and nothing more, which a screen reader gave as
+ * a button with no name, eleven times over in a drawing. One of ours says its name; one the user
+ * mixed says its code, the one thing that tells two of them apart.
+ */
+private val COLOUR_NAMES = mapOf(
+    0xFF000000 to R.string.tools_color_black,
+    0xFF9E9E9E to R.string.tools_color_gray,
+    0xFFFFFFFF to R.string.tools_color_white,
+    0xFF795548 to R.string.tools_color_brown,
+    0xFFF44336 to R.string.tools_color_red,
+    0xFFFF9800 to R.string.tools_highlight_orange,
+    0xFFFFEB3B to R.string.tools_highlight_yellow,
+    0xFFE91E63 to R.string.tools_highlight_pink,
+    0xFF4CAF50 to R.string.tools_highlight_green,
+    0xFF2196F3 to R.string.tools_highlight_blue,
+    0xFF9C27B0 to R.string.tools_color_purple,
+)
+
+@Composable
+internal fun colourName(value: Long): String =
+    COLOUR_NAMES[value]?.let { stringResource(it) } ?: String.format(java.util.Locale.ROOT, "#%06X", value and 0xFFFFFFL)
 
 /** The last circle of a colour choice: any colour, through the picker the settings have. */
 @Composable

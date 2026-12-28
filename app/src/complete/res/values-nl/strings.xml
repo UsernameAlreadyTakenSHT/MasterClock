@@ -243,6 +243,12 @@
     <string name="tools_highlight_pink">Roze</string>
     <string name="tools_highlight_blue">Blauw</string>
     <string name="tools_highlight_green">Groen</string>
+    <string name="tools_color_black">Zwart</string>
+    <string name="tools_color_gray">Grijs</string>
+    <string name="tools_color_white">Wit</string>
+    <string name="tools_color_brown">Bruin</string>
+    <string name="tools_color_red">Rood</string>
+    <string name="tools_color_purple">Paars</string>
     <string name="tools_center">Centreren</string>
     <string name="tools_italic">Cursief</string>
     <string name="tools_large">Grote kop</string>

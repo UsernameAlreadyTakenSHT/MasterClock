@@ -235,6 +235,12 @@
     <string name="tools_highlight_pink">Pembe</string>
     <string name="tools_highlight_blue">Mavi</string>
     <string name="tools_highlight_green">Yeşil</string>
+    <string name="tools_color_black">Siyah</string>
+    <string name="tools_color_gray">Gri</string>
+    <string name="tools_color_white">Beyaz</string>
+    <string name="tools_color_brown">Kahverengi</string>
+    <string name="tools_color_red">Kırmızı</string>
+    <string name="tools_color_purple">Mor</string>
     <string name="tools_center">Ortala</string>
     <string name="tools_italic">İtalik</string>
     <string name="tools_large">Büyük başlık</string>

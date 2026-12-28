@@ -166,6 +166,14 @@ class DrawingShapeFlowTest {
         press("tools_color")
         rule.waitForIdle()
         shot("drawing_colors")
+        // Each says its name to a screen reader, which had eleven circles and no word for any.
+        listOf(
+            0xFF000000 to "tools_color_black", 0xFF9E9E9E to "tools_color_gray", 0xFFFFFFFF to "tools_color_white", 0xFF795548 to "tools_color_brown",
+            0xFFF44336 to "tools_color_red", 0xFFFF9800 to "tools_highlight_orange", 0xFFFFEB3B to "tools_highlight_yellow", 0xFFE91E63 to "tools_highlight_pink",
+            0xFF4CAF50 to "tools_highlight_green", 0xFF2196F3 to "tools_highlight_blue", 0xFF9C27B0 to "tools_color_purple",
+        ).forEach { (value, name) ->
+            rule.onNode(androidx.compose.ui.test.hasTestTag("drawing_color_$value") and hasContentDescription(complete(name))).assertExists()
+        }
         rule.onNode(androidx.compose.ui.test.hasTestTag("drawing_color_${0xFFF44336}")).performClick()
         rule.onRoot().performTouchInput { swipe(Offset(root.width * 0.2f, root.height * 0.6f), Offset(root.width * 0.8f, root.height * 0.62f), 300) }
         waitForTheNote("the red stroke") { it.drawingPaths.size == 3 }
@@ -192,6 +200,8 @@ class DrawingShapeFlowTest {
         press("tools_color")
         rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("drawing_color_$custom")).fetchSemanticsNodes().isNotEmpty() }
         shot("drawing_custom_offered")
+        // One's own has no name to give: its code, which tells it from the next.
+        rule.onNode(androidx.compose.ui.test.hasTestTag("drawing_color_$custom") and hasContentDescription(String.format(java.util.Locale.ROOT, "#%06X", custom and 0xFFFFFFL))).assertExists()
     }
 
     /** An emoji put on the drawing from its button, beside a piece, then moved. */

@@ -247,6 +247,12 @@
     <string name="tools_highlight_pink">Rosa</string>
     <string name="tools_highlight_blue">Azul</string>
     <string name="tools_highlight_green">Verde</string>
+    <string name="tools_color_black">Preto</string>
+    <string name="tools_color_gray">Cinzento</string>
+    <string name="tools_color_white">Branco</string>
+    <string name="tools_color_brown">Castanho</string>
+    <string name="tools_color_red">Vermelho</string>
+    <string name="tools_color_purple">Roxo</string>
     <string name="tools_center">Centrar</string>
     <string name="tools_italic">Itálico</string>
     <string name="tools_large">Título grande</string>

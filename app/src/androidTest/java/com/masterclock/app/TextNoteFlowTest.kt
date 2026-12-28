@@ -304,6 +304,10 @@ class TextNoteFlowTest {
         rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(androidx.compose.ui.test.hasTestTag("text_color_custom")).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         shotOf("note_colors")
+        // Each says its name to a screen reader, which had a circle and no word for it.
+        listOf(0xFF000000 to "tools_color_black", 0xFF2196F3 to "tools_highlight_blue", 0xFFF44336 to "tools_color_red", 0xFF4CAF50 to "tools_highlight_green").forEach { (value, name) ->
+            rule.onNode(androidx.compose.ui.test.hasTestTag("text_color_$value") and hasContentDescription(complete(name))).assertExists()
+        }
         rule.onNode(androidx.compose.ui.test.hasTestTag("text_color_custom")).performClick()
         val rgb = SemanticsMatcher("an RGB slider") {
             it.config.getOrElseNullable(SemanticsProperties.ProgressBarRangeInfo) { null }?.range == 0f..1f
@@ -319,6 +323,9 @@ class TextNoteFlowTest {
         rule.waitUntil(TIMEOUT_MS) { rule.onAllNodes(hasText(complete("tools_custom_colours"))).fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         shotOf("note_colors_mine")
+        // One's own has no name to give: its code, which tells it from the next.
+        val mine = note().richTextOf().runs().first { it.color != 0L && it.color !in listOf(0xFF000000, 0xFF2196F3, 0xFFF44336, 0xFF4CAF50) }.color
+        rule.onNode(androidx.compose.ui.test.hasTestTag("text_color_$mine") and hasContentDescription(String.format(java.util.Locale.ROOT, "#%06X", mine and 0xFFFFFFL))).assertExists()
     }
 
     private fun shotOf(name: String) {

@@ -247,6 +247,12 @@
     <string name="tools_highlight_pink">Розовый</string>
     <string name="tools_highlight_blue">Синий</string>
     <string name="tools_highlight_green">Зелёный</string>
+    <string name="tools_color_black">Чёрный</string>
+    <string name="tools_color_gray">Серый</string>
+    <string name="tools_color_white">Белый</string>
+    <string name="tools_color_brown">Коричневый</string>
+    <string name="tools_color_red">Красный</string>
+    <string name="tools_color_purple">Фиолетовый</string>
     <string name="tools_center">По центру</string>
     <string name="tools_italic">Курсив</string>
     <string name="tools_large">Крупный заголовок</string>
