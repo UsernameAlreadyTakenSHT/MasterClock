@@ -15,6 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -122,7 +123,7 @@ class PaperClockFlowsTest {
 
     /** The digits on a player's area, which its one sentence for TalkBack hid from a test. */
     private fun reading(number: Int): String =
-        player(number).fetchSemanticsNode().config[com.masterclock.paper.ui.screens.ClockReading]
+        player(number).fetchSemanticsNode().config[com.masterclock.paper.ui.screens.ClockReading].reading
 
     /**
      * What the eye reads, beside what the ear is told: both sides at 05:00, rounded up as the face
@@ -136,6 +137,7 @@ class PaperClockFlowsTest {
         }
         rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.players[0].timeRemainingMs == 299_200L }
         rule.waitUntil(TIMEOUT_MS) { reading(1) == "05:00" && reading(2) == "05:00" }
+        val face = player(1).fetchSemanticsNode().config[com.masterclock.paper.ui.screens.ClockReading]
 
         rule.onNode(button(R.string.timer_start)).performClick()
         await(button(R.string.timer_pause))
@@ -146,6 +148,9 @@ class PaperClockFlowsTest {
         assertEquals(true, left in 290..297)
         rule.waitUntil(TIMEOUT_MS) { reading(1) == "04:%02d".format(left - 240) }
         assertEquals("05:00", reading(2))
+        // The digits moved and what holds them did not: a new value there each second is a change
+        // of content sent to the screen reader each second, which the stepped sentence is there to spare.
+        assertSame(face, player(1).fetchSemanticsNode().config[com.masterclock.paper.ui.screens.ClockReading])
     }
 
     @Test

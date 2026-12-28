@@ -285,6 +285,9 @@ fun EInkPlayerArea(
         if (isActive) steppedForSpeech(playerState.timeRemainingMs) else wholeSecondsShown(playerState.timeRemainingMs) * 1000
     )
     val reading = clockReading(playerState.timeRemainingMs, padding, playerState.isNegative)
+    // One object for the life of the area, and the digits written into it: see ClockFace.
+    val face = remember { ClockFace() }
+    SideEffect { face.reading = reading }
     // Nobody's turn once the game is over, though the last player to move is still the active one.
     val a11yLabel = if (onTheMove) {
         stringResource(R.string.a11y_player_clock_active, playerIndex, spokenTime)
@@ -310,7 +313,7 @@ fun EInkPlayerArea(
             // clickable wrapping loose digits; collapsing it gives one target that names the player.
             .clearAndSetSemantics {
                 contentDescription = a11yLabel
-                this[ClockReading] = reading
+                this[ClockReading] = face
                 role = Role.Button
                 onClick(label = switchTurnLabel) { onClick(); true }
             }
@@ -411,9 +414,20 @@ internal fun clockReading(timeMs: Long, padding: TimePadding, isNegative: Boolea
 
 /**
  * The digits a player's area draws, for a test to read: the area collapses its subtree into one
- * sentence for TalkBack, which left a test nothing of what the eye sees. A key of our own reaches
- * no accessibility service, so nothing is said twice.
+ * sentence for TalkBack, which left a test nothing of what the eye sees.
+ *
+ * The key holds a [ClockFace] and not the digits themselves. Compose tells the accessibility
+ * service that a node's content changed whenever a property it does not know takes a new value,
+ * and the digits take one every second: the area would have sent that every second of a running
+ * clock, where [steppedForSpeech] is there so that it changes once a minute. The same object
+ * second after second is no change at all.
  */
-val ClockReading = SemanticsPropertyKey<String>("ClockReading")
+val ClockReading = SemanticsPropertyKey<ClockFace>("ClockReading")
+
+/** What [ClockReading] holds: the digits now on the area, in an object that stays the same one. */
+class ClockFace {
+    @Volatile var reading: String = ""
+        internal set
+}
 
 private val MAX_DIGIT_SIZE = 90.dp
