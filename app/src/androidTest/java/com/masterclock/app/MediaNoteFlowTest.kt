@@ -252,6 +252,39 @@ class MediaNoteFlowTest {
         waitForTheNote("the title") { it.title == "Blitz final" }
     }
 
+    /**
+     * The camera is told it may write the file it is asked to fill. Android has granted that by
+     * itself on seeing EXTRA_OUTPUT, and has announced that it will stop: without the flags and the
+     * ClipData the camera opens and cannot save. The camera is out of reach here, so this reads the
+     * intent it would be started with, which is where the grant is or is not.
+     */
+    @Test
+    fun theCameraIsGrantedTheFileItWritesInto() {
+        val output = android.net.Uri.parse("content://${rule.activity.packageName}.fileprovider/shares/pending_take")
+        val grant = android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION or android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+        // By its name: the contracts are Complete's, and this file compiles for every build.
+        @Suppress("UNCHECKED_CAST")
+        fun asked(contract: String): android.content.Intent {
+            val made = Class.forName("com.masterclock.app.ui.screens.$contract").getDeclaredConstructor().newInstance()
+            return (made as androidx.activity.result.contract.ActivityResultContract<android.net.Uri, Boolean>).createIntent(rule.activity, output)
+        }
+        @Suppress("DEPRECATION")
+        fun whereToWrite(intent: android.content.Intent): android.net.Uri? = intent.getParcelableExtra(android.provider.MediaStore.EXTRA_OUTPUT)
+        for ((contract, action) in listOf(
+            "TakePictureIntoTheNote" to android.provider.MediaStore.ACTION_IMAGE_CAPTURE,
+            "CaptureVideoUpToAMinute" to android.provider.MediaStore.ACTION_VIDEO_CAPTURE,
+        )) {
+            val intent = asked(contract)
+            assertEquals(contract, action, intent.action)
+            assertEquals("$contract: where to write", output, whereToWrite(intent))
+            assertEquals("$contract: the flags", grant, intent.flags and grant)
+            assertEquals("$contract: one URI granted", 1, intent.clipData?.itemCount)
+            assertEquals("$contract: the URI granted", output, intent.clipData?.getItemAt(0)?.uri)
+        }
+        // The minute a video is held to goes in by the same override, and is still there.
+        assertEquals(60, asked("CaptureVideoUpToAMinute").getIntExtra(android.provider.MediaStore.EXTRA_DURATION_LIMIT, 0))
+    }
+
     private companion object {
         const val TIMEOUT_MS = 10_000L
     }

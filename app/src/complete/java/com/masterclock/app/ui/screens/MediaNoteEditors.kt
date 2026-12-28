@@ -1,6 +1,7 @@
 package com.masterclock.app.ui.screens
 
 import android.Manifest
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
@@ -226,7 +227,7 @@ fun ImageNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> Unit
     val title = rememberNoteTitle(note, onUpdate)
     val caption = rememberNoteCaption(note, onUpdate)
     val photoFile = remember { File(File(context.filesDir, "shares").apply { mkdirs() }, "image_${note.id}.jpg") }
-    val take = rememberCameraTake(photoFile, ActivityResultContracts.TakePicture()) { file ->
+    val take = rememberCameraTake(photoFile, TakePictureIntoTheNote()) { file ->
         shredReplacedMedia(context, note.imagePath, file)
         onUpdate { it.copy(title = title.value, imagePath = file.absolutePath) }
     }
@@ -497,10 +498,38 @@ internal fun PermissionRefusedDialog(message: String, onDismiss: () -> Unit) {
  * it was left running, at whatever quality it liked, into the app's own storage -- and every full
  * backup carried it. Voice notes already stop themselves at sixty seconds. EXTRA_DURATION_LIMIT is
  * Android's documented way to ask; it is the camera app that applies it, not this one.
+ *
+ * Internal, as [TakePictureIntoTheNote] is, for the test that reads its intent.
  */
-private class CaptureVideoUpToAMinute : ActivityResultContracts.CaptureVideo() {
+internal class CaptureVideoUpToAMinute : ActivityResultContracts.CaptureVideo() {
     override fun createIntent(context: android.content.Context, input: android.net.Uri): Intent =
-        super.createIntent(context, input).putExtra(android.provider.MediaStore.EXTRA_DURATION_LIMIT, 60)
+        super.createIntent(context, input).putExtra(android.provider.MediaStore.EXTRA_DURATION_LIMIT, 60).grantingTheCamera(input)
+}
+
+/**
+ * The camera, asked for a photo it has been told it may write.
+ *
+ * Internal and not private for MediaNoteFlowTest, which reads the intent: the camera is another
+ * app, and what it is handed is all a test can see of the take.
+ */
+internal class TakePictureIntoTheNote : ActivityResultContracts.TakePicture() {
+    override fun createIntent(context: android.content.Context, input: android.net.Uri): Intent =
+        super.createIntent(context, input).grantingTheCamera(input)
+}
+
+/**
+ * Lets the camera write [output], in so many words.
+ *
+ * EXTRA_OUTPUT is a FileProvider URI that no other app may touch, and the contracts say nothing
+ * more: it is Android that has been granting the camera its write, on seeing the extra. Android 17
+ * QPR2's notes announce that a later release stops doing so, and from there the camera opens, takes
+ * its picture and cannot save it. The grant travels with the ClipData, as it does on a share (see
+ * ApkShare): the flags alone cover an intent's data and its clip, never an extra. Read goes with
+ * write because a camera may open the file it has just written, for its own preview.
+ */
+private fun Intent.grantingTheCamera(output: android.net.Uri): Intent = apply {
+    clipData = ClipData.newRawUri(null, output)
+    addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
 }
 
 /**
