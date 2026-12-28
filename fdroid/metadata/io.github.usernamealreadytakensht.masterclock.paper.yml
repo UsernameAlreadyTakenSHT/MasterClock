@@ -53,7 +53,14 @@ Builds:
     gradle:
       - yes
 
+  - versionName: 0.8.53-paper
+    versionCode: 54
+    commit: v0.8.53
+    subdir: paper
+    gradle:
+      - yes
+
 AutoUpdateMode: None
 UpdateCheckMode: Tags
-CurrentVersion: 0.8.52-paper
-CurrentVersionCode: 53
+CurrentVersion: 0.8.53-paper
+CurrentVersionCode: 54

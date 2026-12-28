@@ -1,0 +1,4 @@
+- English (United Kingdom) beside English.
+- Fixed: TalkBack says a stopped clock as the face shows it.
+- Fixed: the window resizes for the keyboard.
+- Fixed: on Android 8 and 9 the navigation bar follows reversed colours.

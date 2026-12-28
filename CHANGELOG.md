@@ -1,3 +1,37 @@
+## v0.8.53 — 2026-12-28
+
+A game interrupted is offered again at the next launch, British English beside American, and a long list of fixes found by reading the whole app and by a hundred new tests.
+
+### Added
+
+- **Resume at launch** (Complete, Standard, Lite): when the app was closed during a game, the next launch asks whether to resume it. It stays in Last Games too, until another game replaces it. Mini brings its game back by itself, paused, having no list to keep it in.
+- **British English**: "English (United Kingdom)" beside English in Android 13's list of app languages. The app's English is American; the British one spells colour, licence, grey and centre its own way and plays draughts where American plays checkers.
+- **Notebook** (Complete): a colour swatch says its name to a screen reader, and a custom colour its code.
+
+### Changed
+
+- **Display** (Complete, Standard): Theme, Colors and Font are three blocks of one **Appearance** section, the colours with a title of their own. A row of choices stays on one line, with uneven buttons, before it breaks in two.
+- **Some rules** (Complete): the Laws of Chess, the Tafl and Morris sheets, the IDF draughts rules and the FESA shogi rules are their publishers' own files, where they were prints made from a browser. A search in the Laws of Chess finds its words again. The FMJD annexes stay a print.
+- **Last Games** (Complete, Standard, Lite): an empty list says a game is kept from its first move.
+- **Store listing**: ten screenshots with a title each, in place of six.
+
+### Fixed
+
+- **A game waiting to be resumed** (Complete, Standard, Lite): Reset and a re-roll over a fresh clock ask before they end it; a Berserk before the first press no longer replaces it; settings that cannot be stored no longer discard its save; a shortcut launched over it applies before anything is offered.
+- **A long sleep** (Complete, Standard, Lite): a phone that slept through several phases, pauses or Omni turns goes through each of them on waking, where it ended one and lost the rest; a move clock with a reserve and a table's countdown stop where the game ends.
+- **Phases** (Complete, Standard, Lite): correcting a phase's name during a game does not end it.
+- **Omni** (Complete, Standard, Lite): a turn clock switched off no longer keeps the screen redrawing a hundred times a second, nor warns of its limit; deleting a turn asks first; the pauses stay open while a duration is retyped; the digits are Western on every device, as the chess clock's are.
+- **Voice** (Complete, Standard): it follows the app's language when that changes.
+- **Dialogs** (Complete, Standard, Lite, Mini): an export, a colour being picked and a menu survive a change of theme or font.
+- **Statistics** (Complete): Staircase games are counted under Staircase, which were Fast Move's.
+- **Import, export and restore** (Complete): a screen recreated while an export is written no longer deletes the file; a note taken in the same session is not restored twice; a history limit from an import is among the choices.
+- **Notebook** (Complete): a list's marks are taken in one pass, and taking one off leaves the cursor on its line; the formatting stays above a text note on a short screen where both fit; a drawing with a sticker out of all proportion, from an import, opens where it closed the app; a photo background still being copied as the screen is left is kept; the camera is granted the file it writes into.
+- **QR scanner** (Complete): a camera that cannot start says so, where the app closed.
+- **Rules** (Complete): leaving while a rulebook is copied is not reported as a failure to open it.
+- **Boards** (Complete, none of it tried on a real board): Bluetooth switched off is said so; a scan Android refuses says so at once; pieces moved after the flag are nobody's moves; two players with a piece in the air at once are two moves; a DGT board is asked where its pieces are after a move it cannot name; a Certabo played from its far side is read the right way round.
+- **English**: "Triple beep when time's up", "share or back up your data", "Text color", and the credits' "MIT License" and "Checkers pieces".
+- **E-Ink**: TalkBack says a stopped clock as the face shows it, which was a second under; the window resizes for the keyboard; on Android 8 and 9 the navigation bar follows reversed colours.
+
 ## v0.8.52 — 2026-12-22
 
 Material 3 Expressive, the app's own colours, and larger digits on the clock.

@@ -66,7 +66,14 @@ Builds:
     gradle:
       - lite
 
+  - versionName: 0.8.53-lite
+    versionCode: 54
+    commit: v0.8.53
+    subdir: app
+    gradle:
+      - lite
+
 AutoUpdateMode: None
 UpdateCheckMode: Tags
-CurrentVersion: 0.8.52-lite
-CurrentVersionCode: 53
+CurrentVersion: 0.8.53-lite
+CurrentVersionCode: 54

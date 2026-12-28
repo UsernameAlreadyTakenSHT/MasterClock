@@ -1,0 +1,6 @@
+- Resume at launch: a game the app was closed on is offered again.
+- English (United Kingdom) beside English.
+- Display: Theme, Colors and Font in one Appearance section.
+- Fixed: a game waiting to be resumed is no longer ended without a word.
+- Fixed: phases and Omni turns after a long sleep, the voice's language.
+- Fixed: a dialog survives a change of theme or font.

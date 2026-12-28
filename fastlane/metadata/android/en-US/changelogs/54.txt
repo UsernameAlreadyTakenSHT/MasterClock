@@ -1,0 +1,7 @@
+- Resume at launch: a game the app was closed on is offered again.
+- English (United Kingdom) beside English.
+- Display: Theme, Colors and Font in one Appearance section.
+- Some rules: the publishers' own files; a search in the Laws of Chess works.
+- Fixed: a game waiting to be resumed is no longer ended without a word.
+- Fixed: phases and Omni turns after a long sleep, the voice's language.
+- Fixed: notebook lists, stickers, exports, Staircase statistics.

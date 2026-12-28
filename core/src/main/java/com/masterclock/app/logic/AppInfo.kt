@@ -3,7 +3,7 @@ package com.masterclock.app.logic
 // Single source of truth for the version footer shown in Settings (More or Modes page,
 // depending on flavor). Update BUILD_DATE and append to CHANGELOG on every release.
 object AppInfo {
-    const val BUILD_DATE = "2026-12-22"
+    const val BUILD_DATE = "2026-12-28"
 
     /**
      * One release's notes. [notes] are every build's, unless [perFlavor] gives a build its own: the
@@ -49,6 +49,23 @@ object AppInfo {
     private val NOWHERE = emptySet<AppFlavor>()
 
     val CHANGELOG = listOf(
+        ChangelogEntry(
+            version = "0.8.53",
+            date = "2026-12-28",
+            notes = listOf(
+                Note("Resume at launch: when the app was closed during a game, the next launch asks whether to resume it. It stays in Last Games too, until another game replaces it.", FULL_MODES),
+                Note("A game the app was closed on comes back by itself at the next launch, paused.", setOf(AppFlavor.MINI)),
+                Note("English (United Kingdom) beside English, in Android 13's list of app languages: British spelling, and draughts for checkers.", ALL),
+                Note("Display: Theme, Colors and Font are three blocks of one Appearance section. A row of choices stays on one line before it breaks in two.", BEHAVIOUR_TAB),
+                Note("Fixed: Reset, a re-roll and a Berserk no longer end the game waiting to be resumed without a word; a phone that slept through several phases or Omni turns goes through each of them.", FULL_MODES),
+                Note("Fixed: correcting a phase's name during a game does not end it; an Omni turn clock switched off no longer redraws the screen without end; deleting an Omni turn asks first.", FULL_MODES),
+                Note("Fixed: the voice follows the app's language when it changes. A dialog survives a change of theme or font.", BEHAVIOUR_TAB),
+                Note("Fixed: a dialog survives a change of theme or font.", setOf(AppFlavor.LITE, AppFlavor.MINI)),
+                Note("Some rules: five of the six rulebooks are their publishers' own files, and a search in the Laws of Chess finds its words again.", COMPLETE_ONLY),
+                Note("Notebook: a color swatch says its name to a screen reader; lists keep the cursor on its line; a drawing with an oversized sticker from an import opens. Staircase games are counted as Staircase.", COMPLETE_ONLY),
+                Note("Fixed: TalkBack says a stopped clock as the face shows it, the window resizes for the keyboard, and the navigation bar follows reversed colors on Android 8 and 9.", E_INK_ONLY),
+            ),
+        ),
         ChangelogEntry(
             version = "0.8.52",
             date = "2026-12-22",
