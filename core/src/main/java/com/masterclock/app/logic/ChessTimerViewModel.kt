@@ -17,8 +17,6 @@ import com.masterclock.app.data.SettingsRepository
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
-import kotlinx.serialization.EncodeDefault
-import kotlinx.serialization.Serializable
 import kotlin.time.Duration.Companion.milliseconds
 
 /** Tick rate while the smallest digit on screen is hundredths of a second. */
