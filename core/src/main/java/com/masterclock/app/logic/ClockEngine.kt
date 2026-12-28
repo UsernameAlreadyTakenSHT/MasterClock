@@ -1175,6 +1175,13 @@ internal fun tickSounds(tick: ClockTick, settings: ChessClockSettings, lastBeepS
 internal class TickCue(val before: PlayerState, val after: PlayerState, val playerIndex: Int, val timeLeft: Pair<Long, Long>? = null)
 
 /**
+ * The shortest a Gong phase runs. The editor takes 0, and a phase of nothing ended on every tick:
+ * the clock flipped between reflection and move ten times a second, logging a move, striking the
+ * gong and speaking at each flip.
+ */
+private const val MIN_GONG_PHASE_MS = 1_000L
+
+/**
  * What [tickCoupled] decided: the next state, and the side effects the ViewModel is to carry out
  * for it -- a cue to compare for beeps and the voice, the gong, and in Shared (Auto) the player
  * whose move the clock has just ended ([handedOverBy]), for a beep and a MOVE in the log, and in

@@ -36,13 +36,8 @@ const val SAFETY_SAVE_EVERY_MS = 10_000L
 /** How long a new game runs before its first save, when no move comes sooner; see startClock. */
 const val NEW_GAME_FIRST_SAVE_MS = 2_000L
 
-/**
- * What "unlimited" history actually means when reading it back.
- *
- * A ceiling has to exist somewhere: every row is decoded into memory, so the alternative is a
- * startup cost that grows without bound for as long as someone keeps playing.
- */
-internal const val MAX_UNLIMITED_HISTORY = 10_000
+/** How many imported games are prepared and stored at a time; see updateSettings. */
+private const val IMPORT_BATCH = 200
 
 class ChessTimerViewModel(application: Application) : AndroidViewModel(application) {
     private val settingsRepo = SettingsRepository(application)

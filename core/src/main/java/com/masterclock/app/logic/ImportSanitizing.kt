@@ -423,18 +423,16 @@ internal const val MAX_IMPORTED_EVENT_DETAIL_CHARS = 256
 /** Long enough for any event name this app writes; short enough not to be a payload. */
 private const val MAX_IMPORTED_EVENT_TYPE_CHARS = 64
 
+/**
+ * What "unlimited" history actually means when reading it back.
+ *
+ * A ceiling has to exist somewhere: every row is decoded into memory, so the alternative is a
+ * startup cost that grows without bound for as long as someone keeps playing.
+ */
+internal const val MAX_UNLIMITED_HISTORY = 10_000
+
 /** More than anyone has played, and far below what makes the history screen or the database suffer. */
 internal const val MAX_IMPORTED_LOGS = 10_000
-
-/** How many imported games are prepared and stored at a time; see updateSettings. */
-internal const val IMPORT_BATCH = 200
-
-/**
- * The shortest a Gong phase runs. The editor takes 0, and a phase of nothing ended on every tick:
- * the clock flipped between reflection and move ten times a second, logging a move, striking the
- * gong and speaking at each flip.
- */
-internal const val MIN_GONG_PHASE_MS = 1_000L
 
 /** An id this app makes is a UUID, 36 characters. */
 private const val MAX_IMPORTED_ID_CHARS = 64
