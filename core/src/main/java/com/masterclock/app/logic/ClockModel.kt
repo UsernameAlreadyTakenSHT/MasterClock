@@ -4,7 +4,6 @@ package com.masterclock.app.logic
 
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
-import kotlin.time.Duration.Companion.milliseconds
 
 /*
  * What the clock is made of: its settings, the state of a game, a game's log, the notebook and the
