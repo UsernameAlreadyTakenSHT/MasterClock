@@ -862,12 +862,14 @@ private fun updateReplicatedPhases(
 fun StepAdvancedRules(settings: OmniSettings, onSettingsChanged: (OmniSettings) -> Unit) {
     Text(stringResource(R.string.omni_cfg_advanced_rules), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
 
+    // Kept, not read off the durations alone: with one pause in use, emptying its field to type
+    // another length made all three zero, and the section closed under the keyboard. Up here, for
+    // the durations below as for the switch: the switch alone was held to it, so it stayed on over
+    // fields that had gone, and off and on again was the way back -- to the three defaults.
+    var pausesOpened by rememberSaveable { mutableStateOf(false) }
+    val pausesEnabled = pausesOpened || settings.interTurnPauseMs > 0 || settings.interRoundPauseMs > 0 || settings.interGamePauseMs > 0
     SettingsSection(stringResource(R.string.omni_cfg_transitions)) {
         Column {
-            // Kept, not read off the durations alone: with one pause in use, emptying its field to
-            // type another length made all three zero, and the section closed under the keyboard.
-            var pausesOpened by rememberSaveable { mutableStateOf(false) }
-            val pausesEnabled = pausesOpened || settings.interTurnPauseMs > 0 || settings.interRoundPauseMs > 0 || settings.interGamePauseMs > 0
             BehaviorSwitch(
                 label = stringResource(R.string.omni_cfg_enable_pauses),
                 checked = pausesEnabled,
@@ -905,7 +907,7 @@ fun StepAdvancedRules(settings: OmniSettings, onSettingsChanged: (OmniSettings) 
         }
     }
 
-    if (settings.interTurnPauseMs > 0 || settings.interRoundPauseMs > 0 || settings.interGamePauseMs > 0) {
+    if (pausesEnabled) {
         SettingsSection(stringResource(R.string.omni_cfg_pauses_durations)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HMSInput(stringResource(R.string.omni_cfg_turn_pause), settings.interTurnPauseMs) { onSettingsChanged(settings.copy(interTurnPauseMs = it)) }
