@@ -119,16 +119,15 @@ fun NotebookScreen(viewModel: ChessTimerViewModel, onBack: () -> Unit) {
                     // video took long enough to leave the note on the list with no sign of progress,
                     // and leaving the notebook meanwhile cancelled the scope, so the note stayed --
                     // pointing at a file that was gone.
+                    // Read before the note goes: what the notes that stay hold is not this one's to shred.
+                    val others = settings.notebookNotes.filter { it.id != note.id }
                     viewModel.removeNote(note.id)
                     Toast.makeText(context, noteDeletedText, Toast.LENGTH_SHORT).show()
                     val sandboxRoots = listOf(context.filesDir.canonicalFile, context.cacheDir.canonicalFile)
                     val sweepDirs = listOf(context.filesDir, File(context.filesDir, "shares"))
                     kotlin.concurrent.thread(name = "shred-note") {
-                        listOfNotNull(note.audioPath, note.imagePath, note.videoPath).forEach { shredFile(File(it), sandboxRoots) }
-                        // Its own files only, by their exact names; see isNoteMediaFile.
-                        sweepDirs.forEach { dir ->
-                            dir.listFiles()?.filter { isNoteMediaFile(it.name, note.id) }?.forEach { shredFile(it, sandboxRoots) }
-                        }
+                        // Its own files only, by their exact names; see noteFilesToShred.
+                        noteFilesToShred(note, others, sweepDirs).forEach { shredFile(it, sandboxRoots) }
                     }
                 },
             )
@@ -149,9 +148,9 @@ fun NotebookScreen(viewModel: ChessTimerViewModel, onBack: () -> Unit) {
     } else {
         when (selectedNote.type) {
             NotebookNoteType.DRAWING -> DrawingNoteEditor(note = selectedNote, notes = settings.notebookNotes, onUpdate = { change -> viewModel.updateNote(selectedNote.id, change) }, onBack = { selectedNoteId = null })
-            NotebookNoteType.VOICE -> VoiceNoteEditor(note = selectedNote, onUpdate = { change -> viewModel.updateNote(selectedNote.id, change) }, onBack = { selectedNoteId = null })
-            NotebookNoteType.IMAGE -> ImageNoteEditor(note = selectedNote, onUpdate = { change -> viewModel.updateNote(selectedNote.id, change) }, onBack = { selectedNoteId = null })
-            NotebookNoteType.VIDEO -> VideoNoteEditor(note = selectedNote, onUpdate = { change -> viewModel.updateNote(selectedNote.id, change) }, onBack = { selectedNoteId = null })
+            NotebookNoteType.VOICE -> VoiceNoteEditor(note = selectedNote, notes = settings.notebookNotes, onUpdate = { change -> viewModel.updateNote(selectedNote.id, change) }, onBack = { selectedNoteId = null })
+            NotebookNoteType.IMAGE -> ImageNoteEditor(note = selectedNote, notes = settings.notebookNotes, onUpdate = { change -> viewModel.updateNote(selectedNote.id, change) }, onBack = { selectedNoteId = null })
+            NotebookNoteType.VIDEO -> VideoNoteEditor(note = selectedNote, notes = settings.notebookNotes, onUpdate = { change -> viewModel.updateNote(selectedNote.id, change) }, onBack = { selectedNoteId = null })
             NotebookNoteType.BOARD -> BoardNoteEditor(note = selectedNote, onUpdate = { change -> viewModel.updateNote(selectedNote.id, change) }, onBack = { selectedNoteId = null })
             else -> RichTextNoteEditor(note = selectedNote, onUpdate = { change -> viewModel.updateNote(selectedNote.id, change) }, onBack = { selectedNoteId = null })
         }

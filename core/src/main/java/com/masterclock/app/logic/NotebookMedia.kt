@@ -58,3 +58,41 @@ fun commitPendingMedia(pending: File, target: File, shred: (File) -> Unit): Bool
  */
 fun isNoteMediaFile(name: String, noteId: String): Boolean =
     noteId.isNotBlank() && listOf("audio_", "image_", "video_").any { name.startsWith("$it$noteId.") }
+
+/**
+ * Whether [file] is the audio, image or video of a note other than [noteId].
+ *
+ * A file is named after the note that took it, and a note restored from a backup gets a fresh id
+ * and keeps its files' names. So a photo deleted from a note, then brought back by restoring the
+ * backup, comes back as another note's, under the first note's id -- and everything that went by
+ * the id alone took it for the first note's: deleting that note, now empty, shredded the photo
+ * just restored, and a new photo in it replaced the restored one in both.
+ */
+fun isHeldByAnotherNote(file: File, notes: List<NotebookNote>, noteId: String): Boolean {
+    fun canonical(f: File) = runCatching { f.canonicalPath }.getOrDefault(f.path)
+    val wanted = canonical(file)
+    return notes.any { other ->
+        other.id != noteId && listOfNotNull(other.audioPath, other.imagePath, other.videoPath).any { canonical(File(it)) == wanted }
+    }
+}
+
+/**
+ * The file a take for the note [noteId] is written to: [prefix], its id and [extension] in [dir],
+ * unless that file is another note's (see [isHeldByAnotherNote]), and then the first free name
+ * beside it. The suffix stays within what the media name patterns of an import admit, so a backup
+ * carries the file like any other.
+ */
+fun noteMediaTarget(dir: File, prefix: String, extension: String, noteId: String, notes: List<NotebookNote>): File =
+    (sequenceOf("") + generateSequence(2) { it + 1 }.map { "-$it" })
+        .map { File(dir, "$prefix$noteId$it.$extension") }
+        .first { !isHeldByAnotherNote(it, notes, noteId) }
+
+/**
+ * What deleting [note] shreds: its media, and whatever in [dirs] is named after its id -- a take
+ * pending or set aside -- except a file one of [others], the notes that stay, holds.
+ */
+fun noteFilesToShred(note: NotebookNote, others: List<NotebookNote>, dirs: List<File>): List<File> =
+    (listOfNotNull(note.audioPath, note.imagePath, note.videoPath).map { File(it) } +
+        dirs.flatMap { dir -> dir.listFiles()?.filter { isNoteMediaFile(it.name, note.id) }.orEmpty() })
+        .distinctBy { runCatching { it.canonicalPath }.getOrDefault(it.path) }
+        .filterNot { isHeldByAnotherNote(it, others, note.id) }

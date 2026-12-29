@@ -180,7 +180,7 @@ fun DrawingNoteEditor(note: NotebookNote, notes: List<NotebookNote>, onUpdate: N
             // chosen was not there on return, and its file stayed on the disk with no note to own it.
             withContext(NonCancellable) {
                 // Off the main thread: a photo is megabytes.
-                val copied = withContext(Dispatchers.IO) { copyBackgroundPhoto(context, note.id, from) } ?: return@withContext
+                val copied = withContext(Dispatchers.IO) { copyBackgroundPhoto(context, note.id, notes, from) } ?: return@withContext
                 backgroundCount++
                 onUpdate { it.copy(imagePath = copied.absolutePath, drawingBoard = false) }
                 // The photo it replaces, where that is another file: a drawing restored from a backup
@@ -645,8 +645,8 @@ private fun BoardBackground(position: List<String>, variant: BoardNoteVariant) {
  * photo file, written aside and moved into place as a camera take is (see commitTake). Null when
  * there was nothing to copy.
  */
-private fun copyBackgroundPhoto(context: android.content.Context, drawingId: String, sourcePath: String): File? {
-    val target = File(File(context.filesDir, "shares").apply { mkdirs() }, "image_$drawingId.jpg")
+private fun copyBackgroundPhoto(context: android.content.Context, drawingId: String, notes: List<NotebookNote>, sourcePath: String): File? {
+    val target = noteMediaTarget(File(context.filesDir, "shares").apply { mkdirs() }, "image_", "jpg", drawingId, notes)
     val source = File(sourcePath)
     if (!source.isFile || runCatching { source.canonicalPath == target.canonicalPath }.getOrDefault(true)) return null
     val pending = pendingMediaFile(target)

@@ -69,7 +69,7 @@ import kotlin.random.Random
  * left here is the files, the messages and the screen.
  */
 @Composable
-fun VoiceNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> Unit) {
+fun VoiceNoteEditor(note: NotebookNote, notes: List<NotebookNote>, onUpdate: NoteChange, onBack: () -> Unit) {
     // Hoisted: these are used from permission and player callbacks, not composable scope.
     val permissionGrantedText = stringResource(R.string.toast_permission_granted)
     val startFailedText = stringResource(R.string.toast_start_failed)
@@ -82,7 +82,7 @@ fun VoiceNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> Unit
     val state by session.state.collectAsState()
     var recordingTime by remember { mutableIntStateOf(0) }
     var playbackTime by remember { mutableIntStateOf(0) }
-    val noteFile = remember { File(context.filesDir, "audio_${note.id}.mp4") }
+    val noteFile = remember { noteMediaTarget(context.filesDir, "audio_", "mp4", note.id, notes) }
 
     fun beginRecording() {
         // Into the pending file, never the note's own: see pendingMediaFile.
@@ -222,11 +222,11 @@ private class MediaVoicePlayer : VoicePlayer {
 
 /** The photo note: a picture taken with the camera, taken again or deleted. */
 @Composable
-fun ImageNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> Unit) {
+fun ImageNoteEditor(note: NotebookNote, notes: List<NotebookNote>, onUpdate: NoteChange, onBack: () -> Unit) {
     val context = LocalContext.current
     val title = rememberNoteTitle(note, onUpdate)
     val caption = rememberNoteCaption(note, onUpdate)
-    val photoFile = remember { File(File(context.filesDir, "shares").apply { mkdirs() }, "image_${note.id}.jpg") }
+    val photoFile = remember { noteMediaTarget(File(context.filesDir, "shares").apply { mkdirs() }, "image_", "jpg", note.id, notes) }
     val take = rememberCameraTake(photoFile, TakePictureIntoTheNote()) { file ->
         shredReplacedMedia(context, note.imagePath, file)
         onUpdate { it.copy(title = title.value, imagePath = file.absolutePath) }
@@ -281,11 +281,11 @@ fun ImageNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> Unit
 
 /** The video note: up to a minute filmed with the camera, filmed again or deleted. */
 @Composable
-fun VideoNoteEditor(note: NotebookNote, onUpdate: NoteChange, onBack: () -> Unit) {
+fun VideoNoteEditor(note: NotebookNote, notes: List<NotebookNote>, onUpdate: NoteChange, onBack: () -> Unit) {
     val context = LocalContext.current
     val title = rememberNoteTitle(note, onUpdate)
     val caption = rememberNoteCaption(note, onUpdate)
-    val videoFile = remember { File(File(context.filesDir, "shares").apply { mkdirs() }, "video_${note.id}.mp4") }
+    val videoFile = remember { noteMediaTarget(File(context.filesDir, "shares").apply { mkdirs() }, "video_", "mp4", note.id, notes) }
     // A retake ends up at video_<id>.mp4 again, so the path is identical before and after and nothing
     // in the note tells the two apart. The take's counter is what does: it changes on every capture,
     // and the player reloads when it does.
