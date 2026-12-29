@@ -79,7 +79,8 @@ class BackgroundClockTest {
     fun `nothing to keep alive unless a clock runs`() {
         assertNull(backgroundClockOf(game(PlayerState(60_000), PlayerState(60_000), active = null), asked))
         assertNull(backgroundClockOf(game(PlayerState(60_000), PlayerState(60_000), paused = true), asked))
-        val flagged = game(PlayerState(0, isOutOfTime = true), PlayerState(60_000)).copy(firstToFlag = 1, isPaused = true)
+        // Over and not paused: paused as well, it was the pause that answered and never the flag.
+        val flagged = game(PlayerState(0, isOutOfTime = true), PlayerState(60_000)).copy(firstToFlag = 1)
         assertNull(backgroundClockOf(flagged, asked))
     }
 
