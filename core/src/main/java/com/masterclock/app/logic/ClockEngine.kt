@@ -291,7 +291,9 @@ sealed interface ByoyomiPassage {
  * is the flag and is announced as one.
  */
 internal fun byoyomiPassage(old: PlayerState, new: PlayerState): ByoyomiPassage? = when {
-    new.isInByoyomi && !old.isInByoyomi -> ByoyomiPassage.Entered
+    // Not at the flag: main time ending with no period to enter -- none set, or one long tick
+    // through them all -- is in byoyomi and out of time at once, and "Byoyomi" was said for it.
+    new.isInByoyomi && !old.isInByoyomi && !new.isOutOfTime -> ByoyomiPassage.Entered
     new.isInByoyomi && new.byoyomiPeriodsRemaining < old.byoyomiPeriodsRemaining && !new.isOutOfTime ->
         ByoyomiPassage.PeriodsLeft(new.byoyomiPeriodsRemaining)
     else -> null

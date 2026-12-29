@@ -74,7 +74,8 @@ class ByoyomiCallTest {
         // A second of a period, and a move played in one: nothing to say.
         assertNull(byoyomiPassage(entered, entered.copy(timeRemainingMs = 29_000)))
         assertNull(byoyomiPassage(main, main.copy(timeRemainingMs = 4_000)))
-        // The last one gone is time up, said as that.
+        // The last one gone is time up, said as that. So is main time ending with no period at all.
+        assertNull(byoyomiPassage(main, PlayerState(0, isInByoyomi = true, byoyomiPeriodsRemaining = 0, isOutOfTime = true)))
         assertNull(byoyomiPassage(entered.copy(byoyomiPeriodsRemaining = 1), entered.copy(timeRemainingMs = 0, byoyomiPeriodsRemaining = 0, isOutOfTime = true)))
     }
 
