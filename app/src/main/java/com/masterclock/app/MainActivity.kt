@@ -334,7 +334,7 @@ class MainActivity : ComponentActivity() {
                             // Refused past what the import reads; see encodeSharePackage.
                             val bytes = encodeSharePackage(sharePackageOf(timerViewModel.exportSnapshot(), includeLogs))
                             opened = true
-                            app.contentResolver.openOutputStream(it)?.use { stream ->
+                            openEmptied(app, it)?.use { stream ->
                                 stream.write(bytes)
                             } ?: error("No output stream for $it")
                         }
@@ -378,7 +378,7 @@ class MainActivity : ComponentActivity() {
                             // and copied, and a provider returning no stream was reported as a
                             // successful backup.
                             opened = true
-                            app.contentResolver.openOutputStream(it)?.use { output ->
+                            openEmptied(app, it)?.use { output ->
                                 ZipBackupManager.writeFullBackup(
                                     output = output,
                                     settings = snapshot.settings,
@@ -918,6 +918,19 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    /**
+     * The document an export is written to, emptied first.
+     *
+     * Opened as "wt" and not the default: since Android 10 a plain "w" keeps what the file held past
+     * the new bytes. An export written over a longer one, which the picker offers, was the new
+     * settings followed by the tail of the old -- "Export successful", and a file no import can
+     * read -- and a backup kept a second central directory. A provider that knows no "wt" is opened
+     * as before rather than refused.
+     */
+    private fun openEmptied(context: Context, uri: android.net.Uri): java.io.OutputStream? =
+        runCatching { context.contentResolver.openOutputStream(uri, "wt") }.getOrNull()
+            ?: context.contentResolver.openOutputStream(uri)
 
     /**
      * Removes what a failed export left at the destination the user picked: the document exists from
