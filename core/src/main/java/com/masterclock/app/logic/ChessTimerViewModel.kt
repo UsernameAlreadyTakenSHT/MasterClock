@@ -1442,8 +1442,8 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
                 // Games" tab (onPresetSelected -> updateSettings(set, states), isImport defaults to
                 // false there) -- silently reopening the path-sanitisation hole this guards against.
                 val app = getApplication<Application>()
-                // Capped, unlike a game the user actually played: that path goes through
-                // saveLogWithTrim, which enforces logHistoryLimit, while this one inserts whatever
+                // Capped, unlike a game the user actually played: that one is trimmed to
+                // logHistoryLimit as it is stored (HistoryWrite), while this one inserts whatever
                 // arrives. A backup is allowed to be large, but not unbounded.
                 //
                 // Sanitised and encoded off the main thread, where all of it ran: for ten thousand
