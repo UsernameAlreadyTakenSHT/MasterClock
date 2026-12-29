@@ -646,7 +646,11 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
 
         val s = getPlayerSettings(playerIndex)
 
-        openGameLogIfNone(startedBy = playerIndex)
+        // Not for a face that starts nothing, the two table clocks only Play starts: touched before
+        // Play, it opened the log all the same, and the game kept that touch's time as its start
+        // and that face as the player who began it.
+        val startsNothing = s.mode == TimerMode.MOVE_TIMER_SHARED || (s.mode.name.startsWith("CHRONO") && settings.value.isOneForAll)
+        if (!startsNothing) openGameLogIfNone(startedBy = playerIndex)
 
         // The clock runs itself once it is going, so a press only resumes it. The first press is the
         // one that matters, and it starts the game as in every other mode: the player across the
