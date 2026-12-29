@@ -96,3 +96,17 @@ fun noteFilesToShred(note: NotebookNote, others: List<NotebookNote>, dirs: List<
         dirs.flatMap { dir -> dir.listFiles()?.filter { isNoteMediaFile(it.name, note.id) }.orEmpty() })
         .distinctBy { runCatching { it.canonicalPath }.getOrDefault(it.path) }
         .filterNot { isHeldByAnotherNote(it, others, note.id) }
+
+/**
+ * [file] under a name of its own, to be shredded from there; [file] itself where it cannot be moved.
+ *
+ * Shredding a video takes seconds, and it ended by deleting the path it was given. A new take
+ * accepted meanwhile is moved to that same path, so the shred of the old one deleted the new. Moved
+ * aside first, what is shredded is no longer where a take lands. The name keeps the note's id at
+ * its head, so deleting the note still sweeps one left by a process that died, and matches no media
+ * name pattern, so no backup takes it for a note's media.
+ */
+fun setAsideToShred(file: File): File {
+    val aside = generateSequence(1) { it + 1 }.map { File(file.parentFile, "${file.name}.deleted$it") }.first { !it.exists() }
+    return if (file.renameTo(aside)) aside else file
+}

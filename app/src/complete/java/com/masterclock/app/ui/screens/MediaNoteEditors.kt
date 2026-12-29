@@ -555,7 +555,11 @@ private fun DeleteMediaButton(label: String, onConfirm: () -> Unit) {
 internal fun shredNoteMedia(context: android.content.Context, path: String?) {
     if (path == null) return
     val sandboxRoots = listOf(context.filesDir.canonicalFile, context.cacheDir.canonicalFile)
-    kotlin.concurrent.thread(name = "shred-note-media") { shredFile(File(path), sandboxRoots) }
+    // Out of the way before this returns, so that a new take finds the path free; see setAsideToShred.
+    val canonical = runCatching { File(path).canonicalFile }.getOrNull() ?: return
+    if (sandboxRoots.none { canonical.path.startsWith(it.path + File.separator) } || !canonical.isFile) return
+    val aside = setAsideToShred(canonical)
+    kotlin.concurrent.thread(name = "shred-note-media") { shredFile(aside, sandboxRoots) }
 }
 
 /**

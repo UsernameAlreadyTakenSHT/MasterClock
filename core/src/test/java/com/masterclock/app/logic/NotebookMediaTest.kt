@@ -139,4 +139,22 @@ class NotebookMediaTest {
         // The note that holds the first name writes under its own id, as any note does.
         assertEquals(File(dir.root, "image_fresh.jpg"), noteMediaTarget(dir.root, "image_", "jpg", "fresh", listOf(retaken, restored)))
     }
+
+    @Test
+    fun `a file to shred is moved off the path a new take lands on`() {
+        val target = target().apply { writeText("old") }
+        val aside = setAsideToShred(target)
+        assertFalse(target.exists())
+        assertEquals("old", aside.readText())
+        // Still the note's to sweep, and nothing a backup would carry.
+        assertTrue(isNoteMediaFile(aside.name, "abc"))
+        assertNull(sanitizeImportedMediaPath(dir.root, aside.path))
+
+        // A new take, deleted in its turn while the first is still being shredded: a name of its own.
+        target.writeText("new")
+        val second = setAsideToShred(target)
+        assertNotEquals(aside, second)
+        assertEquals("old", aside.readText())
+        assertEquals("new", second.readText())
+    }
 }
