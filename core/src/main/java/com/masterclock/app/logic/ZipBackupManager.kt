@@ -262,7 +262,17 @@ object ZipBackupManager {
                             // whole import rather than degrading; the others are extras and are
                             // allowed to drop out on their own -- the games and presets one at a
                             // time, since one this version cannot read took every other with it.
-                            name == SETTINGS_ENTRY -> settings = json.decodeFromString(content)
+                            // And one that is another app's is refused, as decodeSharePackage
+                            // refuses it: every field has a default, so any object decoded, and a
+                            // backup of something else restored as factory settings. Empty is this
+                            // app's own, for settings left as they come.
+                            name == SETTINGS_ENTRY -> {
+                                val fields = json.parseToJsonElement(content) as? kotlinx.serialization.json.JsonObject
+                                if (fields == null || (fields.isNotEmpty() && fields.keys.none { it in settingsFieldNames })) {
+                                    throw NotASettingsFileException("Backup holds no MasterClock settings")
+                                }
+                                settings = json.decodeFromString(content)
+                            }
                             // No further than an import keeps: the first MAX_IMPORTED_LOGS. Every
                             // game was decoded and held at once, and a history of thousands of long
                             // games ran the heap out -- the backup refused, the app's own.

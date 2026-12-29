@@ -91,7 +91,7 @@ private fun decodeSharePackageObject(root: JsonObject): SharePackage = SharePack
  * cannot drift as fields are added or renamed.
  */
 @OptIn(ExperimentalSerializationApi::class)
-private val settingsFieldNames: Set<String> =
+internal val settingsFieldNames: Set<String> =
     ChessClockSettings.serializer().descriptor.elementNames.toSet()
 
 /**

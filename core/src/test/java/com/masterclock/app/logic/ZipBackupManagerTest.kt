@@ -198,6 +198,18 @@ class ZipBackupManagerTest {
         }
     }
 
+    @Test
+    fun `another app's settings entry is refused, and this app's empty one is read`() {
+        assertThrows(NotASettingsFileException::class.java) {
+            ZipBackupManager.extractBackup(zip("settings.json" to text("""{"theme":"dark","volume":3}""")))
+        }
+        assertThrows(NotASettingsFileException::class.java) {
+            ZipBackupManager.extractBackup(zip("settings.json" to text("[1, 2]")))
+        }
+        // What this app writes for settings left entirely at their defaults.
+        assertEquals(ChessClockSettings(), ZipBackupManager.extractBackup(zip("settings.json" to text("{}"))).settings)
+    }
+
     // --- presets, Omni and the notebook's media ---
     //
     // The backup used to carry the three JSON entries above and nothing else, while the screen
