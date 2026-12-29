@@ -63,6 +63,25 @@ class BoardDifferTest {
     }
 
     @Test
+    fun `a king's step and the reply seen together are two moves, not a castle`() {
+        val before = position("e1" to 'K', "h1" to 'R', "e7" to 'p')
+        val after = position("f1" to 'K', "h1" to 'R', "e5" to 'p')
+        assertNull(BoardDiffer.moveBetween(before, after))
+        // Both are then found, the king's first.
+        assertEquals(position("f1" to 'K', "h1" to 'R', "e7" to 'p'), BoardDiffer.midwayBetween(before, after, whiteFirst = true))
+        // Nor with the other side's rook, nor with a king that changed colour on the way.
+        assertNull(BoardDiffer.moveBetween(position("e1" to 'K', "h8" to 'r'), position("f1" to 'K', "f8" to 'r')))
+        assertNull(BoardDiffer.moveBetween(position("e1" to 'K', "h1" to 'R'), position("g1" to 'k', "f1" to 'R')))
+    }
+
+    @Test
+    fun `a castle is read wherever the king and its rook started`() {
+        // Chess960: the king from b1, its rook from a1.
+        assertEquals("b1c1", BoardDiffer.moveBetween(position("b1" to 'K', "a1" to 'R'), position("c1" to 'K', "d1" to 'R')))
+        assertEquals("e8g8", BoardDiffer.moveBetween(position("e8" to 'k', "h8" to 'r'), position("g8" to 'k', "f8" to 'r')))
+    }
+
+    @Test
     fun `queenside castling too`() {
         val before = position("e1" to 'K', "a1" to 'R')
         val after = position("c1" to 'K', "d1" to 'R')

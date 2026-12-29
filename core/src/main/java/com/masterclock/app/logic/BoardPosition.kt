@@ -215,7 +215,15 @@ object BoardDiffer {
             vacated.size == 2 && appeared.size == 2 && replaced.isEmpty() -> {
                 val kingFrom = vacated.firstOrNull { before[it].equals('k', ignoreCase = true) }
                 val kingTo = appeared.firstOrNull { after[it].equals('k', ignoreCase = true) }
-                if (kingFrom != null && kingTo != null) move(kingFrom, kingTo, before, after) else null
+                // And the other piece is that king's rook. Any king leaving one square for another
+                // passed: a king stepped aside while the other side's reply was already in the
+                // hand -- e1 to f1, then e7 to e5, in one report -- was a "castle", so the reply was
+                // never named and the clock stayed a press behind. Held to the rook alone and not
+                // to how far the king goes, which a Chess960 castle does not keep to.
+                val king = kingFrom?.let { before[it] }
+                fun isItsRook(piece: Char) = king != null && piece.equals('r', ignoreCase = true) && piece.isUpperCase() == king.isUpperCase()
+                val rookMoved = vacated.any { it != kingFrom && isItsRook(before[it]) } && appeared.any { it != kingTo && isItsRook(after[it]) }
+                if (kingFrom != null && kingTo != null && after[kingTo] == king && rookMoved) move(kingFrom, kingTo, before, after) else null
             }
 
             // En passant: the captured pawn is not on the square the capturer lands on, so two
