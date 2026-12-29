@@ -73,9 +73,12 @@ class BoardNoiseTest {
         for (make in makes) {
             val framing = make.framing ?: continue
             val assembler = StreamAssembler(framing)
-            var returned = 0L
-            neverEnds.toList().chunked(1_000).forEach { chunk -> returned += assembler.offer(chunk.toByteArray()).sumOf { it.size } }
-            assertTrue("${make.name} gave back more than it was given", returned <= neverEnds.size)
+            // What is held, asked of the assembler: this counted what came back, which one keeping
+            // the whole megabyte passes as well.
+            neverEnds.toList().chunked(1_000).forEach { chunk ->
+                assembler.offer(chunk.toByteArray())
+                assertTrue("${make.name} holds ${assembler.heldBytes} bytes", assembler.heldBytes <= 4096)
+            }
         }
         val dgt = BoardListener(DgtProtocol)
         dgt.hear(ByteArray(50_000) { 0x00 })

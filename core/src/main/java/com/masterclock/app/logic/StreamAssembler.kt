@@ -39,6 +39,9 @@ class StreamAssembler(private val framing: StreamFraming) {
      */
     private val maxBufferBytes = 4096
 
+    /** How much is held waiting for the rest of a message; for the test that it stays bounded. */
+    internal val heldBytes: Int get() = buffer.size
+
     fun offer(chunk: ByteArray): List<ByteArray> {
         buffer += chunk
         val messages = mutableListOf<ByteArray>()
