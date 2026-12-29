@@ -62,6 +62,9 @@ class ChessTimerLogicTest {
         assertEquals(5000, next.timeRemainingMs)
         assertEquals(25_000, next.secondaryTimeMs)
         assertFalse(next.isOutOfTime)
+        // And each flag the name speaks of, which nothing here reached: the move clock, then the game's.
+        assertTrue(tickPlayer(PlayerState(timeRemainingMs = 10_000, secondaryTimeMs = 30_000), delta = 10_000, s = s, settings = settings).isOutOfTime)
+        assertTrue(tickPlayer(PlayerState(timeRemainingMs = 10_000, secondaryTimeMs = 3_000), delta = 5_000, s = s, settings = settings).isOutOfTime)
     }
 
     @Test
