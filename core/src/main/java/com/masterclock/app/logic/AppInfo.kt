@@ -815,12 +815,12 @@ object AppInfo {
             url = "https://www.fide.com/",
         ),
         CreditEntry(
-            title = "Draughts — FMJD Annexes 2024",
+            title = "Checkers — FMJD Annexes 2024",
             detail = "Fédération Mondiale du Jeu de Dames — Ada Dorgelo, Frank Teer, Jacek Pawlicki",
             url = "https://www.fmjd.org/",
         ),
         CreditEntry(
-            title = "Draughts (64) — Official Rules",
+            title = "Checkers (64) — Official Rules",
             detail = "International Draughts Federation",
             url = "https://idf64.org/",
         ),
@@ -847,9 +847,9 @@ object AppInfo {
      * Services into an app distributed on F-Droid.
      *
      * [completeOnly] marks what only the Complete build ships, so no other build claims credit for
-     * code it does not contain. Which build ships what is settled by R8, not by the dependency
-     * blocks: `paper` declares Coil and `core` declares ZXing, yet neither reaches any APK but
-     * Complete's, because nothing outside `src/complete` calls them. Check this list against the
+     * code it does not contain. Coil and ZXing are declared for Complete alone, in
+     * `app/build.gradle.kts`; for the rest, which build ships what is settled by R8, which drops
+     * what nothing in a variant calls, not by the dependency blocks. Check this list against the
      * `mapping.txt` R8 writes per variant, never against `build.gradle.kts`.
      */
     data class OssLicense(
