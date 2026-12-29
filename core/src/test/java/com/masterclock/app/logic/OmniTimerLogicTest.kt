@@ -69,8 +69,11 @@ class OmniTimerLogicTest {
         val round1 = OmniRoundSettings(roundEndBehavior = RoundEndBehavior.LOOP)
         val round2 = OmniRoundSettings()
         val game = OmniGameSettings(rounds = listOf(round1, round2))
-        val settings = OmniSettings(games = listOf(game), numberOfPlayers = 2)
-        val state = OmniState(currentRoundIndex = 0, turnCounterInRound = 0)
+        val settings = OmniSettings(games = listOf(game), numberOfPlayers = 2, useRoundClock = true)
+        // Its clock still running, on its last turn: the state in which the round does loop. With
+        // the clock at zero it never loops, forced or not, and this passed whatever the rule said.
+        val state = OmniState(currentRoundIndex = 0, turnCounterInRound = 1, currentRoundTimeMs = 60_000)
+        assertEquals(0, computeOmniAdvance(state, settings).currentRoundIndex)
 
         val next = computeOmniAdvance(state, settings, forceLevel = "ROUND")
         assertEquals(1, next.currentRoundIndex)
@@ -580,10 +583,17 @@ class OmniTimerLogicTest {
         val round = OmniRoundSettings(roundEndBehavior = RoundEndBehavior.LOOP)
         val settings = OmniSettings(numberOfPlayers = 2, useRoundClock = false, usePhaseClock = false,
             games = listOf(OmniGameSettings(rounds = listOf(round, OmniRoundSettings()))))
-        var state = OmniState(isRunning = true, hasStarted = true)
+        // Time left on a round clock that is switched off: with none left the round moves on
+        // whether the switch is read or not.
+        val started = OmniState(isRunning = true, hasStarted = true, currentRoundTimeMs = 60_000)
+        var state = started
         repeat(2) { state = computeOmniAdvance(state, settings) }
         // Every turn's end is a transition, the old looping one included: the round is what tells.
         assertEquals(1, state.currentRoundIndex)
         assertEquals("ROUND", state.transitionLabel)
+        // And with the clock on, the same round loops.
+        var looping = started
+        repeat(2) { looping = computeOmniAdvance(looping, settings.copy(useRoundClock = true)) }
+        assertEquals(0, looping.currentRoundIndex)
     }
 }
