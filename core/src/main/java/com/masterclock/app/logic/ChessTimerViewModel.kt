@@ -2062,7 +2062,9 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         // Once the game has begun, that is. Before the first press there is no game to save yet,
         // and the save written here replaced the interrupted one still on offer -- for a clock
         // nobody had started. The first press saves, Berserk and all; see onGameLogOpened.
-        if (FlavorConfig.savesGameInPlay() && currentLog != null) saveClockForLater()
+        // Begun is a clock with a player to move, not a log: Clear history takes the log from a
+        // game in play, and a Berserk after it went unsaved.
+        if (FlavorConfig.savesGameInPlay() && before.activePlayer != null) saveClockForLater()
     }
 
     fun updateScoreboardNames(p1: String, p2: String) {
