@@ -336,7 +336,6 @@
     <string name="settings_trigger_on_press">Reaguj na naciśnięcie (inaczej na zwolnienie)</string>
     <string name="settings_pause_background">Wstrzymuj w tle</string>
     <string name="settings_keep_running">Działaj w tle</string>
-    <string name="settings_keep_running_desc">Gdy powyższa pauza jest wyłączona, powiadomienie podtrzymuje zegar, kiedy aplikacja jest w tle, aby Android jej nie zamknął. Pokazuje, czyj jest ruch i ile ma czasu, z przyciskiem Pauza.</string>
     <string name="notif_channel_clock">Partia w toku</string>
     <string name="settings_advanced">Zaawansowane</string>
     <string name="settings_different_per_player">Różne ustawienia dla graczy</string>

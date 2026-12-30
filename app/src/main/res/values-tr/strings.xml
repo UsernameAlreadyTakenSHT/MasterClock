@@ -324,7 +324,6 @@
     <string name="settings_trigger_on_press">Basınca tetikle (yoksa bırakınca)</string>
     <string name="settings_pause_background">Arka plandayken duraklat</string>
     <string name="settings_keep_running">Arka planda çalışmaya devam et</string>
-    <string name="settings_keep_running_desc">Yukarıdaki duraklatma kapalıyken, uygulama arka plandayken bir bildirim saati çalışır durumda tutar; böylece Android onu kapatmaz. Bildirim, sıranın kimde olduğunu ve o oyuncunun süresini bir Duraklat düğmesiyle birlikte gösterir.</string>
     <string name="notif_channel_clock">Devam eden oyun</string>
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_different_per_player">Oyuncu başına farklı ayarlar</string>

@@ -333,7 +333,6 @@
     <string name="settings_trigger_on_press">Спрацьовувати під час натискання (інакше — під час відпускання)</string>
     <string name="settings_pause_background">Пауза у фоновому режимі</string>
     <string name="settings_keep_running">Працювати у фоновому режимі</string>
-    <string name="settings_keep_running_desc">Якщо паузу вище вимкнено, сповіщення підтримує хід годинника, поки застосунок у фоні, щоб Android його не закрив. У ньому видно, чий хід і скільки в нього часу, і є кнопка «Пауза».</string>
     <string name="notif_channel_clock">Триває партія</string>
     <string name="settings_advanced">Додатково</string>
     <string name="settings_different_per_player">Різні налаштування для кожного гравця</string>

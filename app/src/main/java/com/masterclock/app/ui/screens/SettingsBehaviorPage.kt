@@ -114,23 +114,13 @@ fun BehaviorSettingsPage(currentSettings: ChessClockSettings, onSettingsChanged:
                     label = stringResource(R.string.settings_keep_running),
                     checked = currentSettings.keepRunningInBackground && !currentSettings.pauseOnBackground,
                     enabled = !currentSettings.pauseOnBackground,
-                    bottomRounded = true
                 ) { on ->
                     if (on) askToNotifyIfNeeded()
                     onSettingsChanged(currentSettings.copy(keepRunningInBackground = on))
                 }
-                // Under its own switch. It stood below Berserk's, with Berserk's under it: two
-                // paragraphs after the last row, the first about the row before.
-                Text(
-                    stringResource(R.string.settings_keep_running_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
-                )
                 BehaviorSwitch(
                     label = stringResource(R.string.settings_allow_berserk),
                     checked = currentSettings.allowBerserk,
-                    topRounded = true,
                     bottomRounded = true
                 ) { onSettingsChanged(currentSettings.copy(allowBerserk = it)) }
                 Text(

@@ -332,7 +332,6 @@
     <string name="settings_trigger_on_press">Срабатывать при нажатии (иначе при отпускании)</string>
     <string name="settings_pause_background">Пауза в фоновом режиме</string>
     <string name="settings_keep_running">Работать в фоновом режиме</string>
-    <string name="settings_keep_running_desc">Если пауза выше выключена, уведомление поддерживает ход часов, пока приложение в фоне, чтобы Android его не закрыл. В нём видно, чей ход и сколько у него времени, и есть кнопка «Пауза».</string>
     <string name="notif_channel_clock">Идёт партия</string>
     <string name="settings_advanced">Дополнительно</string>
     <string name="settings_different_per_player">Разные настройки для каждого игрока</string>
