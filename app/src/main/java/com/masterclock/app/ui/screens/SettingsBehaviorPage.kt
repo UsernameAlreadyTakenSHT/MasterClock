@@ -175,12 +175,15 @@ fun BehaviorSettingsPage(currentSettings: ChessClockSettings, onSettingsChanged:
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.settings_players), modifier = Modifier.weight(1f), style = settingsRowTitle(), fontWeight = FontWeight.Bold)
-                            ChoiceRow {
+                            // A width of its own: the row takes its labels', and these are one digit
+                            // each, which made two buttons 28dp wide. The height with it, to 48dp.
+                            ChoiceRow(Modifier.widthIn(min = 128.dp)) {
                                 listOf(3, 4).forEachIndexed { i, n ->
                                     ChoiceSegment(
                                         selected = currentSettings.numberOfPlayers == n,
                                         onClick = { onSettingsChanged(currentSettings.copy(numberOfPlayers = n)) },
                                         shape = SegmentedButtonDefaults.itemShape(i, 2),
+                                        modifier = Modifier.heightIn(min = 48.dp),
                                         label = { Text(n.toString()) }
                                     )
                                 }
