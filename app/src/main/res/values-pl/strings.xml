@@ -503,7 +503,7 @@
     <string name="settings_more_board">Połączenie z szachownicą</string>
     <string name="settings_more_link_board">Połącz szachownicę (jeszcze nie testowano)</string>
     <string name="settings_more_auto_switch">Automatyczna zmiana tury po ruchu</string>
-    <string name="settings_more_game">Partia</string>
+    <string name="settings_more_game">Gra</string>
     <string name="settings_more_game_data">Dane partii</string>
     <string name="settings_more_logs">Zapisy i historia partii</string>
     <string name="settings_more_limit_count">Limit historii: liczba partii</string>
