@@ -38,7 +38,7 @@ jobs:
       # itself. It is committed to the repository and has not changed since the initial commit while
       # gradle-wrapper.properties moved to 9.7.1 in three steps -- and nothing verified it.
       - name: Validate the Gradle wrapper
-        uses: gradle/actions/wrapper-validation@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Set up JDK 21
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
