@@ -142,7 +142,7 @@
     <string name="toast_backup_too_large">Cópia de segurança não guardada: seria demasiado grande para restaurar.</string>
     <string name="toast_export_too_large">Demasiadas partidas para um ficheiro de definições: use antes a cópia de segurança completa.</string>
     <string name="toast_no_voice">Não há nenhuma voz de síntese disponível. Instale uma nas definições do dispositivo para ouvir os anúncios.</string>
-    <string name="toast_low_battery">Bateria a %1$d%%. Este jogo pode demorar: liga o telemóvel ao carregador.</string>
+    <string name="toast_low_battery">Bateria a %1$d%%. Este jogo pode demorar: ligue o telemóvel ao carregador.</string>
     <string name="toast_no_app_for_this">Nenhuma aplicação deste dispositivo consegue fazer isto.</string>
     <string name="toast_sound_not_kept">A app não consegue manter o acesso a esse ficheiro, por isso deixaria de tocar depois de reiniciar. Escolha um som do armazenamento do dispositivo.</string>
     <string name="qr_confirm_title">Aplicar as definições lidas?</string>
@@ -460,7 +460,7 @@
     <string name="omni_cfg_time_bank">Banco de tempo</string>
     <string name="omni_cfg_bank_per_player">Por jogador</string>
     <string name="omni_cfg_bank_shared">Reserva comum</string>
-    <string name="omni_cfg_bank_per_player_hint">O tempo que não usas soma-se ao teu turno seguinte.</string>
+    <string name="omni_cfg_bank_per_player_hint">O tempo que não usa soma-se ao seu turno seguinte.</string>
     <string name="omni_cfg_bank_shared_hint">O tempo que ninguém usa vai para uma reserva comum, usada quando o tempo próprio acaba.</string>
     <string name="omni_cfg_bank_lasts">O tempo no banco dura:</string>
 
@@ -495,7 +495,7 @@
     <string name="settings_more_board">Ligação ao tabuleiro</string>
     <string name="settings_more_link_board">Ligar um tabuleiro (ainda não testado)</string>
     <string name="settings_more_auto_switch">Trocar de turno automaticamente</string>
-    <string name="settings_more_game">Partida</string>
+    <string name="settings_more_game">Jogo</string>
     <string name="settings_more_game_data">Dados de jogo</string>
     <string name="settings_more_logs">Registos e histórico de partidas</string>
     <string name="settings_more_limit_count">Limitar o histórico por número</string>
@@ -568,9 +568,9 @@
     <string name="stats_modes_played">Modos jogados</string>
 
     <plurals name="omni_cfg_summary_players">
-        <item quantity="one">• %d Jogador</item>
-        <item quantity="many">• %d Jogadores</item>
-        <item quantity="other">• %d Jogadores</item>
+        <item quantity="one">• %d jogador</item>
+        <item quantity="many">• %d jogadores</item>
+        <item quantity="other">• %d jogadores</item>
     </plurals>
 
     <plurals name="omni_cfg_summary_games">
