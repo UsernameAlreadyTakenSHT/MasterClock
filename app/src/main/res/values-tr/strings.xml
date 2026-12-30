@@ -675,5 +675,7 @@
     <string name="color_grey">Gri</string>
     <string name="color_white">Beyaz</string>
     <string name="settings_allow_berserk">Berserk\'e izin ver</string>
+    <string name="settings_lock_during_game">Oyun sırasında düğmeleri kilitle</string>
+    <string name="timer_controls_locked">Kilitli: önce duraklatın veya bir düğmeyi basılı tutun</string>
     <string name="settings_berserk_desc">İlk hamlesinden önce bir oyuncu süresinin yarısından ve artışından vazgeçebilir. Bu durumda galibiyet, 7. hamleden itibaren bir ek puan getirir.</string>
 </resources>

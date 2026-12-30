@@ -64,9 +64,13 @@ fun BehaviorSettingsPage(currentSettings: ChessClockSettings, onSettingsChanged:
                 ) { onSettingsChanged(currentSettings.copy(fischerFideFirstMove = it)) }
                 BehaviorSwitch(
                     label = stringResource(R.string.settings_forced_move_counter),
-                    checked = currentSettings.forcedMoveCounter,
-                    bottomRounded = true
+                    checked = currentSettings.forcedMoveCounter
                 ) { onSettingsChanged(currentSettings.copy(forcedMoveCounter = it)) }
+                BehaviorSwitch(
+                    label = stringResource(R.string.settings_lock_during_game),
+                    checked = currentSettings.lockDuringGame,
+                    bottomRounded = true
+                ) { onSettingsChanged(currentSettings.copy(lockDuringGame = it)) }
                 // Each applies to one mode, under a heading that reads as if both applied to all.
                 Text(
                     stringResource(R.string.settings_tournament_rules_explain),

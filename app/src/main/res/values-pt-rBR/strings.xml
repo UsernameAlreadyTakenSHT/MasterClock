@@ -193,4 +193,6 @@
     <string name="omni_cfg_bank_per_player_hint">O tempo que você não usa é somado ao seu próximo turno.</string>
     <string name="omni_cfg_bank_shared_hint">O tempo que ninguém usa vai para uma reserva comum, usada quando o próprio tempo acaba.</string>
     <string name="timer_offer_saved_message">O aplicativo foi fechado durante uma partida. A partida também pode ser retomada mais tarde em %1$s, até que outra a substitua.</string>
+    <string name="settings_lock_during_game">Bloquear os controles durante a partida</string>
+    <string name="timer_controls_locked">Controles bloqueados: pause primeiro ou mantenha um botão pressionado</string>
 </resources>

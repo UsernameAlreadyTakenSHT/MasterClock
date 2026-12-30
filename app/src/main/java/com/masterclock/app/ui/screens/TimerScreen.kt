@@ -10,6 +10,8 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -34,6 +36,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalConfiguration
@@ -44,6 +47,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -56,6 +60,8 @@ import androidx.compose.ui.zIndex
 import com.masterclock.app.R
 import com.masterclock.app.logic.*
 import com.masterclock.app.ui.theme.MasterClockTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
 
 @Composable
@@ -280,6 +286,17 @@ fun TimerScreen(
             (p1Weight / totalWeight - 0.5f) * 2f
         } else if (isGlobalMode) 0.85f else 0f
 
+        val locked = controlsLocked(state, settings)
+        val lockedText = stringResource(R.string.timer_controls_locked)
+        val lockContext = LocalContext.current
+        // One toast, replaced: a hand resting on the bar queued one for every touch, read out
+        // long after it had moved away.
+        val lockedToast = remember { arrayOfNulls<android.widget.Toast>(1) }
+        val sayLocked: () -> Unit = {
+            lockedToast[0]?.cancel()
+            lockedToast[0] = android.widget.Toast.makeText(lockContext, lockedText, android.widget.Toast.LENGTH_SHORT).also { it.show() }
+        }
+
         // Under the arbiter's panel, out of a screen reader's reach as it is out of a finger's: TalkBack
         // went through the panel to Play, and to Settings and Presets with the panel left open.
         Box(Modifier.fillMaxSize().then(if (state.isArbitreMode) Modifier.clearAndSetSemantics {} else Modifier), contentAlignment = BiasAlignment(0f, bias)) {
@@ -291,6 +308,8 @@ fun TimerScreen(
                     iconRotation = iconRotation,
                     showPresets = showPresets,
                     showArbitre = showArbitre,
+                    locked = locked,
+                    onLockedTap = sayLocked,
                     onPauseResume = { if (state.isPaused) viewModel.resume() else viewModel.pause() },
                     onReset = { if (savedGameWaiting || (settings.confirmReset && state.activePlayer != null)) showResetDialog = true else viewModel.reset() },
                     // The bar sits between the two halves, where a thumb lands on the way to a press:
@@ -331,6 +350,9 @@ fun TimerScreen(
         // Back closes the arbiter's panel, as its own button does, before it can count towards
         // leaving the app (MainActivity).
         androidx.activity.compose.BackHandler(enabled = state.isArbitreMode) { viewModel.toggleArbitreMode() }
+        // And does nothing in a locked game but say why: two of them leave the app (MainActivity),
+        // and the edge of the screen a Back swipe starts from is where the clock is held.
+        androidx.activity.compose.BackHandler(enabled = locked, onBack = sayLocked)
         AnimatedVisibility(visible = state.isArbitreMode, enter = fadeIn(tween()), exit = fadeOut(tween())) { 
             ArbitreOverlay(
                 numberOfPlayers = settings.numberOfPlayers,
@@ -901,6 +923,8 @@ fun ControlBar(
     iconRotation: Float, 
     showPresets: Boolean,
     showArbitre: Boolean,
+    locked: Boolean = false,
+    onLockedTap: () -> Unit = {},
     onPauseResume: () -> Unit,
     onReset: () -> Unit,
     onPresets: () -> Unit,
@@ -930,9 +954,9 @@ fun ControlBar(
         ) {
             Row(modifier = Modifier.padding(horizontal = inner, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
                 if (showPresets) {
-                    ControlBarItem(onClick = onPresets, rotation = iconRotation) { Icon(Icons.AutoMirrored.Filled.FormatListBulleted, stringResource(R.string.timer_presets)) }
+                    ControlBarItem(onClick = onPresets, rotation = iconRotation, locked = locked, onLockedTap = onLockedTap) { Icon(Icons.AutoMirrored.Filled.FormatListBulleted, stringResource(R.string.timer_presets)) }
                 }
-                ControlBarItem(onClick = onReset, rotation = iconRotation) { Icon(Icons.Default.Refresh, stringResource(R.string.common_reset)) }
+                ControlBarItem(onClick = onReset, rotation = iconRotation, locked = locked, onLockedTap = onLockedTap) { Icon(Icons.Default.Refresh, stringResource(R.string.common_reset)) }
                 LargeFloatingActionButton(
                     onClick = onPauseResume, 
                     shape = CircleShape, 
@@ -950,18 +974,60 @@ fun ControlBar(
                     Icon(imageVector = if (isPaused || !isStarted) Icons.Default.PlayArrow else Icons.Default.Pause, contentDescription = pauseResumeLabel, modifier = Modifier.size(36.dp))
                 }
                 if (showArbitre) {
-                    ControlBarItem(onClick = onToggleArbitre, rotation = iconRotation, colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (isArbitreMode) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.secondaryContainer, contentColor = if (isArbitreMode) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSecondaryContainer)) { Icon(imageVector = if (isArbitreMode) Icons.Default.Gavel else Icons.Default.Edit, contentDescription = stringResource(R.string.timer_arbitre), tint = if (isArbitreMode) MaterialTheme.colorScheme.tertiary else LocalContentColor.current) }
+                    ControlBarItem(onClick = onToggleArbitre, rotation = iconRotation, locked = locked, onLockedTap = onLockedTap, colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (isArbitreMode) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.secondaryContainer, contentColor = if (isArbitreMode) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSecondaryContainer)) { Icon(imageVector = if (isArbitreMode) Icons.Default.Gavel else Icons.Default.Edit, contentDescription = stringResource(R.string.timer_arbitre), tint = if (isArbitreMode) MaterialTheme.colorScheme.tertiary else LocalContentColor.current) }
                 }
-                ControlBarItem(onClick = onSettings, rotation = iconRotation) { Icon(Icons.Default.Settings, stringResource(R.string.timer_settings)) }
+                ControlBarItem(onClick = onSettings, rotation = iconRotation, locked = locked, onLockedTap = onLockedTap) { Icon(Icons.Default.Settings, stringResource(R.string.timer_settings)) }
             }
         }
     }
 }
 
 @Composable
-fun ControlBarItem(onClick: () -> Unit, rotation: Float, colors: IconButtonColors = IconButtonDefaults.filledTonalIconButtonColors(), content: @Composable () -> Unit) {
-    FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(48.dp).graphicsLayer { rotationZ = rotation }, colors = colors, content = content)
+fun ControlBarItem(
+    onClick: () -> Unit,
+    rotation: Float,
+    colors: IconButtonColors = IconButtonDefaults.filledTonalIconButtonColors(),
+    locked: Boolean = false,
+    onLockedTap: () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
+    // Locked, a touch says so and a hold does what the button does; see controlsLocked. The button
+    // stays a button, drawn fainter: disabled, it would take no hold and tell TalkBack nothing.
+    val source = remember { MutableInteractionSource() }
+    val act by rememberUpdatedState(onClick)
+    val holdMs = LocalViewConfiguration.current.longPressTimeoutMillis
+    val haptics = LocalHapticFeedback.current
+    val holdLabel = stringResource(R.string.timer_controls_locked)
+    // Whether this press has already acted as a hold. The hold unlocks -- Settings pauses the
+    // game -- so the click that follows as the finger lifts would find the button open and act
+    // a second time: the arbiter's panel opened and shut again.
+    val held = remember { booleanArrayOf(false) }
+    if (locked) {
+        LaunchedEffect(source) {
+            source.interactions.collectLatest {
+                if (it is PressInteraction.Press) {
+                    held[0] = false
+                    delay(holdMs)
+                    held[0] = true
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    act()
+                }
+            }
+        }
+    }
+    FilledTonalIconButton(
+        onClick = { if (held[0]) held[0] = false else if (locked) onLockedTap() else onClick() },
+        modifier = Modifier.size(48.dp)
+            .graphicsLayer { rotationZ = rotation; alpha = if (locked) LOCKED_ALPHA else 1f }
+            .then(if (locked) Modifier.semantics { onLongClick(holdLabel) { act(); true } } else Modifier),
+        colors = colors,
+        interactionSource = source,
+        content = content,
+    )
 }
+
+/** How faint a locked button is drawn: Material's own measure for what does not answer a touch. */
+private const val LOCKED_ALPHA = 0.38f
 
 @Composable
 fun ArbitreOverlay(numberOfPlayers: Int, tableClock: Boolean, hasSavedClock: Boolean, contentRotation: Float, onAdjust: (Int, Long) -> Unit, canAdjust: (Int) -> Boolean, onSave: () -> Unit, onResume: () -> Unit, onClose: () -> Unit, moveCountOf: (Int) -> Int? = { null }, onAdjustMoves: (Int, Int) -> Unit = { _, _ -> }, readingOf: @Composable (Int) -> Unit = {}) {

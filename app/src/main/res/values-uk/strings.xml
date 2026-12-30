@@ -691,5 +691,7 @@
     <string name="color_grey">Сірий</string>
     <string name="color_white">Білий</string>
     <string name="settings_allow_berserk">Дозволити Berserk</string>
+    <string name="settings_lock_during_game">Блокувати кнопки під час партії</string>
+    <string name="timer_controls_locked">Заблоковано: поставте на паузу або утримуйте кнопку</string>
     <string name="settings_berserk_desc">До свого першого ходу гравець може відмовитися від половини часу й додавання. Тоді перемога приносить на одне очко більше, якщо зроблено щонайменше 7 ходів.</string>
 </resources>

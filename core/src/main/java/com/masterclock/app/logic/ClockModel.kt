@@ -388,6 +388,8 @@ data class ChessClockSettings(
     val fischerFideFirstMove: Boolean = false,
     /** Lets a player go Berserk before their first move; see [goBerserk]. */
     val allowBerserk: Boolean = false,
+    /** Holds the clock's bar and Back shut while a game runs; see [controlsLocked]. */
+    val lockDuringGame: Boolean = false,
     val forcedMoveCounter: Boolean = true,
     val triggerOnPress: Boolean = true,
     val pauseOnBackground: Boolean = true,
