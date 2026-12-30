@@ -685,6 +685,6 @@
     <string name="color_white">Blanco</string>
     <string name="settings_allow_berserk">Permitir Berserk</string>
     <string name="settings_lock_during_game">Bloquear los controles durante la partida</string>
-    <string name="timer_controls_locked">Controles bloqueados: pausa primero o mantén pulsado un botón</string>
+    <string name="timer_controls_locked">Controles bloqueados: mantén pulsada Pausa 3 segundos</string>
     <string name="settings_berserk_desc">Antes de su primera jugada, un jugador puede renunciar a la mitad de su tiempo y a su incremento. Una victoria vale entonces un punto más, a partir de 7 jugadas.</string>
 </resources>

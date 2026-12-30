@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModelProvider
 import com.masterclock.app.logic.ChessTimerViewModel
 import com.masterclock.app.logic.FlavorConfig
+import com.masterclock.app.logic.LOCK_HOLD_MS
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,7 +19,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** The lock on the clock's bar: what a touch, a hold, Back and Pause do to a running game. */
+/** The lock on the clock's bar: what a touch, Back and Pause held do to a running game. */
 class LockFlowTest {
 
     @get:Rule
@@ -83,23 +84,22 @@ class LockFlowTest {
     }
 
     @Test
-    fun aHoldDoesWhatTheButtonDoes() {
-        // Settings, which pauses the game on its way out, as a touch on an open bar does.
-        button(R.string.timer_settings).performTouchInput { longClick() }
-        rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.isPaused }
-        rule.waitForIdle()
-        button(R.string.timer_settings).assertDoesNotExist()
-        // Opened once: the click that ends the hold finds the bar open, and one Back is the clock.
-        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
-        rule.waitForIdle()
-        button(R.string.timer_settings).assertExists()
+    fun aTouchOnPauseDoesNotStopALockedGame() {
+        button(R.string.timer_pause).performClick()
+        assertStillPlaying()
+        // Nor a hold as long as the ones Android calls long.
+        button(R.string.timer_pause).performTouchInput { longClick() }
+        assertStillPlaying()
     }
 
     @Test
-    fun pauseOpensTheBar() {
+    fun pauseHeldThreeSecondsStopsTheGameAndOpensTheBar() {
         val mover = viewModel.uiState.value.activePlayer
-        button(R.string.timer_pause).performClick()
+        button(R.string.timer_pause).performTouchInput { longClick(durationMillis = LOCK_HOLD_MS + 500) }
         rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.isPaused }
+        // And stays stopped: the click that ends the hold finds the bar open, and is Play.
+        rule.waitForIdle()
+        assertTrue(viewModel.uiState.value.isPaused)
         assertEquals(mover, viewModel.uiState.value.activePlayer)
         button(R.string.common_reset).performClick()
         rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.activePlayer == null }

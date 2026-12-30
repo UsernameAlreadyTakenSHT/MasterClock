@@ -36,7 +36,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalConfiguration
@@ -60,7 +59,6 @@ import androidx.compose.ui.zIndex
 import com.masterclock.app.R
 import com.masterclock.app.logic.*
 import com.masterclock.app.ui.theme.MasterClockTheme
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
 
@@ -957,12 +955,45 @@ fun ControlBar(
                     ControlBarItem(onClick = onPresets, rotation = iconRotation, locked = locked, onLockedTap = onLockedTap) { Icon(Icons.AutoMirrored.Filled.FormatListBulleted, stringResource(R.string.timer_presets)) }
                 }
                 ControlBarItem(onClick = onReset, rotation = iconRotation, locked = locked, onLockedTap = onLockedTap) { Icon(Icons.Default.Refresh, stringResource(R.string.common_reset)) }
+                // In a locked game Pause is held, LOCK_HOLD_MS, and a touch only says so. The ring
+                // around it fills as it is held: three seconds with nothing to see read as a
+                // button that had stopped answering.
+                val pauseSource = remember { MutableInteractionSource() }
+                val hold = remember { Animatable(0f) }
+                val lockedNow by rememberUpdatedState(locked)
+                val pauseNow by rememberUpdatedState(onPauseResume)
+                val haptics = LocalHapticFeedback.current
+                // Whether this press has already paused the game. The click that follows as the
+                // finger lifts finds the bar open, and would start the clock again.
+                val held = remember { booleanArrayOf(false) }
+                LaunchedEffect(pauseSource) {
+                    pauseSource.interactions.collectLatest {
+                        hold.snapTo(0f)
+                        // Slid off the button: no click follows to use the mark up.
+                        if (it is PressInteraction.Cancel) held[0] = false
+                        if (it is PressInteraction.Press) {
+                            held[0] = false
+                            if (lockedNow) {
+                                hold.animateTo(1f, tween(LOCK_HOLD_MS.toInt(), easing = LinearEasing))
+                                held[0] = true
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                pauseNow()
+                                hold.snapTo(0f)
+                            }
+                        }
+                    }
+                }
+                val holdLabel = stringResource(R.string.timer_controls_locked)
+                Box(contentAlignment = Alignment.Center) {
                 LargeFloatingActionButton(
-                    onClick = onPauseResume, 
+                    onClick = { if (held[0]) held[0] = false else if (locked) onLockedTap() else onPauseResume() },
+                    interactionSource = pauseSource,
                     shape = CircleShape, 
                     containerColor = if (isArbitreMode) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary, 
                     contentColor = if (isArbitreMode) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onPrimary, 
                     modifier = Modifier.size(centre).graphicsLayer { rotationZ = iconRotation }
+                        // TalkBack's own hold, which does not wait: its user asked for it by name.
+                        .then(if (locked) Modifier.semantics { onLongClick(holdLabel) { pauseNow(); true } } else Modifier)
                 ) { 
                     // Spoken by TalkBack: it was a hard-coded English "Resume", even in a French app and
                     // even before the first move, when the button starts the game rather than resumes it.
@@ -972,6 +1003,16 @@ fun ControlBar(
                         else -> stringResource(R.string.timer_pause)
                     }
                     Icon(imageVector = if (isPaused || !isStarted) Icons.Default.PlayArrow else Icons.Default.Pause, contentDescription = pauseResumeLabel, modifier = Modifier.size(36.dp))
+                }
+                if (locked && hold.value > 0f) {
+                    CircularProgressIndicator(
+                        progress = { hold.value },
+                        modifier = Modifier.size(centre).clearAndSetSemantics {},
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        trackColor = Color.Transparent,
+                        strokeWidth = 4.dp,
+                    )
+                }
                 }
                 if (showArbitre) {
                     ControlBarItem(onClick = onToggleArbitre, rotation = iconRotation, locked = locked, onLockedTap = onLockedTap, colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (isArbitreMode) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.secondaryContainer, contentColor = if (isArbitreMode) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSecondaryContainer)) { Icon(imageVector = if (isArbitreMode) Icons.Default.Gavel else Icons.Default.Edit, contentDescription = stringResource(R.string.timer_arbitre), tint = if (isArbitreMode) MaterialTheme.colorScheme.tertiary else LocalContentColor.current) }
@@ -991,37 +1032,12 @@ fun ControlBarItem(
     onLockedTap: () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    // Locked, a touch says so and a hold does what the button does; see controlsLocked. The button
-    // stays a button, drawn fainter: disabled, it would take no hold and tell TalkBack nothing.
-    val source = remember { MutableInteractionSource() }
-    val act by rememberUpdatedState(onClick)
-    val holdMs = LocalViewConfiguration.current.longPressTimeoutMillis
-    val haptics = LocalHapticFeedback.current
-    val holdLabel = stringResource(R.string.timer_controls_locked)
-    // Whether this press has already acted as a hold. The hold unlocks -- Settings pauses the
-    // game -- so the click that follows as the finger lifts would find the button open and act
-    // a second time.
-    val held = remember { booleanArrayOf(false) }
-    if (locked) {
-        LaunchedEffect(source) {
-            source.interactions.collectLatest {
-                if (it is PressInteraction.Press) {
-                    held[0] = false
-                    delay(holdMs)
-                    held[0] = true
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    act()
-                }
-            }
-        }
-    }
+    // Locked, a touch says so and nothing more; see controlsLocked. The button stays a button,
+    // drawn fainter: disabled, it would say nothing, to a finger or to TalkBack.
     FilledTonalIconButton(
-        onClick = { if (held[0]) held[0] = false else if (locked) onLockedTap() else onClick() },
-        modifier = Modifier.size(48.dp)
-            .graphicsLayer { rotationZ = rotation; alpha = if (locked) LOCKED_ALPHA else 1f }
-            .then(if (locked) Modifier.semantics { onLongClick(holdLabel) { act(); true } } else Modifier),
+        onClick = if (locked) onLockedTap else onClick,
+        modifier = Modifier.size(48.dp).graphicsLayer { rotationZ = rotation; alpha = if (locked) LOCKED_ALPHA else 1f },
         colors = colors,
-        interactionSource = source,
         content = content,
     )
 }

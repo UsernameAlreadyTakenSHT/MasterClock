@@ -700,6 +700,6 @@
     <string name="color_white">Biały</string>
     <string name="settings_allow_berserk">Zezwalaj na Berserk</string>
     <string name="settings_lock_during_game">Blokuj przyciski podczas partii</string>
-    <string name="timer_controls_locked">Zablokowane: najpierw wstrzymaj lub przytrzymaj przycisk</string>
+    <string name="timer_controls_locked">Zablokowane: przytrzymaj Pauzę przez 3 sekundy</string>
     <string name="settings_berserk_desc">Przed pierwszym ruchem gracz może oddać połowę czasu i dodatek. Wygrana jest wtedy warta jeden punkt więcej, od 7. ruchu.</string>
 </resources>

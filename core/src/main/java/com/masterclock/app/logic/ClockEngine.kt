@@ -440,14 +440,14 @@ private fun berserkPenaltyMs(s: PlayerSettings): Long =
 fun berserkHalvesTheTime(settings: ChessClockSettings, playerIndex: Int): Boolean = berserkPenaltyMs(settings.playerSettings(playerIndex)) > 0
 
 /**
- * Whether everything on the clock but its faces and Pause is held shut: Presets, Reset, the
- * arbiter's panel, Settings and Back. In blitz the bar sits where a hand lands on its way to a
- * press, and one slip there stopped the game behind a settings page.
+ * Whether everything on the clock but its faces is held shut: Presets, Reset, Pause, the arbiter's
+ * panel, Settings and Back. In blitz the bar sits where a hand lands on its way to a press, and
+ * one slip there stopped the game, or left it running behind a settings page.
  *
- * Only while a clock runs. Pause is the way out, so a paused game is open again, as is one not yet
- * started or already ended by a flag -- there is no game left to protect, and Reset is what the
- * players want next. The arbiter's panel open is the arbiter at work. Berserk is not in it: it is
- * a move of the game, offered before the first one only.
+ * Only while a clock runs. Pause held for [LOCK_HOLD_MS] is the way out, so a paused game is open
+ * again, as is one not yet started or already ended by a flag -- there is no game left to protect,
+ * and Reset is what the players want next. The arbiter's panel open is the arbiter at work.
+ * Berserk is not in it: it is a move of the game, offered before the first one only.
  */
 fun controlsLocked(state: ChessClockState, settings: ChessClockSettings): Boolean {
     // Switched on from the Behaviour tab, which only Complete and Standard have; see [canBerserk].
@@ -455,6 +455,9 @@ fun controlsLocked(state: ChessClockState, settings: ChessClockSettings): Boolea
     if (state.isPaused || state.isArbitreMode || state.phasesFinished) return false
     return !flagsEndGame(state.players, settings.flagBehavior, settings.numberOfPlayers.coerceAtLeast(1))
 }
+
+/** How long Pause is held to stop a locked game: longer than any hand rests on the bar by accident. */
+const val LOCK_HOLD_MS = 3_000L
 
 /** Whether [playerIndex] can still go Berserk: before their first move, and never at 0+1 or 0+2. */
 fun canBerserk(state: ChessClockState, playerIndex: Int, settings: ChessClockSettings): Boolean {
