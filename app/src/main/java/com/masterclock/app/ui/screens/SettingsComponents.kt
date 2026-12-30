@@ -1333,7 +1333,7 @@ fun FastMovePanel(p: PlayerSettings, onUpdate: (PlayerSettings) -> Unit, follows
             ) { onUpdate(p.copy(fastMoveTransferCumulative = it)) }
             Text(
                 stringResource(R.string.settings_cumulative_explain),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
