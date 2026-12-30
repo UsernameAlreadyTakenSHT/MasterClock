@@ -544,7 +544,7 @@
     <string name="settings_more_auto_switch">Auto switch turn on move</string>
     <string name="settings_more_game">Game</string>
     <string name="settings_more_game_data">Game Data</string>
-    <string name="settings_more_logs">Games logs &amp; history</string>
+    <string name="settings_more_logs">Game logs &amp; history</string>
     <string name="settings_more_limit_count">Limit history by count</string>
     <string name="settings_more_limit_age">Limit history by age</string>
     <string name="settings_more_data_sharing">Data &amp; Sharing</string>
