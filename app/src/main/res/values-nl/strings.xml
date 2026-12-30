@@ -485,7 +485,7 @@
     <string name="settings_more_board">Bordverbinding</string>
     <string name="settings_more_link_board">Bord koppelen (nog niet getest)</string>
     <string name="settings_more_auto_switch">Beurt automatisch wisselen</string>
-    <string name="settings_more_game">Partij</string>
+    <string name="settings_more_game">Spel</string>
     <string name="settings_more_game_data">Spelgegevens</string>
     <string name="settings_more_logs">Logboeken en partijgeschiedenis</string>
     <string name="settings_more_limit_count">Geschiedenis beperken op aantal</string>
@@ -558,8 +558,8 @@
     <string name="stats_modes_played">Gespeelde modi</string>
 
     <plurals name="omni_cfg_summary_players">
-        <item quantity="one">• %d Speler</item>
-        <item quantity="other">• %d Spelers</item>
+        <item quantity="one">• %d speler</item>
+        <item quantity="other">• %d spelers</item>
     </plurals>
 
     <plurals name="omni_cfg_summary_games">
