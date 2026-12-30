@@ -29,12 +29,28 @@ you set them, Scrabble 25' aside.
 
 ## Tournament Rules
 
-Two switches, each for one mode only.
+Three switches. The first two are each for one mode only; the third is for every mode.
 
 | Setting | Default | Applies to | |
 |---|---|---|---|
 | **Fischer FIDE (Bonus on move 0)** | off | Bonus › Fischer | On, the increment is on the clock before the first move, as FIDE counts it: 3+2 starts at 3:02. Off, it is first added after move 1. |
 | **Forced move counter** | on | FIDE Periods | On, a period ends when its move count is reached, and its time running out first is a flag. Off, a period ends when its time runs out; moves are still counted, but they end nothing. |
+| **Lock controls during a game** | off | Every mode | On, the bar between the clocks is locked while a clock runs: see below. |
+
+### Lock controls during a game
+
+In blitz the bar sits where a hand lands on its way to a press. With the lock on and a clock running,
+Presets, Reset, the arbiter's panel, Settings and the system's Back do nothing but say "Controls
+locked: hold Pause for 3 seconds". A touch on Pause says the same. The buttons are drawn fainter while they are locked.
+
+- **Holding Pause for three seconds** pauses the game; a ring fills around the button meanwhile, and
+  the phone vibrates when it is done. Letting go sooner changes nothing.
+- A paused game is unlocked, as are a game not yet started, a game that is over, and the arbiter's
+  panel while it is open. Starting the clocks again locks the bar again.
+- Holding any other button does nothing while the lock is on.
+- Berserk stays available: it is a move of the game.
+- The faces are untouched: a press ends a move as it always does.
+- Omni's screen is not locked.
 
 ## Interaction
 
