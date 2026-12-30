@@ -866,8 +866,11 @@ fun StepAdvancedRules(settings: OmniSettings, onSettingsChanged: (OmniSettings) 
     // another length made all three zero, and the section closed under the keyboard. Up here, for
     // the durations below as for the switch: the switch alone was held to it, so it stayed on over
     // fields that had gone, and off and on again was the way back -- to the three defaults.
-    var pausesOpened by rememberSaveable { mutableStateOf(false) }
-    val pausesEnabled = pausesOpened || settings.interTurnPauseMs > 0 || settings.interRoundPauseMs > 0 || settings.interGamePauseMs > 0
+    // Open from the start where a pause is set: it began closed, so only pauses switched on in
+    // this visit were held, and one set earlier and retyped later still closed the section.
+    val anyPause = settings.interTurnPauseMs > 0 || settings.interRoundPauseMs > 0 || settings.interGamePauseMs > 0
+    var pausesOpened by rememberSaveable { mutableStateOf(anyPause) }
+    val pausesEnabled = pausesOpened || anyPause
     SettingsSection(stringResource(R.string.omni_cfg_transitions)) {
         Column {
             BehaviorSwitch(
