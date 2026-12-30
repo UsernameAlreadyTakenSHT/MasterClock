@@ -314,7 +314,7 @@
     <string name="settings_tournament_rules">Turnierregeln</string>
     <string name="settings_fischer_fide">Fischer FIDE (Bonus ab Zug 0)</string>
     <string name="settings_forced_move_counter">Zugzähler verpflichtend</string>
-    <string name="settings_tournament_rules_explain">Das Erste gilt nur für Fischer: Der Bonus kommt vor dem 1. Zug. Das Zweite nur für FIDE Periods: An, endet eine Periode mit Erreichen ihrer Zugzahl; aus, wenn ihre Zeit abläuft.</string>
+    <string name="settings_tournament_rules_explain">Die erste Option gilt nur für Fischer: Der Bonus wird schon vor dem 1. Zug gutgeschrieben. Die zweite gilt nur für FIDE Periods: Ist sie an, endet eine Periode, sobald ihre Zugzahl erreicht ist; ist sie aus, endet sie, wenn ihre Zeit abläuft.</string>
     <string name="settings_interaction">Bedienung</string>
     <string name="settings_confirm_reset">Zurücksetzen bestätigen</string>
     <string name="settings_trigger_on_press">Beim Drücken auslösen (sonst beim Loslassen)</string>
@@ -486,7 +486,7 @@
     <string name="settings_more_board">Brettverbindung</string>
     <string name="settings_more_link_board">Brett verbinden (noch nicht getestet)</string>
     <string name="settings_more_auto_switch">Zug automatisch wechseln</string>
-    <string name="settings_more_game">Partie</string>
+    <string name="settings_more_game">Spiel</string>
     <string name="settings_more_game_data">Spieldaten</string>
     <string name="settings_more_logs">Protokolle und Partieverlauf</string>
     <string name="settings_more_limit_count">Verlauf nach Anzahl begrenzen</string>
