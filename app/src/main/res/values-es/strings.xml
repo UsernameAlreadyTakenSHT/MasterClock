@@ -498,7 +498,7 @@
     <string name="settings_more_board">Conexión con el tablero</string>
     <string name="settings_more_link_board">Vincular un tablero (aún sin probar)</string>
     <string name="settings_more_auto_switch">Cambiar de turno automáticamente</string>
-    <string name="settings_more_game">Partida</string>
+    <string name="settings_more_game">Juego</string>
     <string name="settings_more_game_data">Datos de juego</string>
     <string name="settings_more_logs">Registros e historial de partidas</string>
     <string name="settings_more_limit_count">Limitar el historial por cantidad</string>
@@ -571,9 +571,9 @@
     <string name="stats_modes_played">Modos jugados</string>
 
     <plurals name="omni_cfg_summary_players">
-        <item quantity="one">• %d Jugador</item>
-        <item quantity="many">• %d Jugadores</item>
-        <item quantity="other">• %d Jugadores</item>
+        <item quantity="one">• %d jugador</item>
+        <item quantity="many">• %d jugadores</item>
+        <item quantity="other">• %d jugadores</item>
     </plurals>
 
     <plurals name="omni_cfg_summary_games">
