@@ -974,7 +974,15 @@ fun ControlBar(
                         if (it is PressInteraction.Press) {
                             held[0] = false
                             if (lockedNow) {
-                                hold.animateTo(1f, tween(LOCK_HOLD_MS.toInt(), easing = LinearEasing))
+                                // Counted on the frames' own time, not animated: an animation
+                                // runs at the system's animator scale, and with animations
+                                // removed -- an accessibility setting -- it was over at once,
+                                // so a touch paused a locked game.
+                                val pressedAt = withFrameNanos { it }
+                                while (hold.value < 1f) {
+                                    val heldMs = (withFrameNanos { it } - pressedAt) / 1_000_000f
+                                    hold.snapTo((heldMs / LOCK_HOLD_MS).coerceAtMost(1f))
+                                }
                                 held[0] = true
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 pauseNow()
