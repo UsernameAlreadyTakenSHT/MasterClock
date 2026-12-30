@@ -39,6 +39,8 @@ class LockFlowTest {
             viewModel.startOrSwitch(1)
         }
         rule.waitUntil(TIMEOUT_MS) { !viewModel.uiState.value.isPaused && viewModel.uiState.value.activePlayer != null }
+        // And the screen has drawn it: Back is held by what is composed, not by the state.
+        rule.waitForIdle()
     }
 
     @After
@@ -82,11 +84,15 @@ class LockFlowTest {
 
     @Test
     fun aHoldDoesWhatTheButtonDoes() {
-        button(R.string.timer_arbitre).performTouchInput { longClick() }
-        rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.isArbitreMode }
-        // Once: the click that ends the hold found the bar open, and shut the panel again.
+        // Settings, which pauses the game on its way out, as a touch on an open bar does.
+        button(R.string.timer_settings).performTouchInput { longClick() }
+        rule.waitUntil(TIMEOUT_MS) { viewModel.uiState.value.isPaused }
         rule.waitForIdle()
-        assertTrue(viewModel.uiState.value.isArbitreMode)
+        button(R.string.timer_settings).assertDoesNotExist()
+        // Opened once: the click that ends the hold finds the bar open, and one Back is the clock.
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        button(R.string.timer_settings).assertExists()
     }
 
     @Test

@@ -1000,7 +1000,7 @@ fun ControlBarItem(
     val holdLabel = stringResource(R.string.timer_controls_locked)
     // Whether this press has already acted as a hold. The hold unlocks -- Settings pauses the
     // game -- so the click that follows as the finger lifts would find the button open and act
-    // a second time: the arbiter's panel opened and shut again.
+    // a second time.
     val held = remember { booleanArrayOf(false) }
     if (locked) {
         LaunchedEffect(source) {
