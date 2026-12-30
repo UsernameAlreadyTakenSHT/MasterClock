@@ -1,3 +1,30 @@
+## v0.8.54 — 2026-12-30
+
+The bar between the clocks can be locked while a game runs, the translations were read again in ten languages, and a round of fixes from a second reading of the whole app.
+
+### Added
+
+- **Lock controls during a game** (Complete, Standard): a switch under Settings › Behavior › Tournament Rules, off by default. With it on and a clock running, Presets, Reset, the arbiter's panel, Settings and Back do nothing but say so, and Pause is held three seconds to stop the game, a ring filling around it meanwhile. A paused game is unlocked. Berserk and the faces are left alone.
+
+### Changed
+
+- **Settings › Behavior** (Complete, Standard): the 3 and 4 players buttons are the size a finger needs; every explanation is one text size; **Keep running in the background** no longer carries a paragraph that read as Berserk's.
+- **Translations** (Complete, Standard, Lite, Mini): German, Spanish, French, Italian, Dutch, Polish, Portuguese, Brazilian Portuguese, Turkish and Ukrainian read again: one word for the game played on a board, players in lower case, and the lines that addressed the reader informally.
+- **Credits and changelog**: Checkers in the credits; no FULL badge on builds that never had one.
+- **Dependencies**: Kotlin 2.5.0, KSP 2.3.16. The release workflow's actions: wrapper-validation 6.5.0, setup-java 6.3.0, action-gh-release 3.1.1. GitLab CI builds on `v*` tags only, as GitHub does.
+- **Inside**: the clock's logic is five files where it was one, and what the voice says is a function tested in `core`. Nothing a player sees.
+
+### Fixed
+
+- **Export** (Complete): a settings file or a backup written over a longer one no longer keeps the old file's tail, which made it unreadable on import.
+- **Backup** (Complete): a backup holding another app's settings is refused, where it restored factory settings.
+- **Connected boards** (Complete): a king's step and the reply arriving in one report are no longer read as a castle, which left the clock a press behind.
+- **Notebook** (Complete): a photo brought back by restoring a backup is no longer deleted with the note it was first taken in, nor replaced by a new take.
+- **Voice** (Complete, Standard): "Byoyomi" is not said at the flag when no period is left to enter.
+- **Berserk** (Complete, Standard): a Berserk after Clear history is saved with the game.
+- **Omni** (Complete, Standard, Lite): the pause durations stay on screen while the last one is retyped, in the same visit or a later one.
+- **Table clocks** (Complete, Standard, Lite): a face touched before Play, where only Play starts the game, no longer dates the game nor names who began it.
+
 ## v0.8.53 — 2026-12-28
 
 A game interrupted is offered again at the next launch, British English beside American, and a long list of fixes found by reading the whole app and by a hundred new tests.

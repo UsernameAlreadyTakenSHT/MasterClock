@@ -1,0 +1,5 @@
+- Lock controls during a game: the bar and Back are locked, Pause is held 3 seconds.
+- Behavior: larger 3 and 4 players buttons.
+- Translations read again in ten languages.
+- Fixed: Byoyomi said at the flag, Berserk after Clear history.
+- Fixed: Omni's pause durations stay while one is retyped.

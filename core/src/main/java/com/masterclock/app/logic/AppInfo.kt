@@ -3,7 +3,7 @@ package com.masterclock.app.logic
 // Single source of truth for the version footer shown in Settings (More or Modes page,
 // depending on flavor). Update BUILD_DATE and append to CHANGELOG on every release.
 object AppInfo {
-    const val BUILD_DATE = "2026-12-28"
+    const val BUILD_DATE = "2026-12-30"
 
     /**
      * One release's notes. [notes] are every build's, unless [perFlavor] gives a build its own: the
@@ -49,6 +49,20 @@ object AppInfo {
     private val NOWHERE = emptySet<AppFlavor>()
 
     val CHANGELOG = listOf(
+        ChangelogEntry(
+            version = "0.8.54",
+            date = "2026-12-30",
+            notes = listOf(
+                Note("Lock controls during a game, under Behavior, off by default: with a clock running, Presets, Reset, the arbiter's panel, Settings and Back only say they are locked, and Pause is held three seconds to stop the game.", BEHAVIOUR_TAB),
+                Note("Behavior: the 3 and 4 players buttons are the size a finger needs, and every explanation is one text size.", BEHAVIOUR_TAB),
+                Note("Translations read again in ten languages: one word for the game played on a board, players in lower case.", PHONE),
+                Note("Fixed: \"Byoyomi\" is not said at the flag when no period is left to enter; a Berserk after Clear history is saved with the game.", BEHAVIOUR_TAB),
+                Note("Fixed: Omni's pause durations stay while the last one is retyped; a face touched before Play on a table clock no longer dates the game.", FULL_MODES),
+                Note("Fixed: an export written over a longer file can be imported again; a backup of another app's settings is refused.", COMPLETE_ONLY),
+                Note("Fixed: a king's step and the reply in one report from a board are not read as a castle; a photo restored from a backup is not deleted with another note.", COMPLETE_ONLY),
+                Note("Nothing changes in this build.", E_INK_ONLY),
+            ),
+        ),
         ChangelogEntry(
             version = "0.8.53",
             date = "2026-12-28",

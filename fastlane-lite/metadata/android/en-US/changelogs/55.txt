@@ -1,0 +1,3 @@
+- Translations read again in ten languages.
+- Fixed: Omni's pause durations stay while one is retyped.
+- Fixed: a face touched before Play on a table clock no longer dates the game.
