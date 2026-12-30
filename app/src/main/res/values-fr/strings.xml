@@ -143,7 +143,7 @@
     <string name="toast_backup_too_large">Sauvegarde non enregistrée\u00A0: elle serait trop volumineuse pour être restaurée.</string>
     <string name="toast_export_too_large">Trop de parties pour un fichier de réglages\u00A0: utilisez plutôt la sauvegarde complète.</string>
     <string name="toast_no_voice">Aucune voix de synthèse disponible. Installez-en une dans les réglages de l\'appareil pour entendre les annonces.</string>
-    <string name="toast_low_battery">Batterie à %1$d %%. Cette partie peut durer longtemps : branchez le téléphone.</string>
+    <string name="toast_low_battery">Batterie à %1$d\u00A0%%. Cette partie peut durer longtemps\u00A0: branchez le téléphone.</string>
     <string name="toast_no_app_for_this">Aucune application de cet appareil ne peut faire cela.</string>
     <string name="toast_sound_not_kept">L\'app ne peut pas garder l\'accès à ce fichier\u00A0: il ne jouerait plus après un redémarrage. Choisissez plutôt un son dans le stockage de l\'appareil.</string>
     <string name="qr_confirm_title">Appliquer les réglages scannés\u00A0?</string>
@@ -509,7 +509,7 @@
     <string name="settings_more_board">Connexion à l\'échiquier</string>
     <string name="settings_more_link_board">Relier un échiquier (pas encore testé)</string>
     <string name="settings_more_auto_switch">Changer de tour automatiquement</string>
-    <string name="settings_more_game">Partie</string>
+    <string name="settings_more_game">Jeu</string>
     <string name="settings_more_game_data">Données de jeu</string>
     <string name="settings_more_logs">Journaux et historique des parties</string>
     <string name="settings_more_limit_count">Limiter l\'historique par nombre</string>
@@ -577,14 +577,14 @@
     <string name="stats_median_move">Coup médian</string>
     <string name="stats_slowest_move">Coup le plus lent</string>
     <string name="stats_time_on_clock">Temps à la pendule</string>
-    <string name="stats_time_pressure" formatted="false">Coups joués sous 10 % du temps initial</string>
+    <string name="stats_time_pressure" formatted="false">Coups joués sous 10\u00A0% du temps initial</string>
     <string name="stats_recent_game">Partie la plus récente</string>
     <string name="stats_modes_played">Modes joués</string>
 
     <plurals name="omni_cfg_summary_players">
-        <item quantity="one">• %d Joueur</item>
-        <item quantity="many">• %d Joueurs</item>
-        <item quantity="other">• %d Joueurs</item>
+        <item quantity="one">• %d joueur</item>
+        <item quantity="many">• %d joueurs</item>
+        <item quantity="other">• %d joueurs</item>
     </plurals>
 
     <plurals name="omni_cfg_summary_games">
@@ -631,7 +631,7 @@
     <string name="timer_save_clock">Enregistrer</string>
     <string name="timer_resume">Reprendre</string>
     <string name="timer_restore_message">Tout ce qui s\'est passé depuis sera perdu.</string>
-    <string name="timer_restore_title">Revenir aux pendules gardées ?</string>
+    <string name="timer_restore_title">Revenir aux pendules gardées\u00A0?</string>
     <string name="timer_offer_saved_title">Reprendre la partie interrompue\u00A0?</string>
     <string name="timer_offer_saved_message">L\'application a été fermée pendant une partie. La partie peut aussi être reprise plus tard depuis %1$s, tant qu\'une autre ne la remplace pas.</string>
     <string name="timer_start">Démarrer</string>
