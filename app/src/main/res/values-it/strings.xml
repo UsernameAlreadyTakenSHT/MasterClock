@@ -28,7 +28,7 @@
     <string name="common_optional">Facoltativo</string>
     <!-- "No", and not "Senza" as the French has "Sans": five letters put the six choices of the launch
          countdown on two lines at 360 dp, where German, French, Spanish and Portuguese keep one. -->
-    <string name="common_off">No</string>
+    <string name="common_off">Senza</string>
 
     <!-- Presets -->
     <string name="preset_title">Preset</string>
@@ -492,7 +492,7 @@
     <string name="settings_more_board">Connessione alla scacchiera</string>
     <string name="settings_more_link_board">Collega una scacchiera (non ancora testata)</string>
     <string name="settings_more_auto_switch">Cambia turno automaticamente</string>
-    <string name="settings_more_game">Partita</string>
+    <string name="settings_more_game">Gioco</string>
     <string name="settings_more_game_data">Dati di gioco</string>
     <string name="settings_more_logs">Registri e cronologia delle partite</string>
     <string name="settings_more_limit_count">Limita la cronologia per numero</string>
@@ -565,9 +565,9 @@
     <string name="stats_modes_played">Modalità giocate</string>
 
     <plurals name="omni_cfg_summary_players">
-        <item quantity="one">• %d Giocatore</item>
-        <item quantity="many">• %d Giocatori</item>
-        <item quantity="other">• %d Giocatori</item>
+        <item quantity="one">• %d giocatore</item>
+        <item quantity="many">• %d giocatori</item>
+        <item quantity="other">• %d giocatori</item>
     </plurals>
 
     <plurals name="omni_cfg_summary_games">
