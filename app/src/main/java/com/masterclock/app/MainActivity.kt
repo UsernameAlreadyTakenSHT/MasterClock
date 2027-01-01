@@ -861,7 +861,11 @@ class MainActivity : ComponentActivity() {
                                     pendingFileImport = null
                                     val pkg = pending.pkg
                                     val appContext = context.applicationContext
-                                    val omniModel = ViewModelProvider(this@MainActivity)[OmniTimerViewModel::class.java]
+                                    // Asked for only by a backup that holds an Omni session: asked for
+                                    // at every import, a settings file built the Omni clock, and its
+                                    // sounds with it, for nothing to be given to it.
+                                    val omniToRestore = pkg.omniSettings.takeIf { pending.archive != null }
+                                    val omniModel = omniToRestore?.let { ViewModelProvider(this@MainActivity)[OmniTimerViewModel::class.java] }
                                     // On the ViewModel's scope, which a recreation does not cancel. The
                                     // screen's was: a tablet turned or the theme changed mid-restore
                                     // abandoned it, unannounced, with media already in place and none
@@ -891,9 +895,7 @@ class MainActivity : ComponentActivity() {
                                                 )
                                                 // The Omni ViewModel is activity-scoped like this
                                                 // one, so this is the instance its screens use.
-                                                if (pending.archive != null) pkg.omniSettings?.let { omni ->
-                                                    omniModel.restoreOmniSettings(omni)
-                                                }
+                                                if (omniToRestore != null) omniModel?.restoreOmniSettings(omniToRestore)
                                                 Toast.makeText(appContext, importOkText, Toast.LENGTH_SHORT).show()
                                             }
                                         } catch (e: CancellationException) {
