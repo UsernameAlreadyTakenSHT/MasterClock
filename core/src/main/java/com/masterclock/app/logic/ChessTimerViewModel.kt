@@ -1232,7 +1232,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
                 if (write.discard) gameDao.deleteLog(write.finishedLogId)
 
                 // 1. Cleanup by count (skip if infinite)
-                trimLimitFor(write.limit)?.let { gameDao.trimLogs(it) }
+                trimLimitFor(write.limit)?.let { gameDao.trimLogs(it, keepId = write.finishedLogId) }
 
                 // 2. Cleanup by duration
                 // Rows carry only their start time, so the game just finished is spared by id; see
@@ -1361,6 +1361,9 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         }
 
         logsToImport?.let { logs ->
+            // Read here, on the thread that owns it: the game an import leaves in play, which the
+            // trim below spares as the one at a game's end spares the game just played.
+            val gameInPlayId = currentLog?.id ?: ""
             writerScope.launch {
                 // logsToImport only ever originates from a QR/JSON/ZIP import (see call sites), so each
                 // log's embedded settings are just as untrusted as the top-level `newSettings` above and
@@ -1409,7 +1412,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
                         }
                     }
                 }
-                trimLimitFor(_settings.value.logHistoryLimit)?.let { gameDao.trimLogs(it) }
+                trimLimitFor(_settings.value.logHistoryLimit)?.let { gameDao.trimLogs(it, keepId = gameInPlayId) }
                 _gameHistory.value = loadHistory(_settings.value.logHistoryLimit)
             }
         }

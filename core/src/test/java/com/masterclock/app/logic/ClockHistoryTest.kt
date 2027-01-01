@@ -107,10 +107,10 @@ class ClockHistoryTest {
     private class Shelf {
         val rows = mutableListOf<Row>()
 
-        /** DELETE FROM game_logs WHERE id NOT IN (SELECT id FROM game_logs ORDER BY imported ASC, startTime DESC LIMIT :limit) */
-        private fun trim(limit: Int) {
+        /** DELETE FROM game_logs WHERE id NOT IN (SELECT id FROM game_logs ORDER BY (id = :keepId) DESC, imported ASC, startTime DESC LIMIT :limit) */
+        private fun trim(limit: Int, keepId: String) {
             // SQLite reads a negative LIMIT as none.
-            val kept = rows.sortedWith(compareBy<Row> { it.imported }.thenByDescending { it.startTime }).let { if (limit < 0) it else it.take(limit) }.map { it.id }.toSet()
+            val kept = rows.sortedWith(compareBy<Row> { it.id != keepId }.thenBy { it.imported }.thenByDescending { it.startTime }).let { if (limit < 0) it else it.take(limit) }.map { it.id }.toSet()
             rows.retainAll { it.id in kept }
         }
 
@@ -123,14 +123,14 @@ class ClockHistoryTest {
         fun finish(game: Row, limit: Int, ageLimit: LogDurationLimit, now: Long) {
             rows.removeAll { it.id == game.id }
             rows += game
-            historyTrimLimit(limit)?.let(::trim)
+            historyTrimLimit(limit)?.let { trim(it, keepId = game.id) }
             historyCutoff(now, ageLimit)?.let { deleteOlderThan(it, keepId = game.id) }
         }
 
         /** updateSettings' logsToImport: a game already here stays as it is, and the rest go in. */
         fun import(games: List<Row>, limit: Int) {
             games.take(MAX_IMPORTED_LOGS).forEach { game -> if (rows.none { it.id == game.id }) rows += game.copy(imported = true) }
-            historyTrimLimit(limit)?.let(::trim)
+            historyTrimLimit(limit)?.let { trim(it, keepId = "") }
         }
 
         fun read(limit: Int) = rows.sortedByDescending { it.startTime }.take(historyReadLimit(limit))
@@ -153,10 +153,9 @@ class ClockHistoryTest {
                 now += r.nextLong(1, 3 * day)
                 if (r.nextInt(4) != 0) {
                     // A game played here; now and then one begun long ago, paused, and ended today.
-                    // Never before the game played before it: there is one clock, and a game on it
-                    // ends the one that was there.
-                    val lastBegun = shelf.rows.filter { !it.imported }.maxOfOrNull { it.startTime } ?: 0L
-                    val began = maxOf(lastBegun + 1, if (r.nextInt(6) == 0) now - r.nextLong(2 * day, 400 * day) else now - r.nextLong(1, 3_600_000))
+                    // Begun before games already there, too: a phone's clock is set back, and the
+                    // history ranks by the time a game began.
+                    val began = if (r.nextInt(6) == 0) now - r.nextLong(2 * day, 400 * day) else now - r.nextLong(1, 3_600_000)
                     val game = Row("own-${next++}", began, imported = false)
                     val before = shelf.rows.size
                     shelf.finish(game, limit, ageLimit, now)

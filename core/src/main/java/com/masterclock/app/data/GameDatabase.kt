@@ -25,13 +25,18 @@ interface GameLogDao {
     // Imported games go first, the oldest of them first, and only then the player's own. Trimming
     // by date alone let a friend's hundred newer games, imported under the default limit of 100,
     // delete every game played on this device.
-    @Query("DELETE FROM game_logs WHERE id NOT IN (SELECT id FROM game_logs ORDER BY imported ASC, startTime DESC LIMIT :limit)")
-    suspend fun trimLogs(limit: Int)
+    //
+    // And [keepId] before any of them: the game just played, or the one in play. Rows are ranked by
+    // the time they started, on the device's clock, so with that clock set back -- by hand, or a
+    // phone restarted on a wrong date with no network -- a game started "before" a full history's
+    // hundred was the first to go, deleted as it ended, and so was every game after it.
+    @Query("DELETE FROM game_logs WHERE id NOT IN (SELECT id FROM game_logs ORDER BY (id = :keepId) DESC, imported ASC, startTime DESC LIMIT :limit)")
+    suspend fun trimLogs(limit: Int, keepId: String)
 
     @Transaction
     suspend fun saveLogWithTrim(log: GameLogEntity, limit: Int) {
         insertLog(log)
-        trimLogs(limit)
+        trimLogs(limit, keepId = log.id)
     }
 
     @Query("DELETE FROM game_logs")
