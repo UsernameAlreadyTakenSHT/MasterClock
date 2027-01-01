@@ -23,8 +23,12 @@ class BoardProtocolTest {
     fun `raw capture accepts any service and any notifying characteristic`() {
         // Both null is what makes the manager subscribe to everything that notifies, which is the
         // whole point of the fallback: it is how an unknown board gets reverse-engineered.
-        assertNull(RawCaptureProtocol.ble?.serviceUuid)
-        assertNull(RawCaptureProtocol.ble?.notifyCharacteristicUuid)
+        // And an addressing there is: with none the two below are null just the same, and a protocol
+        // with none is one that does not speak Bluetooth LE at all.
+        val ble = RawCaptureProtocol.ble
+        assertNotNull(ble)
+        assertNull(ble?.serviceUuid)
+        assertNull(ble?.notifyCharacteristicUuid)
     }
 
     @Test
