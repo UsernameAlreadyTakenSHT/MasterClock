@@ -154,6 +154,7 @@ class PressLogTest {
                     is SimAction.Press -> {
                         val mode = sim.settings.playerSettings(action.player).mode
                         if (pressStartsNoGame(mode, sim.settings.isOneForAll)) assertEquals("$where: a face that starts nothing writes nothing", logBefore, log)
+                        // A press settles nothing here, so every MOVE in it is its own.
                         assertTrue("$where: one move or one first press at most, and $types", types.count { it == "MOVE" || it == "INITIAL_PRESS" } <= 1)
                         if ("INITIAL_PRESS" in types) {
                             assertNull("$where: a first press, with somebody already on the move", before.activePlayer)
@@ -171,7 +172,7 @@ class PressLogTest {
                         if (passed) assertTrue("$where: the turn passed and no MOVE, $types", "MOVE" in types)
                     }
                     is SimAction.Resume -> assertTrue("$where: Play writes no move, $types", types.none { it == "MOVE" || it == "INITIAL_PRESS" })
-                    else -> assertEquals("$where: only a press and Play write here", logBefore, log)
+                    else -> assertTrue("$where: no first press but by a press, $types", "INITIAL_PRESS" !in types)
                 }
             }
         }

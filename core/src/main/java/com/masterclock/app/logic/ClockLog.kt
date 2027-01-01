@@ -1,9 +1,10 @@
 package com.masterclock.app.logic
 
 /*
- * What a game writes in its log, as a press makes it: which press opens the log, with what, and the
- * event each press leaves. The view model holds the log and sends it to the history; what goes in it
- * is decided here, where a unit test can ask.
+ * What a game writes in its log: which press opens it and with what, the event each press leaves,
+ * and what a tick leaves by itself -- a flag, a period gone, a phase, the moves the clock passes on
+ * its own. The view model holds the log and sends it to the history; what goes in it is decided
+ * here, where a unit test can ask.
  */
 
 /**
@@ -89,3 +90,76 @@ internal fun penaltyHeardFrom(before: PlayerState, after: PlayerState): PlayerSt
     val tookSomething = after.currentPeriodIndex > from.currentPeriodIndex || byoyomiPeriodLost(from, after) || (after.isOutOfTime && !from.isOutOfTime)
     return from.takeIf { tookSomething }
 }
+
+/**
+ * What one player's clock changing from [before] to [after] writes, for a tick, a move or a penalty:
+ * a flag, a period gone, or nothing.
+ *
+ * Out of moves is not out of time: the last move allowed went down as "FLAG Time Up", on a player
+ * who had lost nothing, and is a LIMIT. And a flag is nobody's when it is the table's clock that ran
+ * out; it went down as "P1 FLAG". Once out of time there is nothing more to write: the overrun
+ * under NEGATIVE and REVERSE is not a second flag.
+ *
+ * A FIDE period that ran out on its time -- the move count ends one in a press, never here: the
+ * screen marked it PERIOD FLAG and nothing else did, no trace in the log of a flag an arbiter may
+ * need to know fell. And a Japanese byoyomi period run out, the clock starting the next: it changed
+ * with no trace, and the player learned of it only by the clock jumping back.
+ */
+internal fun clockChangeEvent(before: PlayerState, after: PlayerState, settings: ChessClockSettings, playerIndex: Int): GameEvent? {
+    val mode = settings.playerSettings(playerIndex).mode
+    return when {
+        after.isOutOfTime && !before.isOutOfTime ->
+            if (mode == TimerMode.MOVE_COUNTS_DOWN) GameEvent(eventType = "LIMIT", playerIndex = playerIndex, detail = "Moves done")
+            else GameEvent(eventType = "FLAG", playerIndex = playerIndex.takeUnless { mode == TimerMode.CHRONO_COUNTDOWN }, detail = "Time Up")
+        after.isOutOfTime -> null
+        after.currentPeriodIndex > before.currentPeriodIndex ->
+            GameEvent(eventType = "PERIOD", playerIndex = playerIndex, detail = "Period ${before.currentPeriodIndex + 1} ran out")
+        byoyomiPeriodLost(before, after) ->
+            GameEvent(eventType = "PERIOD", playerIndex = playerIndex, detail = "Byoyomi period lost, ${after.byoyomiPeriodsRemaining} left")
+        else -> null
+    }
+}
+
+/**
+ * What a PHASES game going from [before] to [afterState] writes (player 1's state, which carries the
+ * phase): every change of stage is a PHASE event. A game that never flagged logged nothing but its
+ * start, pauses and reset, so it was taken for a game that went nowhere and deleted: an hour of
+ * looping phases left no trace in the history.
+ *
+ * The last phase run out is the end of the game, not a flag: it was logged FLAG "Time Up", so the
+ * export read "P1: FLAG Time Up" for a game nobody lost. A phase that does flag is logged as any
+ * flag is.
+ */
+internal fun phaseEvent(before: PlayerState, afterState: ChessClockState, settings: ChessClockSettings): GameEvent? {
+    val after = afterState.players.firstOrNull() ?: return null
+    fun phase(detail: String) = GameEvent(eventType = "PHASE", playerIndex = 1, detail = detail)
+    return when {
+        after.isOutOfTime -> when {
+            before.isOutOfTime -> null
+            afterState.phasesFinished -> phase("Finished")
+            else -> clockChangeEvent(before, after, settings, 1)
+        }
+        after.isPhaseAwaitingTap -> if (before.isPhaseAwaitingTap) null else phase("Phase ${after.currentPhaseIndex + 1} over")
+        after.isInInterPhasePause -> if (before.isInInterPhasePause) null else phase("Pause")
+        else -> phase("Phase ${after.currentPhaseIndex + 1}")
+    }
+}
+
+/**
+ * The moves a coupled clock made by itself on one tick: in Gong the players whose move phase ended,
+ * with the time each move took, and in Shared (Auto) the player whose move the clock has just ended,
+ * who spent the whole of the move time. No time left is written: the clock is the table's.
+ */
+internal fun coupledMoveEvents(coupled: CoupledTick, settings: ChessClockSettings): List<GameEvent> {
+    fun move(mover: Int, spent: Long) =
+        GameEvent(eventType = "MOVE", playerIndex = mover, timeRemainingMs = null, moveCount = coupled.state.players[mover - 1].moveCount, timeSpentMs = spent)
+    return coupled.gongMoves.map { (mover, spent) -> move(mover, spent) } +
+        listOfNotNull(coupled.handedOverBy?.let { move(it, settings.playerSettings(it).moveTimeMs) })
+}
+
+/** Everything one tick writes, in the order it is written: the clock on the move, the phase, the moves passed. */
+internal fun tickEvents(tick: ClockTick, settings: ChessClockSettings): List<GameEvent> =
+    listOfNotNull(
+        tick.cue?.let { clockChangeEvent(it.before, it.after, settings, it.playerIndex) },
+        tick.phaseChangedFrom?.let { phaseEvent(it, tick.state, settings) },
+    ) + (tick.coupled?.let { coupledMoveEvents(it, settings) } ?: emptyList())

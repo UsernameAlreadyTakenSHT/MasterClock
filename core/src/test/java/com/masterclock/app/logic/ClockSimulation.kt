@@ -10,7 +10,7 @@ import kotlin.random.Random
  * orchestration is written again here, and every piece of clock arithmetic is the app's:
  * [computePostMoveState], [phaseTap], [arbiterAdjustTime], [arbiterAdjustMoveCount] and
  * [initialClockState]. Sounds and the autosave are left out; nothing in them changes a clock. Of the
- * log, what a press and Play write is kept, through the functions the ViewModel writes it with.
+ * log, what a press, Play and a tick write is kept, through the functions the ViewModel writes it with.
  *
  * Time here is a number: [moveElapsedMs] is what the ViewModel measures with elapsedRealtime
  * between a move's start and its press, less the time spent paused.
@@ -22,11 +22,16 @@ internal class ClockSim(val settings: ChessClockSettings) {
         private set
 
     /**
-     * The game's log as the presses and Play write it, opened and added to where the ViewModel
-     * does. What a tick writes in it -- a flag, a period -- is not played here.
+     * The game's log as the presses, Play and the ticks write it, opened and added to where the
+     * ViewModel does, and a penalty's flag or period with them. The arbiter's own ARBITER line, a
+     * pause and a reset are not played here.
      */
     var log: GameLog? = null
         private set
+
+    private fun write(event: GameEvent?) {
+        if (event != null) log = log?.withEvent(event)
+    }
 
     private fun openLogIfNone(startedBy: Int) {
         if (log == null) log = openedGameLog(settings, emptyList(), startedBy, state.players)
@@ -53,6 +58,7 @@ internal class ClockSim(val settings: ChessClockSettings) {
         while (true) {
             val step = if (steps++ < 500) catchUpStepMs(state, left, settings) else left
             val result = tickClock(state, step, settings)
+            tickEvents(result, settings).forEach(::write)
             // The step a flag fell in is the one kept, as the ViewModel sounds each step's cue as
             // it comes: the steps after it, under NEGATIVE and REVERSE, have a flag already down.
             val fell = lastTick?.cue?.let { !it.before.isOutOfTime && it.after.isOutOfTime } == true
@@ -73,7 +79,7 @@ internal class ClockSim(val settings: ChessClockSettings) {
         if (s.mode == TimerMode.PHASES) {
             if (state.players[0].isOutOfTime) return
             if (state.isPaused) { resume(); return }
-            phaseTap(state, state.players[0], settings)?.let { state = it }
+            phaseTap(state, state.players[0], settings)?.let { write(phaseEvent(state.players[0], it, settings)); state = it }
             return
         }
         if (isGameOver(state, fb, players)) return
@@ -94,6 +100,7 @@ internal class ClockSim(val settings: ChessClockSettings) {
         state = computePostMoveState(state, playerIndex, moveElapsedMs, settings, s)
         val after = state.players[playerIndex - 1]
         if (!before.isOutOfTime && after.isOutOfTime) {
+            write(clockChangeEvent(before, after, settings, playerIndex))
             if (state.firstToFlag == null) state = state.copy(firstToFlag = playerIndex)
             if (isGameOver(state, fb, players)) { state = state.copy(isPaused = true); return }
         }
@@ -124,7 +131,10 @@ internal class ClockSim(val settings: ChessClockSettings) {
     /** The arbiter's ±time; the panel opens only on a paused clock. */
     fun arbiterTime(playerIndex: Int, amountMs: Long) {
         pause()
+        val before = state.players.getOrNull(playerIndex - 1)
         state = arbiterAdjustTime(state, playerIndex, amountMs, settings)
+        val after = state.players.getOrNull(playerIndex - 1)
+        if (before != null && after != null) penaltyHeardFrom(before, after)?.let { write(clockChangeEvent(it, after, settings, playerIndex)) }
     }
 
     /** The arbiter's ±1 move, offered for FIDE periods ended by moves. */

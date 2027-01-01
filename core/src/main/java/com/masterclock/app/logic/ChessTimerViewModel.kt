@@ -869,23 +869,17 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
                 val result = tickClock(current, step, settings)
                 // Read before handleAudio moves lastBeepSecond on.
                 sounds += tickSounds(result, settings, lastBeepSecond)
+                // What the tick writes is tickEvents' to say, all of it; the calls below are left
+                // the countdown's place and the voice.
+                tickEvents(result, settings).forEach(::addEvent)
                 result.cue?.let { cue ->
-                    handleAudio(cue.before, cue.after, settings, cue.playerIndex, sound = false)
+                    handleAudio(cue.before, cue.after, settings, cue.playerIndex, sound = false, log = false)
                     handleVoice(cue.before, cue.after, settings, cue.playerIndex, cue.timeLeft)
                 }
-                result.phaseChangedFrom?.let { onPhaseTransition(it, result.state, sound = false) }
-                result.coupled?.let { coupled ->
-                    for ((mover, spent) in coupled.gongMoves) {
-                        addEvent(GameEvent(eventType = "MOVE", playerIndex = mover, timeRemainingMs = null, moveCount = coupled.state.players[mover - 1].moveCount, timeSpentMs = spent))
-                        moveStartTime = now
-                    }
-                    coupled.handedOverBy?.let { mover ->
-                        // Nothing spoken, and its beep is tickSounds': the turn passing is the ordinary
-                        // course of this mode.
-                        addEvent(GameEvent(eventType = "MOVE", playerIndex = mover, timeRemainingMs = null, moveCount = coupled.state.players[mover - 1].moveCount, timeSpentMs = settings.playerSettings(mover).moveTimeMs))
-                        moveStartTime = now
-                    }
-                }
+                result.phaseChangedFrom?.let { onPhaseTransition(it, result.state, sound = false, log = false) }
+                // A move the clock passed by itself starts the next one's time. Nothing spoken, and
+                // its beep is tickSounds': the turn passing is the ordinary course of these modes.
+                result.coupled?.let { coupled -> if (coupled.gongMoves.isNotEmpty() || coupled.handedOverBy != null) moveStartTime = now }
                 current = result.state
                 left -= step
                 if (left <= 0 || current.isPaused || clockIsOver(current, settings)) break
@@ -940,36 +934,20 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         clearSavedClock()
     }
 
-    /** The log and the countdown's place for a clock changing; and its sound, unless [sound] is false because tickSounds has it. */
-    private fun handleAudio(oldState: PlayerState, newState: PlayerState, settings: ChessClockSettings, playerIdx: Int, sound: Boolean = true) {
+    /**
+     * The log and the countdown's place for a clock changing; and its sound, unless [sound] is false
+     * because tickSounds has it. What is logged is [clockChangeEvent]'s to say, and is not logged
+     * here where [log] is false because tickEvents has it.
+     */
+    private fun handleAudio(oldState: PlayerState, newState: PlayerState, settings: ChessClockSettings, playerIdx: Int, sound: Boolean = true, log: Boolean = true) {
         if (sound) play(cueSound(oldState, newState, settings, getPlayerSettings(playerIdx).mode, lastBeepSecond))
-        if (newState.isOutOfTime && !oldState.isOutOfTime) {
-            // Nobody's, when it is the table's clock that ran out; it went down as "P1 FLAG".
-            // Out of moves is not out of time: the last move allowed went down as "FLAG Time Up",
-            // on a player who had lost nothing.
-            if (settings.playerSettings(playerIdx).mode == TimerMode.MOVE_COUNTS_DOWN) {
-                addEvent(GameEvent(eventType = "LIMIT", playerIndex = playerIdx, detail = "Moves done"))
-                return
-            }
-            val flagged = playerIdx.takeUnless { settings.playerSettings(it).mode == TimerMode.CHRONO_COUNTDOWN }
-            addEvent(GameEvent(eventType = "FLAG", playerIndex = flagged, detail = "Time Up"))
-            return
-        }
-        // The overrun under NEGATIVE and REVERSE: nothing more to log, and nothing to count down.
+        if (log) clockChangeEvent(oldState, newState, settings, playerIdx)?.let(::addEvent)
+        // A flag, or the overrun under NEGATIVE and REVERSE after it: nothing to count down.
         if (newState.isOutOfTime) return
 
-        // A FIDE period that ran out on its time -- the move count ends one in a press, never here.
-        // The screen marked it PERIOD FLAG and nothing else did: no trace in the log of a flag an
-        // arbiter may need to know fell. Its beep is cueSound's.
-        if (newState.currentPeriodIndex > oldState.currentPeriodIndex) {
-            addEvent(GameEvent(eventType = "PERIOD", playerIndex = playerIdx, detail = "Period ${oldState.currentPeriodIndex + 1} ran out"))
-            lastBeepSecond = -1
-            return
-        }
-        // A Japanese byoyomi period run out, the clock starting the next: it changed in silence,
-        // with no trace in the log, and the player learned of it only by the clock jumping back.
-        if (byoyomiPeriodLost(oldState, newState)) {
-            addEvent(GameEvent(eventType = "PERIOD", playerIndex = playerIdx, detail = "Byoyomi period lost, ${newState.byoyomiPeriodsRemaining} left"))
+        // A FIDE period that ran out on its time, or a Japanese byoyomi period: the countdown
+        // starts afresh in the next. Its beep is cueSound's.
+        if (newState.currentPeriodIndex > oldState.currentPeriodIndex || byoyomiPeriodLost(oldState, newState)) {
             lastBeepSecond = -1
             return
         }
@@ -1015,34 +993,25 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
      * The countdown beeps start afresh with each phase: the last second beeped in one phase could
      * otherwise be taken for the same second of the next and stay silent.
      */
-    private fun onPhaseTransition(before: PlayerState, afterState: ChessClockState, sound: Boolean = true) {
+    private fun onPhaseTransition(before: PlayerState, afterState: ChessClockState, sound: Boolean = true, log: Boolean = true) {
         val settings = _settings.value
         val after = afterState.players[0]
         lastBeepSecond = -1
         if (sound) phaseTransitionSounds(before, afterState, settings).forEach(::play)
+        // What is logged is phaseEvent's to say; not here where tickEvents has it.
+        if (log) phaseEvent(before, afterState, settings)?.let(::addEvent)
         when {
             after.isOutOfTime -> if (!before.isOutOfTime) {
+                // The last phase run out is the end of the game, not a flag, and is said so.
                 if (afterState.phasesFinished) {
-                    // The last phase run out is the end of the game, not a flag: it went through
-                    // handleAudio and was logged FLAG "Time Up", so the export read "P1: FLAG Time
-                    // Up" for a game nobody lost.
-                    addEvent(GameEvent(eventType = "PHASE", playerIndex = 1, detail = "Finished"))
                     if (settings.voiceAnnouncementsEnabled) voiceManager.speak(CoreR.string.voice_finished, settings.voiceVolume)
                 } else {
-                    handleAudio(before, after, settings, 1, sound = false)
+                    handleAudio(before, after, settings, 1, sound = false, log = false)
                     handleVoice(before, after, settings, 1)
                 }
             }
-            after.isPhaseAwaitingTap -> if (!before.isPhaseAwaitingTap) {
-                addEvent(GameEvent(eventType = "PHASE", playerIndex = 1, detail = "Phase ${after.currentPhaseIndex + 1} over"))
-            }
-            after.isInInterPhasePause -> if (!before.isInInterPhasePause) {
-                addEvent(GameEvent(eventType = "PHASE", playerIndex = 1, detail = "Pause"))
-            }
-            else -> {
-                addEvent(GameEvent(eventType = "PHASE", playerIndex = 1, detail = "Phase ${after.currentPhaseIndex + 1}"))
-                speakPhase(after.currentPhaseIndex, settings)
-            }
+            after.isPhaseAwaitingTap || after.isInInterPhasePause -> Unit
+            else -> speakPhase(after.currentPhaseIndex, settings)
         }
     }
 
