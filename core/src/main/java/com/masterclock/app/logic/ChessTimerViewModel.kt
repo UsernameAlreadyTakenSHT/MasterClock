@@ -767,7 +767,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         // of, so there the first tick saved at once.
         if (newGame) {
             resumeGeneration++
-            lastAutoSaveTime = lastTickTime - (SAFETY_SAVE_EVERY_MS - NEW_GAME_FIRST_SAVE_MS)
+            lastAutoSaveTime = lastSaveAtForNewGame(lastTickTime)
         }
         if (FlavorConfig.savesGameInPlay() && !newGame) {
             lastAutoSaveTime = lastTickTime
@@ -901,7 +901,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         // far the clock went on, so the interval is no longer what a crash costs; see AliveMark.
         // Not where nothing can bring a save back: the E-Ink build wrote one every fifteen seconds
         // all the same. Mini did too, and was then cut off with it; it takes its save up at launch.
-        if (FlavorConfig.savesGameInPlay() && now - lastAutoSaveTime >= SAFETY_SAVE_EVERY_MS) {
+        if (FlavorConfig.savesGameInPlay() && safetySaveIsDue(now, lastAutoSaveTime)) {
             lastAutoSaveTime = now
             saveClockForLater()
         }
@@ -1621,8 +1621,10 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
      */
     private fun saveCorrection() {
         val state = _uiState.value
-        if (!FlavorConfig.hasArbitre() || state.activePlayer == null) return
-        if (isGameOver(state, _settings.value.flagBehavior, _settings.value.numberOfPlayers)) {
+        if (!FlavorConfig.hasArbitre()) return
+        val what = saveAfterCorrection(state, _settings.value)
+        if (what == CorrectionSave.NOTHING) return
+        if (what == CorrectionSave.CLEAR) {
             // What the arbiter kept stays: a penalty given to the wrong player that flagged them is
             // the very thing Save is pressed against.
             val kept = keptClocks
@@ -1680,18 +1682,22 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
      * clock looked like at the moment the save was due, not whenever the encode happens to run.
      */
     fun saveClockForLater() {
-        // Without the notebook, which resuming no longer takes from here; see restoreSavedTimeControl.
-        val settingsSnapshot = settings.value.copy(notebookNotes = emptyList())
-        // Up to the pause, if paused: the Save button is pressed on a paused clock.
-        val moveElapsed = if (uiState.value.activePlayer != null) ((pausedAt ?: SystemClock.elapsedRealtime()) - moveStartTime).coerceAtLeast(0) else 0L
+        // What it holds is clockSnapshot's to say. Up to the pause, if paused: the Save button is
+        // pressed on a paused clock.
         val savedAtElapsed = SystemClock.elapsedRealtime()
-        val stateSnapshot = uiState.value.toProxy().copy(gameLogId = currentLog?.id, moveElapsedMs = moveElapsed, savedAtElapsedMs = savedAtElapsed, logEventCount = currentLog?.events?.size)
+        val snapshot = clockSnapshot(
+            settings.value, uiState.value, currentLog,
+            moveElapsedMs = moveElapsedToSave(uiState.value.activePlayer != null, moveStartTime, pausedAt, savedAtElapsed),
+            savedAtElapsedMs = savedAtElapsed,
+        )
+        val settingsSnapshot = snapshot.settings
+        val stateSnapshot = snapshot.state
         // Now, with the clock: resuming keeps the moves logged up to this time. Taken when the
         // encode finished, a move played meanwhile stayed in the log and was played again.
         val savedAt = System.currentTimeMillis()
         // A running clock is marked alive from here on, against this save; a paused one has nothing
         // to run on to.
-        aliveSaveId = if (stateSnapshot.isPaused || stateSnapshot.activePlayer == null) 0L else savedAt
+        aliveSaveId = aliveSaveIdOf(stateSnapshot, savedAt)
 
         val generation = savedClockGeneration
         // Written in the order taken: each encodes on its own thread and was sent as it finished, so
@@ -1719,7 +1725,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     fun keepClocks() {
         val state = _uiState.value
         if (state.activePlayer == null) return
-        val moveElapsed = ((pausedAt ?: SystemClock.elapsedRealtime()) - moveStartTime).coerceAtLeast(0)
+        val moveElapsed = moveElapsedToSave(true, moveStartTime, pausedAt, SystemClock.elapsedRealtime())
         keptClocks = KeptClocks(state, moveElapsed, currentLog?.id, System.currentTimeMillis(), currentLog?.events?.size ?: 0)
         _hasKeptClocks.value = true
         // And the save a closed app comes back to, as it stood: Save has always written it.

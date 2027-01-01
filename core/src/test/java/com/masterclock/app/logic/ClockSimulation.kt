@@ -9,11 +9,13 @@ import kotlin.random.Random
  * does; press() follows its startOrSwitch, and resume() its resume. Only that
  * orchestration is written again here, and every piece of clock arithmetic is the app's:
  * [computePostMoveState], [phaseTap], [arbiterAdjustTime], [arbiterAdjustMoveCount] and
- * [initialClockState]. Sounds and the autosave are left out; nothing in them changes a clock. Of the
- * log, what a press, Play and a tick write is kept, through the functions the ViewModel writes it with.
+ * [initialClockState]. Sounds are left out; nothing in them changes a clock. Of the log, what a
+ * press, Play and a tick write is kept, through the functions the ViewModel writes it with; and the
+ * save is taken and cleared where the ViewModel takes and clears it, see [saved].
  *
  * Time here is a number: [moveElapsedMs] is what the ViewModel measures with elapsedRealtime
- * between a move's start and its press, less the time spent paused.
+ * between a move's start and its press, less the time spent paused, and [now] is elapsedRealtime
+ * itself, which only [tick] moves.
  */
 internal class ClockSim(val settings: ChessClockSettings) {
     var state: ChessClockState = initialClockState(settings, RANDOM_ROLL)
@@ -37,6 +39,33 @@ internal class ClockSim(val settings: ChessClockSettings) {
         if (log == null) log = openedGameLog(settings, emptyList(), startedBy, state.players)
     }
 
+    /** A save as it stands on the disk: what it holds, when it was taken, and the alive mark's id for it. */
+    class Save(val snapshot: ClockSnapshot, val at: Long, val aliveId: Long)
+
+    var now = 0L
+        private set
+
+    /**
+     * The save a closed app would come back to, or null. Taken where the ViewModel calls
+     * saveClockForLater -- a clock started, unless it is a new game's first; every ten seconds of
+     * a tick; a pause; a phase's tap; a correction -- and cleared where it calls clearSavedClock.
+     * Reset, Berserk and the arbiter's own Save are not played here.
+     */
+    var saved: Save? = null
+        private set
+    var lastSaveAt = 0L
+        private set
+    /** When the game's first clock was started, before which nothing is saved for two seconds. */
+    var newGameAt: Long? = null
+        private set
+
+    private fun save() {
+        lastSaveAt = now
+        val snapshot = clockSnapshot(settings, state, log, if (state.activePlayer != null) moveElapsedMs else 0L, now)
+        // An id that is never 0, which is "no save": the ViewModel's is the wall clock.
+        saved = Save(snapshot, now, aliveSaveIdOf(snapshot.state, now + 1))
+    }
+
     /** What the last tick handed over, for the rules about what a clock says. */
     var lastTick: ClockTick? = null
         private set
@@ -49,6 +78,7 @@ internal class ClockSim(val settings: ChessClockSettings) {
 
     fun tick(delta: Long) {
         lastTick = null
+        now += delta
         if (!running) return
         moveElapsedMs += delta
         // In steps, as the ViewModel's tick takes it: see catchUpStepMs. One tickClock for the whole
@@ -68,8 +98,12 @@ internal class ClockSim(val settings: ChessClockSettings) {
             left -= step
             if (left <= 0 || state.isPaused || clockIsOver(state, settings)) break
         }
+        if (safetySaveIsDue(now, lastSaveAt)) save()
         // stopIfGameOver
-        if (state.activePlayer != null && (phasesOver || isGameOver(state, fb, players))) state = state.copy(isPaused = true)
+        if (state.activePlayer != null && (phasesOver || isGameOver(state, fb, players))) {
+            state = state.copy(isPaused = true)
+            saved = null
+        }
     }
 
     fun press(playerIndex: Int) {
@@ -79,7 +113,7 @@ internal class ClockSim(val settings: ChessClockSettings) {
         if (s.mode == TimerMode.PHASES) {
             if (state.players[0].isOutOfTime) return
             if (state.isPaused) { resume(); return }
-            phaseTap(state, state.players[0], settings)?.let { write(phaseEvent(state.players[0], it, settings)); state = it }
+            phaseTap(state, state.players[0], settings)?.let { write(phaseEvent(state.players[0], it, settings)); state = it; save() }
             return
         }
         if (isGameOver(state, fb, players)) return
@@ -91,7 +125,7 @@ internal class ClockSim(val settings: ChessClockSettings) {
         val next = nextPlayerInTurn(playerIndex, state.players, players, fb)
         if (active == null) {
             moveElapsedMs = 0
-            startClock(next)
+            startClock(next, newGame = true)
             log = log?.withEvent(initialPressEvent(pressedBy = playerIndex, started = next))
             return
         }
@@ -102,14 +136,25 @@ internal class ClockSim(val settings: ChessClockSettings) {
         if (!before.isOutOfTime && after.isOutOfTime) {
             write(clockChangeEvent(before, after, settings, playerIndex))
             if (state.firstToFlag == null) state = state.copy(firstToFlag = playerIndex)
-            if (isGameOver(state, fb, players)) { state = state.copy(isPaused = true); return }
+            if (isGameOver(state, fb, players)) { state = state.copy(isPaused = true); saved = null; return }
         }
         moveElapsedMs = 0
         startClock(next)
     }
 
     fun pause() {
-        if (state.activePlayer != null) state = state.copy(isPaused = true)
+        if (state.activePlayer == null || state.isPaused) return
+        state = state.copy(isPaused = true)
+        save()
+    }
+
+    /** saveCorrection: what the arbiter changed is saved at once, or the save cleared with the game. */
+    private fun saveCorrection() {
+        when (saveAfterCorrection(state, settings)) {
+            CorrectionSave.SAVE -> save()
+            CorrectionSave.CLEAR -> saved = null
+            CorrectionSave.NOTHING -> Unit
+        }
     }
 
     fun resume() {
@@ -125,16 +170,20 @@ internal class ClockSim(val settings: ChessClockSettings) {
         val mode = settings.playerSettings(active).mode
         if (flagsEndGame(state.players, fb, players)) return
         val wholeTable = mode == TimerMode.MOVE_TIMER_SHARED || (mode.name.startsWith("CHRONO") && settings.isOneForAll)
-        startClock(active, armDelay = fresh && !wholeTable && mode != TimerMode.PHASES)
+        startClock(active, armDelay = fresh && !wholeTable && mode != TimerMode.PHASES, newGame = fresh)
     }
 
     /** The arbiter's ±time; the panel opens only on a paused clock. */
     fun arbiterTime(playerIndex: Int, amountMs: Long) {
         pause()
         val before = state.players.getOrNull(playerIndex - 1)
+        val stateBefore = state
         state = arbiterAdjustTime(state, playerIndex, amountMs, settings)
+        // One that changed nothing is not one, and leaves no line and no save; see adjustTime.
+        if (state == stateBefore) return
         val after = state.players.getOrNull(playerIndex - 1)
         if (before != null && after != null) penaltyHeardFrom(before, after)?.let { write(clockChangeEvent(it, after, settings, playerIndex)) }
+        saveCorrection()
     }
 
     /** The arbiter's ±1 move, offered for FIDE periods ended by moves. */
@@ -142,9 +191,10 @@ internal class ClockSim(val settings: ChessClockSettings) {
         if (settings.playerSettings(playerIndex).mode != TimerMode.FIDE_PERIODS || !settings.forcedMoveCounter) return
         pause()
         state = arbiterAdjustMoveCount(state, playerIndex, delta, settings)
+        saveCorrection()
     }
 
-    private fun startClock(playerIndex: Int, armDelay: Boolean = true) {
+    private fun startClock(playerIndex: Int, armDelay: Boolean = true, newGame: Boolean = false) {
         val s = settings.playerSettings(playerIndex)
         state = state.copy(
             activePlayer = playerIndex,
@@ -153,6 +203,8 @@ internal class ClockSim(val settings: ChessClockSettings) {
                 if (armDelay && idx + 1 == playerIndex && turnStartsWithDelay(s.mode, p, fb)) p.copy(delayRemainingMs = s.incrementMs) else p
             },
         )
+        // Not a new game's first press: the game interrupted before it is still on offer.
+        if (newGame) { newGameAt = now; lastSaveAt = lastSaveAtForNewGame(now) } else save()
     }
 
     companion object {
