@@ -77,12 +77,19 @@ class ResumedClockTest {
     }
 
     @Test
-    fun `a table's clock running out is one flag, the player on the move's`() {
+    fun `a table's clock running out is one flag, and nobody's, as play writes it`() {
         val chrono = ChessClockSettings(main = PlayerSettings(mode = TimerMode.CHRONO_COUNTDOWN, initialTimeMs = 60_000), flagBehavior = FlagBehavior.FREEZE)
         val saved = initialClockState(chrono, ClockSim.RANDOM_ROLL).copy(activePlayer = 2, isPaused = false, globalTimeMs = 1_000)
         val back = resumedClock(saved.toProxy(), savedAt = 500, ranOnMs = 5_000, chrono, log = null)
         assertTrue(back.state.players.all { it.isOutOfTime })
-        assertEquals(listOf(2), back.flagsToLog)
+        assertEquals(listOf<Int?>(null), back.flagsToLog)
+        // Already in the log from the tick that saw it: not a second time.
+        val logged = GameLog(settings = chrono, events = listOf(GameEvent(timestamp = 900, eventType = "FLAG", playerIndex = null, detail = "Time Up")))
+        assertTrue(resumedClock(saved.toProxy(), savedAt = 500, ranOnMs = 5_000, chrono, logged).flagsToLog.isEmpty())
+        // And the log reads as the same game played through: the event play's own rule writes.
+        val before = saved.players[1]
+        val inPlay = clockChangeEvent(before, before.copy(isOutOfTime = true), chrono, 2)!!
+        assertEquals(inPlay.playerIndex, back.flagsToLog.single())
     }
 
     @Test
@@ -144,10 +151,9 @@ class ResumedClockTest {
                     assertSameClock("$where: run on through the tick", sim.state, foretold.clock.state, s)
                     assertEquals("$where: over", clockIsOver(sim.state, s), foretold.clock.isOver)
                     val fell = (sim.log?.events ?: emptyList()).drop(logBefore?.events?.size ?: 0)
-                        // A countdown for the table is nobody's flag where play writes it, and the
-                        // player on the move's where the way back does: one flag either way.
-                        .filter { it.eventType == "FLAG" }.map { it.playerIndex ?: sim.state.activePlayer }
-                    assertEquals("$where: the flags play wrote and the ones the way back found", fell.filter { it == sim.state.activePlayer }, foretold.clock.flagsToLog)
+                        // Named alike: a countdown for the table is nobody's flag either way.
+                        .filter { it.eventType == "FLAG" }.map { it.playerIndex }
+                    assertEquals("$where: the flags play wrote and the ones the way back found", fell.filter { it == null || it == sim.state.activePlayer }, foretold.clock.flagsToLog)
                     flagsFound += foretold.clock.flagsToLog.size
                     if (foretold.clock.isOver) over++
                 }

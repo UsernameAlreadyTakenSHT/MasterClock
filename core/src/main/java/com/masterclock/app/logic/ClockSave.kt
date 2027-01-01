@@ -87,8 +87,11 @@ internal class ResumedClock(
     val state: ChessClockState,
     /** How far into its move the player on the move is. */
     val moveElapsedMs: Long,
-    /** The players whose flag fell while the clock ran on and is not in the log yet. */
-    val flagsToLog: List<Int>,
+    /**
+     * The flags that fell while the clock ran on and are not in the log yet, each by the player the
+     * log names for it: nobody for a table's countdown, as [clockChangeEvent] writes it in play.
+     */
+    val flagsToLog: List<Int?>,
     /** The roll Reset replays, for RANDOM and HIDDEN: the resumed game's own. */
     val randomRoll: Pair<Long, Long>?,
     /** The game ended while it ran on: it comes back finished, to be seen, and its save goes. */
@@ -111,9 +114,11 @@ internal fun resumedClock(saved: ChessClockStateProxy, savedAt: Long, ranOnMs: L
     // A flag that fell in the last of it, after the tick that would have logged it: the clock
     // shows it, so the record has it. The one on the move's alone: a table's clock running out
     // puts every player out at once, and each was given a flag of their own where play records one.
-    val flags = flaggedWhileRunningOn(savedState, back).filter { it == back.activePlayer }.filter { player ->
-        log?.events?.any { it.eventType == "FLAG" && it.playerIndex == player && it.timestamp > savedAt } != true
-    }
+    // Named as play names it. A table's countdown is nobody's flag there, and was the player on
+    // the move's here: the same game read differently in its log for having been closed.
+    val flags = flaggedWhileRunningOn(savedState, back).filter { it == back.activePlayer }
+        .map { player -> player.takeUnless { settings.playerSettings(player).mode == TimerMode.CHRONO_COUNTDOWN } }
+        .filter { player -> log?.events?.any { it.eventType == "FLAG" && it.playerIndex == player && it.timestamp > savedAt } != true }
     val s1 = settings.playerSettings(1)
     val first = saved.players.firstOrNull()
     return ResumedClock(
