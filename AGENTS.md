@@ -52,6 +52,7 @@ The clock's logic is these files in `core/.../app/logic`, one file until Decembe
 | `ClockEngine.kt` | what a tick, a press, a flag or the arbiter does to a state; no state of its own |
 | `ClockLog.kt` | what a press writes in a game's log: the log as it opens, the event a press leaves, its ceiling |
 | `ClockSave.kt` | the save of a game in play: what it holds, the moments one is due or cleared, and what a game comes back to from it |
+| `ClockHistory.kt` | how much of the history is read and kept, and what an import leaves of the settings and of a game |
 | `ClockVoice.kt` | `voiceLines`: what the voice says between two states |
 | `ClockLabels.kt` | mode names, a time in digits or in words, presets, launcher shortcuts |
 | `ImportSanitizing.kt` | the sanitizers of "Untrusted input" below, and their bounds |

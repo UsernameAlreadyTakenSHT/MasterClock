@@ -259,8 +259,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
      * has a subquery that selects nothing, so every row matches. A trim is destructive and a read is
      * not, so if either of the two was going to be the unguarded one, it should not have been this.
      */
-    private fun trimLimitFor(limit: Int): Int? =
-        if (limit == -1) null else limit.coerceIn(1, MAX_UNLIMITED_HISTORY)
+    private fun trimLimitFor(limit: Int): Int? = historyTrimLimit(limit)
 
     /**
      * Reads the game history back and decodes it, off the main thread.
@@ -278,7 +277,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         // Any non-positive value, not just -1: SQLite reads every negative LIMIT as no limit at
         // all, so testing for -1 alone left -2 free to load the entire table. sanitizeImportedSettings
         // now refuses such a value on the way in as well, and this is the backstop.
-        val effective = if (limit <= 0) MAX_UNLIMITED_HISTORY else limit.coerceAtMost(MAX_UNLIMITED_HISTORY)
+        val effective = historyReadLimit(limit)
         // One row too large for Room to read fails the whole list, at every launch and straight after
         // the import that stored it. Such a row is left out and left alone: fitEventsToRow keeps new
         // ones from being written, and the games around it are what the player came for.
@@ -1236,22 +1235,9 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
                 trimLimitFor(write.limit)?.let { gameDao.trimLogs(it) }
 
                 // 2. Cleanup by duration
-                if (write.durationLimit != LogDurationLimit.INFINITE) {
-                    val days = when (write.durationLimit) {
-                        LogDurationLimit.ONE_DAY -> 1
-                        LogDurationLimit.ONE_WEEK -> 7
-                        LogDurationLimit.ONE_MONTH -> 30
-                        LogDurationLimit.SIX_MONTHS -> 180
-                        LogDurationLimit.ONE_YEAR -> 365
-                    }
-                    if (days > 0) {
-                        val threshold = System.currentTimeMillis() - (days * 24 * 3600 * 1000L)
-                        // Rows carry only their start time, so the game just finished is spared by
-                        // id: with "1 day", one paused overnight and ended 26 hours after it began
-                        // was deleted the moment it was saved.
-                        gameDao.deleteLogsOlderThan(threshold, keepId = write.finishedLogId)
-                    }
-                }
+                // Rows carry only their start time, so the game just finished is spared by id; see
+                // historyCutoff.
+                historyCutoff(System.currentTimeMillis(), write.durationLimit)?.let { gameDao.deleteLogsOlderThan(it, keepId = write.finishedLogId) }
 
                 _gameHistory.value = loadHistory(write.limit)
             }
@@ -1307,17 +1293,9 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         // to callers.
         @Suppress("NAME_SHADOWING")
         val newSettings = (if (isImport) {
-            sanitizeImportedSettings(getApplication(), newSettings).let { imported ->
-                imported.copy(
-                    notebookNotes = mergeImportedNotes(oldSettings.notebookNotes, imported.notebookNotes),
-                    // How much history to keep decides what is deleted from this device, so it is
-                    // this device's choice. Taken from the file, a friend's configuration with a
-                    // limit of 10 trimmed hundreds of the user's own games to ten -- at once when
-                    // the file carried logs, otherwise at the end of the next game.
-                    logHistoryLimit = if (isRestore) longerHistoryLimit(oldSettings.logHistoryLimit, imported.logHistoryLimit) else oldSettings.logHistoryLimit,
-                    logDurationLimit = if (isRestore) maxOf(oldSettings.logDurationLimit, imported.logDurationLimit) else oldSettings.logDurationLimit,
-                )
-            }
+            // What the device keeps of its own -- its notebook, merged, and how much history it
+            // holds -- is settingsAfterImport's to say.
+            settingsAfterImport(oldSettings, sanitizeImportedSettings(getApplication(), newSettings), isRestore)
         } else newSettings).wholeTableSettings().withSeatsForPlayers()
         _settings.value = newSettings
         
@@ -1409,9 +1387,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
                             // One that cannot be prepared is skipped, not the rest with it. An
                             // Exception only: running out of memory is no reason to go on.
                             try {
-                                val sanitizedLog = sanitizeImportedLog(
-                                    log.copy(settings = sanitizeImportedSettings(app, log.settings, grants).copy(notebookNotes = emptyList()), imported = true)
-                                )
+                                val sanitizedLog = importedLogToStore(log, sanitizeImportedSettings(app, log.settings, grants))
                                 sanitizedLog.id to converters.fromImportedGameLog(sanitizedLog)
                             } catch (e: Exception) {
                                 Log.w("ChessTimerViewModel", "Skipped an imported game log", e)
