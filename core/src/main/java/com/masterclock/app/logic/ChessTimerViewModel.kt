@@ -1829,9 +1829,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
                     // save alone, a flag that fell or a period that went in between left the log
                     // while the clock, run on past it, still showed it -- a game overrun with no
                     // flag in its record, and none to come, since it is logged as it falls.
-                    val upToSave = eventsUpToSave(log.events, resumed.second.logEventCount, saved.timestamp, ranOnMs)
-                    if (upToSave.size == log.events.size) log
-                    else log.copy(events = upToSave).also { historyWrites.trySend(HistoryWrite.Store(it)) }
+                    logCutBackToSave(log, resumed.second, saved.timestamp, ranOnMs).also { if (it !== log) historyWrites.trySend(HistoryWrite.Store(it)) }
                 }
                 if (asked != resumeGeneration) return@launch
                 // Whatever was on screen is replaced, so it ends here like any other game -- unless
@@ -1858,35 +1856,23 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
                 timerJob?.cancel()
                 timerJob = null
                 aliveSaveId = 0L
-                // On from the save to the moment the clock was last known running: the save is up to
-                // ten seconds old, its mark a fifth of a second.
-                val savedState = resumed.second.toState()
-                val resumedState = advanceClock(savedState, ranOnMs, resumedSettings)
+                // What comes back is resumedClock's to say: the clock run on to where it was last
+                // known running, the flag that fell on the way, the roll, and whether it is over.
+                val back = resumedClock(resumed.second, saved.timestamp, ranOnMs, resumedSettings, currentLog)
                 val now = SystemClock.elapsedRealtime()
                 lastTickTime = now
-                moveStartTime = now - (resumed.second.moveElapsedMs.coerceIn(0L, MAX_IMPORTED_DURATION_MS) + ranOnMs)
+                moveStartTime = now - back.moveElapsedMs
                 // Installed paused, so the wait until Resume is pressed is a pause like any other.
                 pausedAt = now
                 // The panel as it stands, as restoreKeptClocks keeps it. A save taken under it --
                 // a correction, the arbiter's Save -- stored it open and brought it back open, where
                 // one taken at a pause brought it back closed: the same Resume did either.
-                _uiState.value = resumedState.copy(isPaused = true, isArbitreMode = _uiState.value.isArbitreMode)
-                // A flag that fell in the last of it, after the tick that would have logged it: the
-                // clock shows it, so the record has it.
-                // The one on the move's alone: a table's clock running out puts every player out at
-                // once, and each was given a flag of their own where play records one.
-                for (player in flaggedWhileRunningOn(savedState, resumedState).filter { it == resumedState.activePlayer }) {
-                    val logged = currentLog?.events?.any { it.eventType == "FLAG" && it.playerIndex == player && it.timestamp > saved.timestamp } == true
-                    if (!logged) addEvent(GameEvent(eventType = "FLAG", playerIndex = player, detail = "Time Up"))
-                }
+                _uiState.value = back.state.copy(isArbitreMode = _uiState.value.isArbitreMode)
+                back.flagsToLog.forEach { addEvent(GameEvent(eventType = "FLAG", playerIndex = it, detail = "Time Up")) }
                 // The roll Reset replays is the resumed game's, as for a game started from Last
                 // Games. It was whatever this launch had drawn on its way up, so Reset after resuming
                 // a 7:00 + 3s Random game started a 4:20 + 1s one.
-                val s1 = if (resumedSettings.differentSettingsPerPlayer) resumedSettings.p1Custom else resumedSettings.main
-                val first = resumed.second.players.firstOrNull()
-                if ((s1.mode == TimerMode.RANDOM || s1.mode == TimerMode.HIDDEN) && first != null) {
-                    lastRandomRoll = first.initialTotalTimeMs to first.secondaryTimeMs
-                }
+                back.randomRoll?.let { lastRandomRoll = it }
 
                 // The save stays until the next one replaces it. It was cleared here, with the clock
                 // installed paused and no tick to write another: killed before Resume was pressed, or
@@ -1896,8 +1882,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
                 // Unless the game ended while it ran on: a flag under Freeze, the last period gone.
                 // It comes back finished, to be seen, and is not kept to come back again -- Mini,
                 // which takes its save up by itself, opened on the same finished game at every launch.
-                val phasesOver = s1.mode == TimerMode.PHASES && resumedState.players.firstOrNull()?.isOutOfTime == true
-                if (phasesOver || isGameOver(resumedState, resumedSettings.flagBehavior, resumedSettings.numberOfPlayers)) clearSavedClock()
+                if (back.isOver) clearSavedClock()
                 // Persisted, not merely held. Restoring into memory alone left DataStore holding
                 // whatever the user had configured since the autosave, so the next settings edit
                 // wrote this older snapshot back over all of it.

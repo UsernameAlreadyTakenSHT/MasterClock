@@ -29,7 +29,12 @@ internal class ClockSim(val settings: ChessClockSettings) {
      * pause and a reset are not played here.
      */
     var log: GameLog? = null
-        private set
+        // Stamped with this game's own time: what a resume keeps of the log after a save is
+        // decided by when it was written, and the wall clock knows nothing of the time played here.
+        private set(value) {
+            val known = field?.events?.size ?: 0
+            field = value?.let { l -> l.copy(events = l.events.mapIndexed { i, e -> if (i >= known) e.copy(timestamp = now) else e }) }
+        }
 
     private fun write(event: GameEvent?) {
         if (event != null) log = log?.withEvent(event)
@@ -42,7 +47,7 @@ internal class ClockSim(val settings: ChessClockSettings) {
     /** A save as it stands on the disk: what it holds, when it was taken, and the alive mark's id for it. */
     class Save(val snapshot: ClockSnapshot, val at: Long, val aliveId: Long)
 
-    var now = 0L
+    var now = 1_000L
         private set
 
     /**
@@ -64,6 +69,25 @@ internal class ClockSim(val settings: ChessClockSettings) {
         val snapshot = clockSnapshot(settings, state, log, if (state.activePlayer != null) moveElapsedMs else 0L, now)
         // An id that is never 0, which is "no save": the ViewModel's is the wall clock.
         saved = Save(snapshot, now, aliveSaveIdOf(snapshot.state, now + 1))
+    }
+
+    /** A game as it comes back: the clock, and the log with the flags the way back found. */
+    class CameBack(val clock: ResumedClock, val log: GameLog?)
+
+    /**
+     * What the app would come back to, closed now or [laterMs] from now with the clock left
+     * running: resumeSavedClock, from the save as it stands and a mark written to the last. Null
+     * where there is no save. Nothing here is changed by asking.
+     */
+    fun cameBack(laterMs: Long = 0): CameBack? {
+        val save = saved ?: return null
+        val held = save.snapshot.state
+        val wasRunning = !held.isPaused && held.activePlayer != null
+        val mark = if (save.aliveId != 0L) AliveMark.Reading(save.aliveId, now + laterMs) else null
+        val ranOn = aliveGapMs(save.aliveId, held.savedAtElapsedMs, wasRunning, mark)
+        val cut = log?.let { logCutBackToSave(it, held, save.at, ranOn) }
+        val clock = resumedClock(held, save.at, ranOn, settings, cut)
+        return CameBack(clock, clock.flagsToLog.fold(cut) { l, player -> l?.withEvent(GameEvent(eventType = "FLAG", playerIndex = player, detail = "Time Up", timestamp = now + laterMs)) })
     }
 
     /** What the last tick handed over, for the rules about what a clock says. */
