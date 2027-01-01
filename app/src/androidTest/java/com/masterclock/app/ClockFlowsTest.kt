@@ -1,9 +1,5 @@
 package com.masterclock.app
 
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.os.BatteryManager
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.semantics.SemanticsActions
@@ -116,8 +112,8 @@ class ClockFlowsTest {
      * before that the queue names the app alone, and the test settles for that.
      *
      * The battery is the device's, and `dumpsys battery` moves what the system broadcasts, not the
-     * charge the app reads. So this skips itself unless the battery is low and unplugged, and says
-     * how an emulator is put there.
+     * charge the app reads. So the clock is told its battery: this skipped itself unless the
+     * device's own was low and unplugged, which an emulator's never is.
      */
     @Test
     fun aLongGameStartedByPlayOnALowBatteryIsWarnedOf() {
@@ -125,16 +121,9 @@ class ClockFlowsTest {
         fun shell(command: String) =
             ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use { it.readBytes().decodeToString() }
         fun toasts() = shell("dumpsys notification").substringAfter("Toast Queue:", "").substringBefore("Notification List:")
-        val percent = (rule.activity.getSystemService(Context.BATTERY_SERVICE) as BatteryManager)
-            .getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        val plugged = rule.activity.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-            ?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
-        assumeTrue(
-            "needs a battery unplugged and at $LOW_BATTERY_PERCENT% or less, and reads $percent%, plugged $plugged: " +
-                "`adb emu power capacity 10` and `adb emu power ac off`",
-            !plugged && percent in 0..LOW_BATTERY_PERCENT,
-        )
+        val percent = LOW_BATTERY_PERCENT - 7
         rule.runOnUiThread {
+            viewModel.pretendTheBatteryIs(percent to false)
             viewModel.updateSettings(viewModel.settings.value.copy(main = PlayerSettings(initialTimeMs = 90 * 60_000L)))
             viewModel.reset()
         }

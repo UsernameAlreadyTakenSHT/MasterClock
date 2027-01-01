@@ -131,7 +131,8 @@ Three things a test can now hear that only an ear could: `ChessTimerViewModel.li
 reports everything the clock asks its voice to say, as it is asked (`SpokenByoyomiFlowTest`),
 `ChessTimerViewModel.listenToTheSounds` every sound it asks for, by name (`ClockSettingsFlowTest`),
 and `SoundManager.readySounds` which sounds have loaded (`SoundFallbackFlowTest`). None is used by
-the app.
+the app. And one thing a test can say: `ChessTimerViewModel.pretendTheBatteryIs`, the charge
+and the plug, which no command on a device moves for the app (`ClockFlowsTest`).
 
 To watch TalkBack itself on an emulator, keep `uiautomator` away from it: a UiAutomation session
 suspends other accessibility services, without a word. `adb shell input` skips touch exploration

@@ -603,6 +603,10 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     private fun warnOfLowBattery(startingClockMs: Long) {
+        pretendedBattery?.let { (percent, plugged) ->
+            if (warnsOfLowBattery(startingClockMs, percent, plugged)) lowBattery.trySend(percent)
+            return
+        }
         val battery = runCatching {
             getApplication<Application>().getSystemService(android.content.Context.BATTERY_SERVICE) as android.os.BatteryManager
         }.getOrNull() ?: return
@@ -1529,6 +1533,18 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     /** For a test to hear the game by; see VoiceManager.heard. */
     fun listenToTheVoice(listener: ((what: String, with: List<Any>, afterTheLast: Boolean) -> Unit)?) {
         voiceManager.heard = listener
+    }
+
+    private var pretendedBattery: Pair<Int, Boolean>? = null
+
+    /**
+     * For a test to say what the battery holds and whether it is plugged in, null for the device's
+     * own again. The charge the clock reads is one no command on the device moves -- `dumpsys
+     * battery` changes what is broadcast, not what is read -- so the warning's test ran on an
+     * emulator put there by hand and skipped itself on every other, which is all of them.
+     */
+    fun pretendTheBatteryIs(percentAndPlugged: Pair<Int, Boolean>?) {
+        pretendedBattery = percentAndPlugged
     }
 
     /** For a test to hear the clock's sounds by name; see SoundManager.heard. */
