@@ -626,20 +626,17 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     /**
      * Opens the log of a game that has none, with its START event: at a first press and at Play alike,
      * which each held a copy of this. With no log, addEvent and finishCurrentLog have nothing to act
-     * on, so a build that keeps no history records nothing at all.
+     * on, so a build that keeps no history records nothing at all. What it opens with is
+     * [openedGameLog]'s to say, and nothing in it is worth writing yet; see [addEvent].
+     *
+     * And the autosave's interval starts here. Left at 0 it had always elapsed, so in a new process
+     * the first tick of a new game overwrote the interrupted one still on offer, sooner than
+     * [applyShortcutNow] promises.
      */
     private fun openGameLogIfNone(startedBy: Int) {
         if (currentLog != null || !FlavorConfig.keepsGameHistory()) return
-        val playersInitialStates = gameStartStates()
-        currentLog = GameLog(
-            // The time control, not the notebook: every game carried the whole notebook --
-            // drawings, boards, media paths -- into the history, out with every share "with
-            // games", and into a database row that a large one could push past what Room reads.
-            settings = settings.value.copy(notebookNotes = emptyList()),
-            initialPlayerStates = playersInitialStates
-        )
-        addEvent(GameEvent(eventType = "START", detail = "Game started by P$startedBy"))
-        onGameLogOpened()
+        currentLog = openedGameLog(settings.value, gameStartStates(), startedBy, _uiState.value.players)
+        lastAutoSaveTime = SystemClock.elapsedRealtime()
     }
 
     private fun press(playerIndex: Int, boardNotation: String?) {
@@ -650,10 +647,8 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
 
         val s = getPlayerSettings(playerIndex)
 
-        // Not for a face that starts nothing, the two table clocks only Play starts: touched before
-        // Play, it opened the log all the same, and the game kept that touch's time as its start
-        // and that face as the player who began it.
-        val startsNothing = s.mode == TimerMode.MOVE_TIMER_SHARED || (s.mode.name.startsWith("CHRONO") && settings.value.isOneForAll)
+        // Not for a face that starts nothing; see pressStartsNoGame.
+        val startsNothing = pressStartsNoGame(s.mode, settings.value.isOneForAll)
         if (!startsNothing) openGameLogIfNone(startedBy = playerIndex)
 
         // The clock runs itself once it is going, so a press only resumes it. The first press is the
@@ -685,8 +680,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         // over though no flag ends it, and a press there logged a move and restarted the ticker.
         if (isGameOver(currentState, settings.value.flagBehavior, playerCount)) return
 
-        if (s.mode == TimerMode.MOVE_TIMER_SHARED) return
-        if (s.mode.name.startsWith("CHRONO") && settings.value.isOneForAll) return
+        if (startsNothing) return
         if (currentState.activePlayer != null && currentState.activePlayer != playerIndex) return
 
         if (currentState.isPaused && currentState.activePlayer != null) { resumeClock(); return }
@@ -696,17 +690,15 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         if (currentState.activePlayer == null) {
             moveStartTime = SystemClock.elapsedRealtime(); pausedAt = null; startClock(nextPlayer, newGame = true)
             if (settings.value.playSwitchSound) soundManager.playSwitch()
-            addEvent(GameEvent(eventType = "INITIAL_PRESS", playerIndex = playerIndex, detail = "P$nextPlayer clock started"))
+            addEvent(initialPressEvent(pressedBy = playerIndex, started = nextPlayer))
         } else {
-            val p = currentState.players.getOrNull(playerIndex - 1) ?: return
             val timeSpentOnMove = SystemClock.elapsedRealtime() - moveStartTime
             // A press with no notation of its own claims whatever the board reported since the last
-            // move, which is how the notation reaches the PGN when auto-switch is off.
+            // move, which is how the notation reaches the PGN when auto-switch is off. Claimed by a
+            // press that has a player to make the move, as before: the other kind took nothing.
             val notation = boardNotation ?: pendingBoardNotation
+            addEvent(moveEvent(currentState, playerIndex, settings.value, notation, timeSpentOnMove) ?: return)
             pendingBoardNotation = null
-            // An overrun is stored as a positive time, and was logged as time left: a player two
-            // minutes over counted, in the statistics, as one with two minutes to spare.
-            addEvent(GameEvent(eventType = "MOVE", playerIndex = playerIndex, timeRemainingMs = loggedMoveTimeMs(currentState, p, s.mode, settings.value.flagBehavior), moveCount = if (s.mode == TimerMode.MOVE_COUNTS_DOWN) (p.moveCount - 1).coerceAtLeast(0) else p.moveCount + 1, moveNotation = notation, timeSpentMs = timeSpentOnMove))
             val flaggedByMove = applyPostMoveLogic(playerIndex, timeSpentOnMove)
             // A flag that ends the game stops it, exactly as tick() stops one on the clock: under
             // FREEZE any flag, under FLAG the one that puts the last player out. Only FREEZE did, so
@@ -727,26 +719,11 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    /**
-     * The same ceiling an imported log gets, applied to the game being played.
-     *
-     * A move read from a connected board carries a string the board chose, and the board may be
-     * hostile or simply broken; nothing else here bounds how many events one game can produce.
-     * Past the cap the game keeps running and the clock keeps working -- only the recording stops
-     * growing, which is the right thing to lose.
-     *
-     * The notation is truncated for the same reason it is on import: the longest real SAN, USI or
-     * PDN move is far shorter, and the raw-capture protocol turns whatever arrives into hex.
-     */
+    /** Writes [event] in the game's log, within [withEvent]'s ceiling, and the log in the history. */
     private fun addEvent(event: GameEvent) {
         val log = currentLog ?: return
-        if (!eventFitsLog(log.events.size, event)) return
-        val updated = log.copy(
-            events = log.events + event.copy(
-                moveNotation = event.moveNotation?.take(MAX_MOVE_NOTATION_CHARS),
-                detail = event.detail?.take(MAX_IMPORTED_EVENT_DETAIL_CHARS),
-            )
-        )
+        val updated = log.withEvent(event)
+        if (updated === log) return
         currentLog = updated
         // Not written until something has happened in it. START went to the database at the first
         // press, and only finishCurrentLog took an empty game back out: one closed in its first
@@ -1659,11 +1636,9 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         // One that takes the main time and periods with it at once is read from byoyomi's start, as
         // the clock would have gone through it. A countdown it reaches is not counted down: nobody
         // is on the clock while the arbiter is.
-        val from = if (after.isInByoyomi && !before.isInByoyomi) before.copy(isInByoyomi = true) else before
-        if (after.currentPeriodIndex > from.currentPeriodIndex || byoyomiPeriodLost(from, after) || (after.isOutOfTime && !from.isOutOfTime)) {
-            handleAudio(from, after, settings, playerIndex)
-            handleVoice(before, after, settings, playerIndex, afterPress = true)
-        }
+        val from = penaltyHeardFrom(before, after) ?: return
+        handleAudio(from, after, settings, playerIndex)
+        handleVoice(before, after, settings, playerIndex, afterPress = true)
     }
 
     /**
@@ -2052,20 +2027,6 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
     private fun gameStartStates(): List<PlayerStateProxy> =
         gameStartPlayers(_uiState.value, settings.value) { createInitialState(_settings.value, reuseRandomRoll = true) }.map { it.toProxy() }
 
-    /**
-     * What a log opening has to catch up on. A Berserk before the first press had no log to go into.
-     *
-     * And the autosave's interval starts here. Left at 0 it had always elapsed, so in a new process
-     * the first tick of a new game overwrote the interrupted one still on offer, sooner than
-     * [applyShortcutNow] promises.
-     */
-    private fun onGameLogOpened() {
-        _uiState.value.players.forEachIndexed { i, p ->
-            if (p.hasBerserked) addEvent(GameEvent(eventType = "BERSERK", playerIndex = i + 1))
-        }
-        lastAutoSaveTime = SystemClock.elapsedRealtime()
-    }
-
     /** See [goBerserk]. In the log, since the clock cannot tell who won and the extra point is the players' to count. */
     fun berserk(playerIndex: Int) {
         val before = _uiState.value
@@ -2077,7 +2038,7 @@ class ChessTimerViewModel(application: Application) : AndroidViewModel(applicati
         // the clock whole and the Berserk gone from the log.
         // Once the game has begun, that is. Before the first press there is no game to save yet,
         // and the save written here replaced the interrupted one still on offer -- for a clock
-        // nobody had started. The first press saves, Berserk and all; see onGameLogOpened.
+        // nobody had started. The first press saves, Berserk and all; see openedGameLog.
         // Begun is a clock with a player to move, not a log: Clear history takes the log from a
         // game in play, and a Berserk after it went unsaved.
         if (FlavorConfig.savesGameInPlay() && before.activePlayer != null) saveClockForLater()

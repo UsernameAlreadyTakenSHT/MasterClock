@@ -9,7 +9,8 @@ import kotlin.random.Random
  * does; press() follows its startOrSwitch, and resume() its resume. Only that
  * orchestration is written again here, and every piece of clock arithmetic is the app's:
  * [computePostMoveState], [phaseTap], [arbiterAdjustTime], [arbiterAdjustMoveCount] and
- * [initialClockState]. Sounds, the log and the autosave are left out; nothing in them changes a clock.
+ * [initialClockState]. Sounds and the autosave are left out; nothing in them changes a clock. Of the
+ * log, what a press and Play write is kept, through the functions the ViewModel writes it with.
  *
  * Time here is a number: [moveElapsedMs] is what the ViewModel measures with elapsedRealtime
  * between a move's start and its press, less the time spent paused.
@@ -19,6 +20,17 @@ internal class ClockSim(val settings: ChessClockSettings) {
         private set
     var moveElapsedMs = 0L
         private set
+
+    /**
+     * The game's log as the presses and Play write it, opened and added to where the ViewModel
+     * does. What a tick writes in it -- a flag, a period -- is not played here.
+     */
+    var log: GameLog? = null
+        private set
+
+    private fun openLogIfNone(startedBy: Int) {
+        if (log == null) log = openedGameLog(settings, emptyList(), startedBy, state.players)
+    }
 
     /** What the last tick handed over, for the rules about what a clock says. */
     var lastTick: ClockTick? = null
@@ -56,6 +68,7 @@ internal class ClockSim(val settings: ChessClockSettings) {
 
     fun press(playerIndex: Int) {
         val s = settings.playerSettings(playerIndex)
+        if (!pressStartsNoGame(s.mode, settings.isOneForAll)) openLogIfNone(playerIndex)
         if (s.mode == TimerMode.GONG && state.activePlayer != null) { if (state.isPaused) resume(); return }
         if (s.mode == TimerMode.PHASES) {
             if (state.players[0].isOutOfTime) return
@@ -73,8 +86,10 @@ internal class ClockSim(val settings: ChessClockSettings) {
         if (active == null) {
             moveElapsedMs = 0
             startClock(next)
+            log = log?.withEvent(initialPressEvent(pressedBy = playerIndex, started = next))
             return
         }
+        log = log?.withEvent(moveEvent(state, playerIndex, settings, null, moveElapsedMs) ?: return)
         val before = state.players[playerIndex - 1]
         state = computePostMoveState(state, playerIndex, moveElapsedMs, settings, s)
         val after = state.players[playerIndex - 1]
@@ -98,6 +113,8 @@ internal class ClockSim(val settings: ChessClockSettings) {
         val fresh = state.activePlayer == null
         if (fresh) moveElapsedMs = 0
         val active = state.activePlayer ?: 1
+        openLogIfNone(active)
+        log = log?.withEvent(GameEvent(eventType = "RESUME"))
         val mode = settings.playerSettings(active).mode
         if (flagsEndGame(state.players, fb, players)) return
         val wholeTable = mode == TimerMode.MOVE_TIMER_SHARED || (mode.name.startsWith("CHRONO") && settings.isOneForAll)

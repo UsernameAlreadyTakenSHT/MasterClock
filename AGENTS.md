@@ -44,12 +44,13 @@ cover it; do not remove the `lint` blocks without adding one.
 Unit tests live in `core/src/test`, and `core` is where behaviour gets pinned: put logic there and
 test it there rather than in a composable.
 
-The clock's logic is five files in `core/.../app/logic`, one file until December 2026:
+The clock's logic is these files in `core/.../app/logic`, one file until December 2026:
 
 | file | what is in it |
 |---|---|
 | `ClockModel.kt` | the settings, a game's state, its log, the notebook and scoreboard types |
 | `ClockEngine.kt` | what a tick, a press, a flag or the arbiter does to a state; no state of its own |
+| `ClockLog.kt` | what a press writes in a game's log: the log as it opens, the event a press leaves, its ceiling |
 | `ClockVoice.kt` | `voiceLines`: what the voice says between two states |
 | `ClockLabels.kt` | mode names, a time in digits or in words, presets, launcher shortcuts |
 | `ImportSanitizing.kt` | the sanitizers of "Untrusted input" below, and their bounds |
