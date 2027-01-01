@@ -59,5 +59,9 @@ class ChessVariantsTest {
         val white = "RNBQKBNR".map { it.toString() }
         assertEquals("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", generateFen(white, white))
         assertEquals("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1", generateFen(white, white, castling = false))
+        // Each side its own rank, as Double 960, Transcendental and 2880 draw them: with the same
+        // one on both sides, the two given the wrong way round read the same.
+        val black = "BBQNNRKR".map { it.toString() }
+        assertEquals("bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1", generateFen(white, black, castling = false))
     }
 }
