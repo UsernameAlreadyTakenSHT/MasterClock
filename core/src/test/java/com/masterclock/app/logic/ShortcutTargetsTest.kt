@@ -221,4 +221,18 @@ class ShortcutTargetsTest {
         assertEquals(name, name.takeWholeChars(19))
         assertEquals("short", "short".takeWholeChars(18))
     }
+
+    @Test
+    fun `a launch that names a shortcut is taken only with the key this phone drew`() {
+        assertTrue(shortcutIsOurs(givenKey = "k1", ourKey = "k1", keysAreOut = true))
+        assertFalse("no key: another app's launch", shortcutIsOurs(givenKey = null, ourKey = "k1", keysAreOut = true))
+        assertFalse("another key", shortcutIsOurs(givenKey = "k2", ourKey = "k1", keysAreOut = true))
+        assertFalse("no key drawn is not a key to match", shortcutIsOurs(givenKey = "", ourKey = "", keysAreOut = true))
+    }
+
+    @Test
+    fun `until the shortcuts carry the key, an earlier version's are taken as they are`() {
+        assertTrue(shortcutIsOurs(givenKey = null, ourKey = "k1", keysAreOut = false))
+        assertTrue(shortcutIsOurs(givenKey = "k1", ourKey = "k1", keysAreOut = false))
+    }
 }

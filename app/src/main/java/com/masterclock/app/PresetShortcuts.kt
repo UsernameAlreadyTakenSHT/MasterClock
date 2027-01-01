@@ -2,12 +2,15 @@ package com.masterclock.app
 
 import android.content.Context
 import android.content.Intent
+import androidx.core.content.edit
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.masterclock.app.logic.FlavorConfig
 import com.masterclock.app.logic.ShortcutTarget
+import com.masterclock.app.logic.shortcutIsOurs
 import com.masterclock.app.logic.takeWholeChars
+import java.util.UUID
 
 /**
  * Publishes the launcher's long-press shortcuts.
@@ -20,6 +23,39 @@ object PresetShortcuts {
 
     const val EXTRA_SHORTCUT_ID = "com.masterclock.app.SHORTCUT_ID"
 
+    /** What says a shortcut is one this app published; see [shortcutIsOurs]. */
+    private const val EXTRA_SHORTCUT_KEY = "com.masterclock.app.SHORTCUT_KEY"
+    private const val STORE = "shortcuts"
+    private const val STORED_KEY = "key"
+    private const val STORED_KEYS_ARE_OUT = "keys_are_out"
+
+    private fun store(context: Context) = context.applicationContext.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+
+    /** Drawn once and kept: the system holds each shortcut's intent, key and all, until it is republished. */
+    private fun key(context: Context): String {
+        val store = store(context)
+        store.getString(STORED_KEY, null)?.let { return it }
+        return UUID.randomUUID().toString().also { store.edit { putString(STORED_KEY, it) } }
+    }
+
+    /** Whether the shortcuts on this phone have been published with the key; see [shortcutIsOurs]. */
+    fun keysAreOut(context: Context): Boolean = store(context).getBoolean(STORED_KEYS_ARE_OUT, false)
+
+    /** What the shortcut [id] starts. */
+    fun intentFor(context: Context, id: String): Intent =
+        Intent(context, MainActivity::class.java).apply {
+            action = Intent.ACTION_VIEW
+            putExtra(EXTRA_SHORTCUT_ID, id)
+            putExtra(EXTRA_SHORTCUT_KEY, key(context))
+        }
+
+    /** The shortcut [intent] asks for, if it is one of ours asking: null for any other app's launch. */
+    fun idAskedBy(context: Context, intent: Intent?): String? {
+        val id = runCatching { intent?.getStringExtra(EXTRA_SHORTCUT_ID) }.getOrNull() ?: return null
+        val given = runCatching { intent?.getStringExtra(EXTRA_SHORTCUT_KEY) }.getOrNull()
+        return id.takeIf { shortcutIsOurs(given, key(context), keysAreOut(context)) }
+    }
+
     /** Most launchers surface four; asking for more just gets silently trimmed. */
     private const val DESIRED_COUNT = 4
 
@@ -28,6 +64,8 @@ object PresetShortcuts {
         // including clearing anything a previous install of the same flavor left behind.
         if (!FlavorConfig.hasPresets()) {
             runCatching { ShortcutManagerCompat.removeAllDynamicShortcuts(context) }
+            // None of its own to wait for, so nothing is taken without the key.
+            store(context).edit { putBoolean(STORED_KEYS_ARE_OUT, true) }
             return
         }
 
@@ -38,16 +76,24 @@ object PresetShortcuts {
                 .setShortLabel(target.label.takeWholeChars(18))
                 .setLongLabel(target.label.takeWholeChars(40))
                 .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_launcher))
-                .setIntent(
-                    Intent(context, MainActivity::class.java).apply {
-                        action = Intent.ACTION_VIEW
-                        putExtra(EXTRA_SHORTCUT_ID, target.id)
-                    }
-                )
+                .setIntent(intentFor(context, target.id))
                 .build()
         }
 
-        runCatching { ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts) }
+        val published = runCatching {
+            ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
+            // And the ones pinned to the home screen that are in the list no longer -- a preset no
+            // longer among the first, an older game: the system keeps the intent each was pinned
+            // with, which has no key in it, or an earlier one. Label and icon stay as they are.
+            val listed = shortcuts.map { it.id }.toSet()
+            val pinned = ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED)
+                .filter { it.id !in listed && it.isEnabled }
+                .map { ShortcutInfoCompat.Builder(context, it.id).setShortLabel(it.shortLabel).setIntent(intentFor(context, it.id)).build() }
+            if (pinned.isNotEmpty()) ShortcutManagerCompat.updateShortcuts(context, pinned)
+        }
+        // Only once every one of them carries it: a publish refused leaves the old ones in place,
+        // and they go on being taken as they are.
+        if (published.isSuccess && !keysAreOut(context)) store(context).edit { putBoolean(STORED_KEYS_ARE_OUT, true) }
     }
 
     /**

@@ -146,7 +146,7 @@ class MainActivity : ComponentActivity() {
      */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(PresetShortcuts.EXTRA_SHORTCUT_ID)?.let { laterShortcut.value = it }
+        PresetShortcuts.idAskedBy(this, intent)?.let { laterShortcut.value = it }
     }
 
     override fun onDestroy() {
@@ -183,7 +183,7 @@ class MainActivity : ComponentActivity() {
         // FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY.
         val isFreshLaunch = savedInstanceState == null &&
             ((intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0
-        val launchShortcutId = if (isFreshLaunch) intent?.getStringExtra(PresetShortcuts.EXTRA_SHORTCUT_ID) else null
+        val launchShortcutId = if (isFreshLaunch) PresetShortcuts.idAskedBy(this, intent) else null
 
         // What the background notification shows, kept current while the app is away: a turn passed by
         // Shared (Auto) or a flag changes it, and a game no longer running ends the service. Collected on

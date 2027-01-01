@@ -402,6 +402,20 @@ fun String.takeWholeChars(n: Int): String =
     if (length > n && n > 0 && this[n - 1].isHighSurrogate()) take(n - 1) else take(n)
 
 /**
+ * Whether a launch that names a shortcut is one of this app's own shortcuts. The activity a shortcut
+ * opens is the launcher's, so any app on the phone can start it and name a shortcut in the asking:
+ * that applied the shortcut's time control over the player's, with nothing to say who had asked.
+ * So each shortcut carries [ourKey], drawn on this phone and known to no other app, and a launch
+ * without it opens the app and changes nothing.
+ *
+ * Until the shortcuts have been published with it ([keysAreOut]), the ones on the home screen are an
+ * earlier version's and carry none: they are taken as they are, once, rather than have every
+ * shortcut do nothing at the first launch after an update.
+ */
+fun shortcutIsOurs(givenKey: String?, ourKey: String, keysAreOut: Boolean): Boolean =
+    !keysAreOut || (ourKey.isNotEmpty() && givenKey == ourKey)
+
+/**
  * Picks the at most [max] time controls worth a launcher shortcut.
  *
  * Recent games come first because "same as last time" is the common case, the player's own presets

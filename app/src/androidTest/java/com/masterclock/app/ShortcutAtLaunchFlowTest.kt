@@ -57,7 +57,7 @@ class ShortcutAtLaunchFlowTest {
         // A time control the waiting game does not have, so that the two cannot be mistaken.
         val waiting = before.settings.value.main
         val shortcut = BUILTIN_SHORTCUT_PRESETS.first { it.settings.main.initialTimeMs != waiting.initialTimeMs || it.settings.main.incrementMs != waiting.incrementMs }
-        val intent = Intent(app, MainActivity::class.java).putExtra(PresetShortcuts.EXTRA_SHORTCUT_ID, shortcut.id)
+        val intent = PresetShortcuts.intentFor(app, shortcut.id)
         val second = ActivityScenario.launch<MainActivity>(intent)
         val after = viewModelOf(second)
         rule.waitUntil(TIMEOUT_MS) { after.isReady.value }
@@ -74,6 +74,47 @@ class ShortcutAtLaunchFlowTest {
             after.reset()
         }
         second.close()
+    }
+
+    /**
+     * The activity a shortcut opens is the launcher's, which any app can start, and one that named
+     * a shortcut in the asking had its time control applied over the player's. A shortcut's own
+     * intent carries a key no other app has; a launch without it opens the app and nothing more.
+     */
+    @Test
+    fun aLaunchThatNamesAShortcutWithoutItsKeyChangesNothing() {
+        val first = ActivityScenario.launch(MainActivity::class.java)
+        val before = viewModelOf(first)
+        rule.waitUntil(TIMEOUT_MS) { before.isReady.value }
+        first.onActivity {
+            before.resetAllSettings()
+            before.reset()
+        }
+        // From the first publish on, which is what gives the shortcuts their key.
+        rule.waitUntil(TIMEOUT_MS) { PresetShortcuts.keysAreOut(app) }
+        val mine = before.settings.value.main
+        first.close()
+
+        val shortcut = BUILTIN_SHORTCUT_PRESETS.first { it.settings.main.initialTimeMs != mine.initialTimeMs || it.settings.main.incrementMs != mine.incrementMs }
+        val intent = Intent(app, MainActivity::class.java).setAction(Intent.ACTION_VIEW).putExtra(PresetShortcuts.EXTRA_SHORTCUT_ID, shortcut.id)
+        val second = ActivityScenario.launch<MainActivity>(intent)
+        val after = viewModelOf(second)
+        rule.waitUntil(TIMEOUT_MS) { after.isReady.value }
+        Thread.sleep(SETTLE_MS)
+        assertEquals("the player's own time", mine.initialTimeMs, after.settings.value.main.initialTimeMs)
+        assertEquals("the player's own increment", mine.incrementMs, after.settings.value.main.incrementMs)
+        second.close()
+
+        // And with its key, the same launch is the shortcut's.
+        val third = ActivityScenario.launch<MainActivity>(PresetShortcuts.intentFor(app, shortcut.id))
+        val last = viewModelOf(third)
+        rule.waitUntil(TIMEOUT_MS) { last.isReady.value }
+        rule.waitUntil(TIMEOUT_MS) { last.settings.value.main.initialTimeMs == shortcut.settings.main.initialTimeMs }
+        third.onActivity {
+            last.resetAllSettings()
+            last.reset()
+        }
+        third.close()
     }
 
     private companion object {
