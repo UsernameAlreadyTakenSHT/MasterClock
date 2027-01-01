@@ -12,12 +12,14 @@ import android.hardware.usb.UsbEndpoint
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
 import androidx.core.content.ContextCompat
+import android.os.SystemClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,6 +43,16 @@ import kotlinx.coroutines.withContext
  *
  * None of this is verified against hardware -- there is no board to test with yet.
  */
+/**
+ * How long to wait after a read that brought nothing and took [tookMs] of the [timeoutMs] it may
+ * block for. -1 is a timeout and a failure alike, and only the time tells them apart: a timeout has
+ * already waited, and is read again at once; a read refused outright -- an endpoint stalled, a cable
+ * half out before the detach is announced -- came back in no time, and read again at once it is
+ * refused again, a core turning on nothing until the board is let go. So an empty read is made to
+ * last what a timeout lasts, whichever it was.
+ */
+internal fun usbEmptyReadPauseMs(tookMs: Long, timeoutMs: Long): Long = (timeoutMs - tookMs.coerceAtLeast(0L)).coerceIn(0L, timeoutMs)
+
 class UsbBoardManager(private val context: Context) {
 
     private companion object {
@@ -323,11 +335,16 @@ class UsbBoardManager(private val context: Context) {
             while (isActive && session == readSession) {
                 // bulkTransfer blocks up to the timeout and returns -1 when it expires, which is the
                 // normal state between moves rather than an error.
+                val asked = SystemClock.elapsedRealtime()
                 val read = connection.bulkTransfer(endpoint, buffer, buffer.size, READ_TIMEOUT_MS)
                 // Checked again after the read, which can outlast the session it began in: what it
                 // returns then belongs to a board that has since been let go.
                 if (session != readSession) break
-                if (read <= 0) continue
+                if (read <= 0) {
+                    // Nothing at all is a packet the board did send, and it sets the pace of those.
+                    if (read < 0) delay(usbEmptyReadPauseMs(SystemClock.elapsedRealtime() - asked, READ_TIMEOUT_MS.toLong()))
+                    continue
+                }
 
                 val chunk = buffer.copyOf(minOf(read, MAX_PAYLOAD_BYTES))
                 frameLog?.record(BoardFrameLog.Direction.FROM_BOARD, "USB", protocol.name, chunk)
