@@ -321,3 +321,20 @@ Two rules in the CI configuration are load-bearing:
 - **`distributionSha256Sum` in `gradle/wrapper/gradle-wrapper.properties` must be bumped with the
   distribution URL.** It is checked at download time only. A stale sum stops the next fresh
   download; deleting the line disables the check silently.
+
+## Store screenshots
+
+`fastlane/metadata/android/en-US/images/phoneScreenshots` holds Complete's ten, `01.png` to `10.png`,
+made by `tools/store_screenshots.py` from raw captures taken on the Pixel 10 AVD at its own density
+(`wm density reset`, 411 dp), the status bar in demo mode at 10:00. Run the script on all ten raw
+captures and the images that did not change come out byte for byte as they were, which is the check
+that a new one was taken as the others were.
+
+**An image is replaced under its own name, and none is renamed or removed.** F-Droid copies the
+images at each release and was seen to keep what is no longer in the repository: renumbering from
+`1.png` to `01.png` in v0.8.53 left the six old images on Complete's page beside the ten new ones,
+sixteen in all. That is what its page showed; nothing here has read why in F-Droid's own code. A new
+file under an old name overwrites, and an eleventh adds itself; one taken away, or a third way of
+naming them, stays there until F-Droid is asked to delete it.
+
+An image out of date reaches a store with the next release, not with the push.
